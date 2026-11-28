@@ -73,7 +73,7 @@ function kiesVeld(velden: string[], voorFocus: (veld: string) => void): boolean 
 function editorVoor(veld: string, taal: Taal): string | null {
   const naar = (pad: string, t: Taal = taal) => metTaal(`${pad}?veld=${encodeURIComponent(veld)}`, t);
   // Vaste teksten ("ui.…", zie lib/ui-teksten.ts op de website) staan bij deze pagina's.
-  if (/^ui\.(menu|juridisch|cookie|sneeuw|nietGevonden)(\.|$)/.test(veld)) return naar("/paginas/menu");
+  if (/^ui\.(menu|juridisch|cookie|sneeuw|nietGevonden|thema)(\.|$)/.test(veld)) return naar("/paginas/menu");
   if (veld.startsWith("ui.formulier.")) return naar("/paginas/formulieren");
   if (/^ui\.(jobs|vacature)\./.test(veld)) return naar("/paginas/vacatures");
   if (veld.startsWith("ui.blog.")) return naar("/paginas/blog");

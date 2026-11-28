@@ -53,7 +53,9 @@ function doelen(veld: string): Element[] {
   const ouder = veld.split(".").slice(0, -1).join(".");
   const viaOuder = ouder ? past(ouder) : [];
   if (viaOuder.length) return viaOuder;
-  const sectie = document.querySelector(SECTIE[veld.split(".")[0]] ?? "");
+  // Een veld zonder plek in dit voorbeeld (bv. de cookiebanner): geen sectie, geen kader.
+  const kiezer = SECTIE[veld.split(".")[0]];
+  const sectie = kiezer ? document.querySelector(kiezer) : null;
   return sectie ? [sectie] : [];
 }
 

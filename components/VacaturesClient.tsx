@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useTaal } from "@/components/TaalContext";
 import { lokaalPad } from "@/lib/taal";
 import { versheid } from "@/lib/teksten";
-import { useUi } from "@/components/UiContext";
+import { useUi, UiTekst } from "@/components/UiContext";
 
 export type VacatureRij = {
   slug: string;
@@ -72,8 +72,10 @@ export default function VacaturesClient({ vacatures }: { vacatures: VacatureRij[
                     ) : (
                       vers && (
                         <>
-                          <span className="jobs__getal display">{vers.getal}</span>
-                          <span className="jobs__vers-label">{vers.label}</span>
+                          <span className="jobs__getal display">{vers.getalSleutel ? <UiTekst k={vers.getalSleutel} /> : vers.getal}</span>
+                          <span className="jobs__vers-label">
+                          <UiTekst k={vers.labelSleutel} />
+                        </span>
                         </>
                       )
                     )}

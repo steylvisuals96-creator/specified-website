@@ -134,7 +134,7 @@ Gebouwd naast de oude CMS, in `beheer/` (uitleg en overstapstappen in `beheer/RE
 - **Meer homepageteksten bewerkbaar** (2026-11-26, getest op 2026-11-28 met het testframe, NL en EN; niet ingelogd in het echte beheer): teamkop (`team.titel`, `team.accent`), afsluiter "Laten we kennismaken." (`cta.titel`) en de labels in het titelblok van de tekening (`tekening.label*`) zijn velden in het beheer met `data-bewerk`. Een teamlid in het voorbeeld (`data-beheer="/team/<id>"`) opent de Team-editor via `/naar`.
 - **Klik op gedeelde teksten springt naar de juiste editor** (2026-11-28): heeft de open editor het aangeklikte veld niet, dan volgt het beheer eerst de link (menu en footer openen zoals voorheen de editor van die pagina) en opent het anders de editor die het veld wel heeft, met het veld geselecteerd (`?veld=`, `editorVoor` in `beheer/components/Voorbeeld.tsx`). Daarmee is ook het gat met de footerregel en LinkedIn in andere voorbeelden dicht.
 - **Menu, footer, formulieren en vaste labels bewerkbaar** (2026-11-28, wens Sam: "echt alles"): twee nieuwe pagina's in het beheer, **Menu en footer** (menu, footerlinks, cookiebanner, "pagina niet gevonden", sneeuwknop) en **Formulieren** (veldnamen, hulpteksten, keuzes, knoppen, bedankteksten, foutmeldingen). Labels van de contactpagina, vacaturelijst, vacaturepagina en blog staan bij die pagina's zelf. Eén mechanisme: sleutels "ui." + pad in `lib/teksten.ts` (`lib/ui-teksten.ts`), opgehaald in de layout (`lib/ui-server.ts`) en doorgegeven met `components/UiContext.tsx`; een leeg veld = de standaard uit de code. Bij een keuze in een formulier verandert alleen de getoonde naam: de waarde en de mail aan Specified blijven. Migratie `20261128_01_menu_en_formulieren.sql` is toegepast (rijen `menu`, `formulieren`, `en:menu`, `en:formulieren`). Opslaan van zulke teksten ververst de hele site. Het mobiele menu toont nu e-mail en telefoon uit het beheer. Getest: 16 pagina's lokaal tekstgelijk aan live met lege velden, opgeslagen waarden (tijdelijke testcode) zichtbaar op de echte pagina's, live typen in het testframe, formuliercontrole, productiebuild. Niet getest: opslaan in het echte, ingelogde beheer.
-- **Nog niet bewerkbaar** (2026-11-28): juridische pagina's; zinnen met een aantal of naam erin (bv. "5 vacatures getoond", "Tom op LinkedIn", "Je solliciteert voor …", "dagen online"); labels voor schermlezers; de taalknop; de bevestigingsmail en de foutmeldingen van de server; waarden van vacatures zoals vakgebied en contracttype.
+- **Nog niet bewerkbaar** (2026-11-28): juridische pagina's; zinnen met een aantal of naam erin (bv. "5 vacatures getoond", "Tom op LinkedIn", "Je solliciteert voor …"); de melding dat sommige Engelse vacatures alleen in het Nederlands bestaan; labels voor schermlezers; de taalknop; de bevestigingsmail en de foutmeldingen van de server; waarden van vacatures zoals vakgebied en contracttype.
 - **Getest op 2026-11-15**, ingelogd als Sam (creator, lokaal): overzicht, vacatures (lijst en formulier met de omgezette omschrijving), homepage-editor (meescrollen naar een callout, tekst meteen in het voorbeeld, niet opgeslagen), blog (testconcept aangemaakt, onzichtbaar voor de website, logboek met naam, en weer verwijderd), team, media, gebruikers, logboek, account, en de telefoonweergave. Daarvoor al: build en typecheck van beide apps, de deuren zonder login, RLS per rol in SQL, de website die uit Supabase leest en `/api/ververs`.
 - **Uploaden getest** (2026-11-15): testbeeld via `/api/upload` naar R2, `/m/<id>` geeft een ondertekende link, beeld gekozen als teamfoto en zichtbaar op de website (lokaal, uit Supabase), daarna teamlid en beeld via het beheer verwijderd (ook uit R2). Een nepbestand (SVG-code als png) werd geweigerd. De bucket zelf weigert alles zonder handtekening.
 - **Getest op Vercel (2026-11-15)**: testbeeld geüpload, geladen via het ondertekende R2-adres en weer uit de mediabibliotheek verwijderd. Op de homepage-editor de bestaande teksten opgeslagen zonder velden te wijzigen. Beide tests staan in het logboek, met de juiste Belgische tijd. De homepage-editor bevestigt dat de inhoud is opgeslagen zodra Supabase de bijgewerkte rij teruggeeft. De website leest voorlopig uit Payload.
@@ -424,7 +424,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-11-28 22:36_
+_Bijgewerkt: 2026-11-28 22:41_
 
 ### Nog niet op main
 
@@ -436,6 +436,7 @@ _Bijgewerkt: 2026-11-28 22:36_
 
 **2026-11-28**
 
+- website: Beheer: menu, footer, formulieren en vaste labels bewerkbaar (`a5cc190`)
 - website: Live editor: klik op gedeelde tekst opent de editor die het veld heeft (`9d288b9`)
 - website: Draaiboek: nieuwe homepagevelden getest (`d172d14`)
 

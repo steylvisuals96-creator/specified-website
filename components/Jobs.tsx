@@ -2,6 +2,7 @@ import Link from "next/link";
 import { metAccent } from "@/lib/accent";
 import { lokaalPad, type Taal } from "@/lib/taal";
 import { ui, versheid } from "@/lib/teksten";
+import { UiTekst } from "@/components/UiContext";
 
 type Job = {
   slug: string;
@@ -58,8 +59,10 @@ export default function Jobs({
                     <span className="jobs__vers" data-leeg={!v}>
                       {v && (
                         <>
-                          <span className="jobs__getal display">{v.getal}</span>
-                          <span className="jobs__vers-label">{v.label}</span>
+                          <span className="jobs__getal display">{v.getalSleutel ? <UiTekst k={v.getalSleutel} /> : v.getal}</span>
+                          <span className="jobs__vers-label">
+                          <UiTekst k={v.labelSleutel} />
+                        </span>
                         </>
                       )}
                     </span>

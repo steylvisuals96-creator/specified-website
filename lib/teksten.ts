@@ -226,6 +226,7 @@ export const ui = (taal: Taal) => UI[taal];
 export function versheid(dagen: number | undefined, taal: Taal = "nl") {
   if (dagen === undefined || dagen > 30) return null;
   const t = UI[taal].jobs;
-  if (dagen < 1) return { getal: t.nieuw, label: t.vandaag };
-  return { getal: String(dagen), label: dagen === 1 ? t.dag : t.dagen };
+  // De sleutels erbij, zodat de weergave de aangepaste tekst uit het beheer kan tonen (UiTekst).
+  if (dagen < 1) return { getal: t.nieuw, label: t.vandaag, getalSleutel: "jobs.nieuw", labelSleutel: "jobs.vandaag" };
+  return { getal: String(dagen), label: dagen === 1 ? t.dag : t.dagen, getalSleutel: undefined, labelSleutel: dagen === 1 ? "jobs.dag" : "jobs.dagen" };
 }

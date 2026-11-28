@@ -2,14 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { leesThema, zetThema, type Thema } from "@/lib/thema";
-import { useTaal } from "@/components/TaalContext";
-import { ui } from "@/lib/teksten";
+import { useUi } from "@/components/UiContext";
 
 /** Schakelt tussen het donkere en het lichte thema. */
 export default function ThemaKnop({ metTekst }: { metTekst?: boolean }) {
   // Tot de browser het weet, gaan we uit van donker (de standaard).
   const [thema, setThema] = useState<Thema>("donker");
-  const t = ui(useTaal()).thema;
+  const t = useUi().thema;
   useEffect(() => setThema(leesThema()), []);
 
   const ander: Thema = thema === "licht" ? "donker" : "licht";
@@ -20,6 +19,7 @@ export default function ThemaKnop({ metTekst }: { metTekst?: boolean }) {
       type="button"
       className="thema-knop"
       data-tekst={metTekst || undefined}
+      data-bewerk={metTekst ? `ui.thema.${ander}` : undefined}
       aria-label={metTekst ? undefined : t.wissel(label)}
       title={metTekst ? undefined : label}
       onClick={() => {
