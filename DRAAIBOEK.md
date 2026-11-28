@@ -439,12 +439,13 @@ _Bijgewerkt: 2026-11-28 23:31_
 - branch `preview/audit-fixes-2`: 4 commit(s) voor op main
 - branch `preview/hero-beweging`: 1 commit(s) voor op main
 - branch `preview/streepjes-nav`: 1 commit(s) voor op main
-- branch `revisie-klik`: 1 commit(s) voor op main
 
 ### Op main
 
 **2026-11-28**
 
+- website: Revisies: opmerkingen plaatsen in een eigen tabblad met opslaanbalk (`cf79d02`)
+- website: Revisies: opmerkingen plaatsen door op de website te klikken (`0aee757`)
 - website: Live editor: themaknop en versheidswoorden bewerkbaar; geen fout bij velden zonder voorbeeld (`3896c1a`)
 - website: Beheer: menu, footer, formulieren en vaste labels bewerkbaar (`a5cc190`)
 - website: Live editor: klik op gedeelde tekst opent de editor die het veld heeft (`9d288b9`)
