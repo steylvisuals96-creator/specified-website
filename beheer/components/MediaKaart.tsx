@@ -11,7 +11,7 @@ export default function MediaKaart({ m }: { m: Media }) {
   const [staat, actie, bezig] = useActionState(altWijzigen, { ok: false });
   return (
     <li className="glas overflow-hidden flex flex-col">
-      <div className="aspect-[4/3] bg-[rgba(0,0,0,.25)] grid place-items-center overflow-hidden">
+      <div className="aspect-[4/3] bg-[var(--vlak)] grid place-items-center overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={`/m/${m.id}`} alt={m.alt} loading="lazy" className="w-full h-full object-cover" />
       </div>

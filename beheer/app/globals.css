@@ -1,13 +1,17 @@
 @import "tailwindcss";
 
 /*
- * Beheer van Specified. De opbouw komt uit de SteylVisuals-studio (donkere
- * grond met een trage, vervaagde gloed, matglazen panelen, glans onder de muis,
- * een glijdend blokje in de zijbalk), in de huisstijl van Specified: grafiet,
- * limoen als enige accent, Bebas Neue voor koppen, Instrument Serif Italic als
- * accentwoord, IBM Plex Sans voor de rest. Radius 2px, geen pill-knoppen, geen
- * pijltjes, geen kapitalen-labels. Een fijn tekenraster verwijst naar de
- * technische tekening op de website.
+ * Beheer van Specified. Sinds 2026-11-28 een licht, rustig dashboard (opbouw
+ * zoals de "Mullion"-dashboardkit die Sam aanwees): papier als grond, matglazen
+ * witte panelen, links een smalle inktzwarte rail met het beeldmerk en ernaast
+ * een lichte menukolom, één groot cijfer met staafjes op het overzicht en een
+ * lijst "Vraagt aandacht". Donker (grafiet) blijft beschikbaar via de themaknop.
+ * De huisstijl van Specified blijft de wet: limoen als enige accent (als vlak;
+ * als tekst of lijn op papier het donkere olijf #47590A), Bebas Neue voor koppen,
+ * Instrument Serif Italic als accentwoord, IBM Plex Sans voor de rest. Radius
+ * 2px, geen pill-knoppen, geen pijltjes, geen kapitalen-labels, geen
+ * monospace. Een fijn tekenraster verwijst naar de technische tekening.
+ * Alle kleuren lopen via de tokens hieronder: nooit een vaste kleur in een component.
  */
 
 @theme {
@@ -19,23 +23,86 @@
   --font-sans: var(--font-plex), system-ui, sans-serif;
 }
 
+/* Licht (standaard): warm papier, inkt, matglas in wit. */
 :root {
+  --grond: #f1efe6;
+  --paneel: rgba(255, 255, 252, 0.62);
+  --paneel-sterk: rgba(255, 255, 252, 0.92);
+  --glasrand: rgba(20, 20, 14, 0.09);
+  --tekst: #14140e;
+  --stil: #55554a;
+  --zwak: #6c6b5f;
+  --lijn: rgba(20, 20, 14, 0.1);
+  --streep: rgba(20, 20, 14, 0.26);
+  --vlak: rgba(20, 20, 14, 0.045);
+  --limoen: #dffd7b; /* alleen als vlak */
+  --accent: #47590a; /* limoen als tekst of lijn */
+  --limoen-zacht: rgba(160, 200, 30, 0.2);
+  --op-limoen: #14140e;
+  --alarm: #a3240f;
+  --alarm-zacht: rgba(163, 36, 15, 0.08);
+  --let-op: #7a4f00;
+  --let-op-zacht: rgba(214, 150, 20, 0.16);
+  --rail: #14140e;
+  --rail-tekst: #e9e7dd;
+  --rail-stil: rgba(233, 231, 221, 0.55);
+  --balk: rgba(241, 239, 230, 0.82);
+  --zwevend: rgba(250, 249, 244, 0.97);
+  --overlay: rgba(20, 20, 14, 0.28);
+  --schaduw: 0 1px 2px rgba(20, 20, 14, 0.04), 0 14px 36px -20px rgba(20, 20, 14, 0.22);
+  --glans-vlek: rgba(255, 255, 255, 0.55);
+  --glans-rand: rgba(71, 89, 10, 0.45);
+  --raster: rgba(20, 20, 14, 0.045);
+  --r: 2px;
+  color-scheme: light;
+}
+
+/* Donker (grafiet): de vorige look, via de themaknop. */
+:root[data-thema="donker"] {
   --grond: #141416;
   --paneel: rgba(233, 231, 221, 0.04);
   --paneel-sterk: rgba(233, 231, 221, 0.075);
   --glasrand: rgba(233, 231, 221, 0.085);
   --tekst: #e9e7dd;
   --stil: rgba(233, 231, 221, 0.62);
-  --zwak: rgba(233, 231, 221, 0.42);
+  --zwak: rgba(233, 231, 221, 0.5);
   --lijn: rgba(233, 231, 221, 0.1);
   --streep: rgba(233, 231, 221, 0.28);
-  --limoen: #dffd7b;
+  --vlak: rgba(233, 231, 221, 0.05);
+  --accent: #dffd7b;
   --limoen-zacht: rgba(223, 253, 123, 0.14);
   --op-limoen: #1e1e21;
   --alarm: #ff9b85;
-  --goed: #b9e86a;
-  --r: 2px;
+  --alarm-zacht: rgba(255, 155, 133, 0.1);
+  --let-op: #f2c66d;
+  --let-op-zacht: rgba(242, 198, 109, 0.12);
+  --rail: #0c0c0e;
+  --balk: rgba(20, 20, 22, 0.78);
+  --zwevend: rgba(28, 28, 31, 0.96);
+  --overlay: rgba(0, 0, 0, 0.5);
+  --schaduw: inset 0 1px 0 rgba(255, 255, 250, 0.05), 0 18px 50px -24px rgba(0, 0, 0, 0.65);
+  --glans-vlek: rgba(223, 253, 123, 0.06);
+  --glans-rand: rgba(223, 253, 123, 0.7);
+  --raster: rgba(233, 231, 221, 0.028);
   color-scheme: dark;
+}
+
+/* Iets dat maar in één thema hoort (bv. het logo in inkt of in licht). */
+.alleen-donker,
+:root[data-thema="donker"] .alleen-licht {
+  display: none;
+}
+:root[data-thema="donker"] .alleen-donker {
+  display: revert;
+}
+
+::selection {
+  background: var(--limoen);
+  color: var(--op-limoen);
+}
+input,
+textarea {
+  caret-color: var(--accent);
 }
 
 html {
@@ -70,7 +137,11 @@ h3,
   font-style: italic;
   font-weight: 400;
   letter-spacing: 0;
-  color: var(--limoen);
+  color: var(--accent);
+}
+/* Cijfers altijd even breed, zoals in de infokaarten op de website. */
+.cijfer {
+  font-variant-numeric: tabular-nums;
 }
 
 .stil {
@@ -80,13 +151,20 @@ h3,
   color: var(--zwak);
 }
 
-/* ── Achtergrond: trage gloed achter matglas, met een fijn tekenraster ── */
+/* ── Achtergrond: in licht een effen papier met een zachte lichtvlek bovenaan (matglas),
+   in donker een trage gloed. Overal een fijn tekenraster. ── */
 body::before {
   content: "";
   position: fixed;
   inset: -10vmax;
   z-index: -2;
   pointer-events: none;
+  background:
+    radial-gradient(60vmax 40vmax at 50% 0%, rgba(255, 255, 255, 0.7), transparent 70%),
+    radial-gradient(40vmax 30vmax at 100% 100%, rgba(20, 20, 14, 0.035), transparent 70%),
+    var(--grond);
+}
+:root[data-thema="donker"] body::before {
   background:
     radial-gradient(36vmax 28vmax at 16% 10%, rgba(223, 253, 123, 0.085), transparent 70%),
     radial-gradient(46vmax 36vmax at 88% 26%, rgba(70, 70, 76, 0.55), transparent 72%),
@@ -103,8 +181,8 @@ body::after {
   z-index: -1;
   pointer-events: none;
   background-image:
-    linear-gradient(rgba(233, 231, 221, 0.028) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(233, 231, 221, 0.028) 1px, transparent 1px);
+    linear-gradient(var(--raster) 1px, transparent 1px),
+    linear-gradient(90deg, var(--raster) 1px, transparent 1px);
   background-size: 32px 32px;
   -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 30%, transparent 85%);
   mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 30%, transparent 85%);
@@ -130,9 +208,7 @@ body::after {
   border-radius: var(--r);
   -webkit-backdrop-filter: blur(22px) saturate(135%);
   backdrop-filter: blur(22px) saturate(135%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 250, 0.05),
-    0 18px 50px -24px rgba(0, 0, 0, 0.65);
+  box-shadow: var(--schaduw);
   transition: border-color 0.3s;
 }
 .paneel {
@@ -159,12 +235,12 @@ body::after {
 }
 .glas::before,
 .paneel::before {
-  background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%), rgba(223, 253, 123, 0.06), transparent 70%);
+  background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%), var(--glans-vlek), transparent 70%);
 }
 .glas::after,
 .paneel::after {
   padding: 1px;
-  background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgba(223, 253, 123, 0.7), transparent 70%);
+  background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), var(--glans-rand), transparent 70%);
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
@@ -182,10 +258,10 @@ body::after {
 .blad {
   --hoek: 10px;
   background:
-    linear-gradient(var(--limoen), var(--limoen)) top left / var(--hoek) 1px no-repeat,
-    linear-gradient(var(--limoen), var(--limoen)) top left / 1px var(--hoek) no-repeat,
-    linear-gradient(var(--limoen), var(--limoen)) bottom right / var(--hoek) 1px no-repeat,
-    linear-gradient(var(--limoen), var(--limoen)) bottom right / 1px var(--hoek) no-repeat,
+    linear-gradient(var(--accent), var(--accent)) top left / var(--hoek) 1px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) top left / 1px var(--hoek) no-repeat,
+    linear-gradient(var(--accent), var(--accent)) bottom right / var(--hoek) 1px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) bottom right / 1px var(--hoek) no-repeat,
     var(--paneel);
 }
 
@@ -213,8 +289,9 @@ body::after {
     transform 0.12s;
 }
 .knop:hover {
-  background: #e9ffa0;
-  border-color: #e9ffa0;
+  background: var(--tekst);
+  border-color: var(--tekst);
+  color: var(--grond);
 }
 .knop:active {
   transform: scale(0.98);
@@ -229,16 +306,19 @@ body::after {
   border-color: var(--glasrand);
 }
 .knop-stil:hover {
-  background: rgba(233, 231, 221, 0.12);
+  background: var(--paneel-sterk);
   border-color: var(--streep);
+  color: var(--tekst);
 }
 .knop-gevaar {
   background: transparent;
   color: var(--alarm);
-  border-color: rgba(255, 155, 133, 0.35);
+  border-color: var(--alarm-zacht);
+  box-shadow: none;
 }
 .knop-gevaar:hover {
-  background: rgba(255, 155, 133, 0.1);
+  background: var(--alarm-zacht);
+  color: var(--alarm);
   border-color: var(--alarm);
 }
 .knop-klein {
@@ -257,11 +337,11 @@ body::after {
 }
 .tekstknop:hover {
   color: var(--tekst);
-  text-decoration-color: var(--limoen);
+  text-decoration-color: var(--accent);
 }
 
 :focus-visible {
-  outline: 2px solid var(--limoen);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -298,12 +378,12 @@ body::after {
   color: var(--zwak);
 }
 .invoer:hover {
-  border-bottom-color: rgba(233, 231, 221, 0.45);
+  border-bottom-color: var(--stil);
 }
 .invoer:focus {
   outline: none;
-  border-bottom-color: var(--limoen);
-  box-shadow: 0 1px 0 0 var(--limoen);
+  border-bottom-color: var(--accent);
+  box-shadow: 0 1px 0 0 var(--accent);
 }
 .invoer[aria-invalid="true"] {
   border-bottom-color: var(--alarm);
@@ -328,7 +408,7 @@ select.invoer {
   background-repeat: no-repeat;
 }
 select.invoer option {
-  background: #1e1e21;
+  background: var(--grond);
   color: var(--tekst);
 }
 
@@ -350,7 +430,7 @@ select.invoer option {
 @keyframes gekozen {
   0%,
   35% {
-    box-shadow: 0 0 0 6px var(--limoen-zacht), 0 0 0 7px var(--limoen);
+    box-shadow: 0 0 0 6px var(--limoen-zacht), 0 0 0 7px var(--accent);
     background: var(--limoen-zacht);
   }
   100% {
@@ -405,15 +485,15 @@ select.invoer option {
     background 0.2s;
 }
 .schakel input:checked + .schakel-baan {
-  background: var(--limoen-zacht);
-  border-color: var(--limoen);
+  background: var(--limoen);
+  border-color: var(--accent);
 }
 .schakel input:checked + .schakel-baan::after {
   transform: translateX(16px);
-  background: var(--limoen);
+  background: var(--op-limoen);
 }
 .schakel input:focus-visible + .schakel-baan {
-  outline: 2px solid var(--limoen);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -438,45 +518,76 @@ select.invoer option {
   color: var(--tekst);
 }
 input:checked + .chip {
-  border-color: var(--limoen);
+  border-color: var(--accent);
   color: var(--tekst);
   background: var(--limoen-zacht);
 }
 input:focus-visible + .chip {
-  outline: 2px solid var(--limoen);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-/* ── Statuslabels ── */
+/* ── Statuslabels: een klein vierkant etiket met een getinte grond (geen stip, geen pill) ── */
 .label {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  min-height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--lijn);
+  border-radius: var(--r);
+  background: var(--vlak);
   font-size: 12.5px;
   font-weight: 500;
   color: var(--stil);
   white-space: nowrap;
-}
-.label::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 1px;
-  background: var(--zwak);
-}
-.label[data-toon="goed"]::before {
-  background: var(--limoen);
-  box-shadow: 0 0 10px rgba(223, 253, 123, 0.6);
+  font-variant-numeric: tabular-nums;
 }
 .label[data-toon="goed"] {
-  color: var(--tekst);
+  color: var(--accent);
+  background: var(--limoen-zacht);
+  border-color: transparent;
 }
-.label[data-toon="let-op"]::before {
-  background: #f2c66d;
+.label[data-toon="let-op"] {
+  color: var(--let-op);
+  background: var(--let-op-zacht);
+  border-color: transparent;
 }
-.label[data-toon="uit"]::before {
+.label[data-toon="fout"] {
+  color: var(--alarm);
+  background: var(--alarm-zacht);
+  border-color: transparent;
+}
+.label[data-toon="uit"] {
   background: transparent;
-  border: 1px solid var(--zwak);
+}
+
+/* Telbadge naast een menu-item of kop. */
+.teller {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--r);
+  background: var(--vlak);
+  border: 1px solid var(--lijn);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--stil);
+  font-variant-numeric: tabular-nums;
+}
+.teller[data-toon="let-op"] {
+  background: var(--limoen-zacht);
+  border-color: transparent;
+  color: var(--accent);
+}
+
+/* Kleine sectienaam boven een blok (zinshoofdletter, geen kapitalen-label). */
+.sectienaam {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--stil);
 }
 
 /* ── Tabellen ── */
@@ -505,7 +616,7 @@ input:focus-visible + .chip {
   transition: background 0.15s;
 }
 .tabel tbody tr:hover {
-  background: rgba(233, 231, 221, 0.025);
+  background: var(--vlak);
 }
 .rij-link {
   color: var(--tekst);
@@ -513,7 +624,7 @@ input:focus-visible + .chip {
 }
 .rij-link:hover {
   text-decoration: underline;
-  text-decoration-color: var(--limoen);
+  text-decoration-color: var(--accent);
   text-underline-offset: 4px;
 }
 
@@ -546,15 +657,15 @@ input:focus-visible + .chip {
   padding-left: 1.3em;
 }
 .richtekst li::marker {
-  color: var(--limoen);
+  color: var(--accent);
 }
 .richtekst blockquote {
-  border-left: 2px solid var(--limoen);
+  border-left: 2px solid var(--accent);
   padding-left: 14px;
   color: var(--stil);
 }
 .richtekst a {
-  color: var(--limoen);
+  color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -642,7 +753,7 @@ input:focus-visible + .chip {
   top: 4px;
   height: 1px;
   width: var(--vul, 18%);
-  background: var(--limoen);
+  background: var(--accent);
   transform-origin: left;
   animation: maatVullen 1s 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -675,7 +786,7 @@ label,
   .paneel {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-    background: rgba(233, 231, 221, 0.05);
+    background: var(--paneel-sterk);
   }
   body::before {
     animation: none;

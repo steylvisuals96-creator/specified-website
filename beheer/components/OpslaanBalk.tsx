@@ -71,12 +71,12 @@ export default function OpslaanBalk({
 
   return (
     <div className="sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] md:bottom-4 z-20 mt-8">
-      <div className="glas !bg-[rgba(30,30,33,.92)] flex items-center justify-between gap-3 px-3 sm:px-4 py-2.5 sm:py-3">
+      <div className="glas !bg-[var(--zwevend)] flex items-center justify-between gap-3 px-3 sm:px-4 py-2.5 sm:py-3">
         <p
           role="status"
           aria-live="polite"
-          className={`label min-w-0 !whitespace-normal leading-snug ${!staat.ok && staat.melding ? "!text-[var(--alarm)]" : ""}`}
-          data-toon={!staat.ok && staat.melding ? "let-op" : gewijzigd ? "let-op" : "goed"}
+          className={`label min-w-0 !whitespace-normal leading-snug`}
+          data-toon={!staat.ok && staat.melding ? "fout" : gewijzigd ? "let-op" : "goed"}
         >
           {tekstStatus}
         </p>

@@ -29,7 +29,7 @@ export default async function Team({ searchParams }: { searchParams: Promise<{ v
           {leden.map((l) => (
             <li key={l.id}>
               <Link href={`/team/${l.id}`} className="glas flex gap-4 p-4 items-center hover:border-[var(--streep)]">
-                <span className="w-16 h-20 flex-none overflow-hidden bg-[rgba(0,0,0,.25)] border border-[var(--glasrand)]">
+                <span className="w-16 h-20 flex-none overflow-hidden bg-[var(--vlak)] border border-[var(--glasrand)]">
                   {l.foto_id && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={`/m/${l.foto_id}`} alt="" className="w-full h-full object-cover" />

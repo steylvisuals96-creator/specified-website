@@ -37,7 +37,7 @@ export default function MediaKiezer({
     <div>
       <p className="veld-label mb-2">{label}</p>
       <div className="flex items-center gap-4">
-        <div className="w-24 aspect-[4/3] border border-[var(--glasrand)] bg-[rgba(0,0,0,.25)] overflow-hidden grid place-items-center">
+        <div className="w-24 aspect-[4/3] border border-[var(--glasrand)] bg-[var(--vlak)] overflow-hidden grid place-items-center">
           {id ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={`/m/${id}`} alt="" className="w-full h-full object-cover" />
@@ -64,7 +64,7 @@ export default function MediaKiezer({
         className="glas m-auto w-[min(860px,calc(100%-2rem))] max-h-[86dvh] p-0 text-[var(--tekst)] backdrop:bg-black/60 backdrop:backdrop-blur-sm"
         onClick={(e) => e.target === dialoog.current && dialoog.current?.close()}
       >
-        <div className="p-5 md:p-6 bg-[rgba(28,28,31,.94)] flex flex-col gap-5">
+        <div className="p-5 md:p-6 bg-[var(--zwevend)] flex flex-col gap-5">
           <div className="flex items-center justify-between gap-4">
             <h2 className="text-[34px]">{label}</h2>
             <button type="button" className="knop knop-stil knop-klein" onClick={() => dialoog.current?.close()}>

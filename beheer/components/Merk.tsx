@@ -1,7 +1,13 @@
-/** Logo van Specified: het volledige woordmerk, of alleen het teken. */
+/** Logo van Specified: het volledige woordmerk (inkt op papier, licht op grafiet), of alleen het teken. */
 export function Woordmerk({ hoogte = 22 }: { hoogte?: number }) {
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src="/merk/logo-specified.svg" alt="Specified" style={{ height: hoogte, width: "auto" }} />;
+  return (
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/merk/logo-specified-inkt.svg" alt="Specified" className="alleen-licht" style={{ height: hoogte, width: "auto" }} />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/merk/logo-specified.svg" alt="Specified" className="alleen-donker" style={{ height: hoogte, width: "auto" }} />
+    </>
+  );
 }
 
 export function Teken({ grootte = 22 }: { grootte?: number }) {

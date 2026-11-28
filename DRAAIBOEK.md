@@ -4,7 +4,7 @@ Dit is de ene plek waar staat wat de website van Specified is, hoe die in elkaar
 
 **Bijhouden:** de delen 1 tot en met 8 schrijft Claude bij zodra iets verandert (regel staat in `CLAUDE.md`). Deel 9 (wijzigingslog) wordt automatisch uit git gebouwd bij elke commit, via `scripts/draaiboek-bijwerken.sh`. Buiten de markeringen in deel 9 niets met de hand wijzigen in dat deel.
 
-Laatst handmatig nagekeken: 2026-11-28 (revisietabblad met opslaanbalk, revisies aanduiden op de website; 2026-11-26 revisietool toegevoegd, offerte getekend, opkuis, animaties, Engelse versie getest).
+Laatst handmatig nagekeken: 2026-11-28 (beheer in lichte dashboardlook met rail en donker thema als keuze; revisietabblad met opslaanbalk, revisies aanduiden op de website; 2026-11-26 revisietool toegevoegd, offerte getekend, opkuis, animaties, Engelse versie getest).
 
 De ingevulde invullijst van de klant (2026-11-12) staat uitgewerkt in `BRIEFING.md`: wensen per pagina en functie, tegenstrijdigheden en gevolgen voor wat er nu staat.
 
@@ -122,7 +122,7 @@ Meting 2026-11-23 op productie (`specified-website.vercel.app`, PageSpeed Insigh
 
 Gebouwd naast de oude CMS, in `beheer/` (uitleg en overstapstappen in `beheer/README.md`). Alleen wat Specified gebruikt: vacatures, blog, team, media, homepage-teksten, gebruikers, plus een logboek en account met tweestapslogin. Het recruitment-CRM gaat niet mee (zie beslissingen).
 
-- **Look**: opbouw van de SteylVisuals-studio (matglas, trage gloed, glans onder de muis, glijdend blokje in de zijbalk, scherpstellen bij paginawissel, tabbalk op de telefoon) in de Specified-huisstijl: grafiet, limoen, Bebas Neue, Instrument Serif Italic als accent, IBM Plex Sans, radius 2px, tekenraster en maatlijnen onder de titels. Geen kapitalen-labels.
+- **Look (sinds 2026-11-28)**: een licht, rustig dashboard naar de opbouw van een dashboardkit die Sam aanwees, in de Specified-huisstijl. Papier (`#F1EFE6`) als grond met witte matglazen panelen. Links staat een smalle inktzwarte rail met het limoen beeldmerk, de hoofdonderdelen als iconen, onderaan de themaknop en de initialen (naar Account). Ernaast zit een lichte menukolom met alle pagina's, tellers (open vacatures, blogconcepten, revisies die op jou wachten) en het glijdende blokje. Het overzicht toont één groot cijfer met staafjes per dag uit het logboek (alleen beheerders, echte gegevens; de klant ziet het aantal open vacatures), "Vraagt aandacht" (onvolledige vacatures, revisies, concepten, elk met een knop) en de vacatures met een balkje voor hoeveel er is ingevuld. **Donker** (de vorige grafietlook) blijft beschikbaar met de themaknop; de keuze wordt per toestel onthouden (`beheer/lib/thema.ts`, `components/ThemaKnop.tsx`, script in `<head>` tegen flitsen). Alle kleuren lopen via tokens in `beheer/app/globals.css` (`:root` licht, `[data-thema="donker"]`). Limoen is een vlak, als tekst of lijn op papier wordt het `#47590A` (`--accent`), zoals in het lichte thema van de website. Het logo heeft een inktversie voor licht (`public/merk/logo-specified-inkt.svg`). Huisregels blijven: Bebas Neue, Instrument Serif Italic als accent, IBM Plex Sans, radius 2px, geen kapitalen-labels, geen stip-labels (statuslabels zijn nu kleine getinte etiketten), geen pill-knoppen, tekenraster en maatlijnen. Nagekeken met een tijdelijke proefpagina met voorbeeldgegevens (desktop licht en donker, klantweergave, 375 px zonder overflow) en het inlogscherm; nog niet ingelogd bekeken.
 - **Live voorbeeld dat meescrollt** (wens Sam): bij Homepage staan de velden links en de echte website rechts (verkleind, met Desktop, Tablet en Mobiel); onder 1024 px plakt het voorbeeld bovenaan en schuiven de velden eronder door, op een telefoon start het in Mobiel. Klik je in een veld, dan scrollt het voorbeeld naar dat stuk en komt er een limoen kader met hoekmarkeringen en de veldnaam omheen; wat je typt verschijnt meteen. Voor de hero rekent de website de plek uit op de tijdlijn van de tekening (`heroScrollY` in `components/HeroTekening.tsx`), zodat callouts en titelblok echt in beeld staan. Werkt via `data-bewerk` op de elementen (aangevuld voor contact, footer en profielen) en `components/VoorbeeldFocus.tsx`. Blog en team hebben een live voorbeeld zonder meescrollen. Getest in de browser, eerst met een testframe (hero-callout, titelblok, blok voor engineers, contact) en daarna ingelogd in het echte scherm. Het beheer vraagt de website zelf of ze klaar is, omdat het frame anders zijn eerste melding kan missen.
 - **Rich text**: Tiptap-document als JSON, op de server opnieuw opgebouwd uit een vaste lijst knopen; de website rendert met dezelfde lijst (`lib/richtekst.ts`). De inhoud uit Payload (Lexical) is in SQL omgezet.
 - **Gebruikers**: accounts aanmaken met een uitnodigingslink die de beheerder zelf bezorgt (geen mailserver nodig); nieuwe inloglink bij een vergeten wachtwoord. Eerste account via `npm run gebruiker:maken` in `beheer/`.
@@ -285,6 +285,7 @@ Website: `NEXT_PUBLIC_CMS_URL` (optioneel), later `NEXT_PUBLIC_SITE_URL`; voor d
 | Nieuwe back-end rechtstreeks op Supabase en R2, zonder Payload | Projectregel en wens Sam (2026-11-15): minder lagen, login en tweestapslogin uit Supabase, RLS als laatste slot. Gebouwd naast de oude CMS in `beheer/`, overstap met één variabele op de website |
 | Alleen wat Specified gebruikt in het nieuwe beheer; recruitment-CRM niet mee | Specified beheert volgens de invullijst alleen vacatures en blog, sollicitaties gaan per mail. Oude tabellen blijven als archief in `payload`. Later uitbreiden kan, op vraag van Specified (2026-11-15) |
 | Look van de SteylVisuals-studio in de Specified-huisstijl | Sam vindt de studio mooi ogen; matglas en beweging overgenomen, kleuren, letters en radius van Specified (2026-11-15) |
+| Beheer licht als standaard, in de opbouw van een dashboardkit (rail, menukolom met tellers, groot cijfer, "Vraagt aandacht"); donker blijft als keuze | Wens Sam (2026-11-28): die stijl, maar met de stijl van Specified. Mono-kapitalen, pill-tabs en veel limoen uit het voorbeeld niet overgenomen (huisregels); geen verzonnen cijfers, de staafjes komen uit het logboek. Snelzoeken (⌘K) en glitch-overgangen uit het voorbeeld niet gebouwd |
 | Live voorbeeld scrollt mee naar het veld; sinds 2026-11-26 ook klikken in het voorbeeld om het veld te openen | Wens Sam (2026-11-15): de klant ziet waar de tekst staat zonder te zoeken. 2026-11-26: klikken in het voorbeeld opent het veld in het formulier; typen blijft in het formulier (tekening is SVG, één plek om op te slaan) |
 | Uitnodigen met een link die de beheerder zelf bezorgt | Supabase verstuurt zonder eigen mailserver alleen mails naar het eigen team; zo werkt het meteen |
 | Juridische naam Specified NV (niet BV) | Invullijst, aangepast in footer, privacy en JSON-LD (2026-11-12). De voettekst stond ook in de CMS (Homepage en Instellingen) en is daar rechtstreeks in Supabase gecorrigeerd |
@@ -299,6 +300,9 @@ Website: `NEXT_PUBLIC_CMS_URL` (optioneel), later `NEXT_PUBLIC_SITE_URL`; voor d
 ---
 
 ## 8. Open punten
+
+**Beheer in de nieuwe look (2026-11-28)**
+- Eén keer ingelogd nalopen in licht en donker: overzicht, formulieren (vacature, blog, homepage met live voorbeeld), media, revisies. Getest is alleen een proefpagina met voorbeeldgegevens en het inlogscherm.
 
 **Revisies op de website (2026-11-28)**
 - Eén keer ingelogd testen, in het frame én in het revisietabblad: opmerking plaatsen, opslaan met de balk, speld terugzien. Daarna de testopmerkingen afronden.
@@ -432,7 +436,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-11-28 23:31_
+_Bijgewerkt: 2026-11-28 23:42_
 
 ### Nog niet op main
 
@@ -444,6 +448,8 @@ _Bijgewerkt: 2026-11-28 23:31_
 
 **2026-11-28**
 
+- website: Beheer: lichte dashboardlook met rail, tellers en "Vraagt aandacht"; donker als keuze (`d307acd`)
+- website: Draaiboek: wijzigingslog bijgewerkt (`362325f`)
 - website: Revisies: opmerkingen plaatsen in een eigen tabblad met opslaanbalk (`cf79d02`)
 - website: Revisies: opmerkingen plaatsen door op de website te klikken (`0aee757`)
 - website: Live editor: themaknop en versheidswoorden bewerkbaar; geen fout bij velden zonder voorbeeld (`3896c1a`)

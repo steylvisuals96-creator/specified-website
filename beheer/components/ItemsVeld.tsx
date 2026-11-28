@@ -51,7 +51,7 @@ export default function ItemsVeld({
       <legend className="veld-label mb-2">{label}</legend>
       <ol ref={lijst} className="flex flex-col gap-4">
         {rijen.map((r, i) => (
-          <li key={r.id} className="border border-[var(--lijn)] p-4 flex flex-col gap-4 bg-[rgba(0,0,0,.12)]">
+          <li key={r.id} className="border border-[var(--lijn)] p-4 flex flex-col gap-4 bg-[var(--vlak)]">
             <div className="flex items-center justify-between gap-3">
               <span className="kop text-[20px] text-[var(--limoen)]">{String(i + 1).padStart(2, "0")}</span>
               <span className="flex gap-1">

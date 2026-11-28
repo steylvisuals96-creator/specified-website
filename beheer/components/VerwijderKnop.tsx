@@ -15,7 +15,7 @@ export default function VerwijderKnop({ actie, id, wat, label = "Verwijderen" }:
         className="glas m-auto max-w-[420px] w-[calc(100%-2rem)] p-0 text-[var(--tekst)] backdrop:bg-black/60 backdrop:backdrop-blur-sm"
         onClick={(e) => e.target === dialoog.current && dialoog.current?.close()}
       >
-        <form action={actie} className="p-6 bg-[rgba(28,28,31,.92)]">
+        <form action={actie} className="p-6 bg-[var(--zwevend)]">
           <input type="hidden" name="id" value={id} />
           <h2 className="text-[34px]">Zeker weten?</h2>
           <p className="stil mt-3">Je verwijdert {wat}. Dit kan niet ongedaan gemaakt worden.</p>

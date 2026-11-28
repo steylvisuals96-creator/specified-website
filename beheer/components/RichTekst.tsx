@@ -101,7 +101,7 @@ export default function RichTekst({
     <div>
       <p className="veld-label">{label}</p>
       <div className="border-b border-[var(--streep)] focus-within:border-[var(--limoen)] focus-within:shadow-[0_1px_0_0_var(--limoen)] transition-colors">
-        <div role="toolbar" aria-label="Opmaak" className="flex flex-wrap gap-1 py-2 border-b border-[var(--lijn)] sticky top-0 md:top-0 bg-[rgba(20,20,22,.85)] backdrop-blur-md z-[2]">
+        <div role="toolbar" aria-label="Opmaak" className="flex flex-wrap gap-1 py-2 border-b border-[var(--lijn)] sticky top-0 md:top-0 bg-[var(--balk)] backdrop-blur-md z-[2]">
           {knop("Kop", actief?.h2, () => editor?.chain().focus().toggleHeading({ level: 2 }).run(), "Tussenkop")}
           {knop("Subkop", actief?.h3, () => editor?.chain().focus().toggleHeading({ level: 3 }).run(), "Kleinere tussenkop")}
           {knop("Vet", actief?.vet, () => editor?.chain().focus().toggleBold().run(), "Vet (Cmd+B)")}
