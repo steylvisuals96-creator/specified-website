@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useActionState, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { plaatsRevisie } from "@/lib/acties/revisies";
+import { plaatsRevisie, plaatsRevisies } from "@/lib/acties/revisies";
 import { BREEDTES, PRIORITEIT, STATUS, paginaSleutel, revisieDatum, type RevisiePunt } from "@/lib/revisies";
 import { LEEG } from "@/lib/formulier";
 
@@ -82,6 +82,10 @@ export default function RevisieWebsite({
   const [concept, setConcept] = useState<Concept | null>(null);
   const [actief, setActief] = useState<string | null>(startActief);
   const [afgerond, setAfgerond] = useState(false);
+  // Het revisietabblad (de website op ware grootte, met een opslaanbalk) en de pagina die het toont.
+  const venster = useRef<Window | null>(null);
+  const [vensterPad, setVensterPad] = useState<string | null>(null);
+  const vensterAntwoord = useRef(() => {});
 
   // Nummers per pagina, op volgorde van aanmaken: een speld houdt haar nummer.
   const perPagina = useMemo(() => {
@@ -141,9 +145,27 @@ export default function RevisieWebsite({
   // Berichten van de website: klaar (met het pad), een aangeklikte plek, of een speld.
   useEffect(() => {
     const ontvang = (e: MessageEvent) => {
-      if (e.origin !== origin || e.source !== frame.current?.contentWindow) return;
+      if (e.origin !== origin) return;
       const d = e.data as Record<string, unknown> | null;
       if (d?.type !== "specified-revisie") return;
+      // Het revisietabblad. Ook na het herladen van het beheer: het tabblad meldt zich elke
+      // paar seconden, en wie van de website komt en niet het frame is, is dat tabblad.
+      if (d.venster === true && e.source && e.source !== frame.current?.contentWindow) {
+        venster.current = e.source as Window;
+        if (typeof d.pad === "string" && d.pad.startsWith("/")) setVensterPad(paginaSleutel(d.pad.slice(0, 600)));
+        if (d.hallo) vensterAntwoord.current();
+        if (Array.isArray(d.opslaan)) {
+          const bron = e.source as Window;
+          void plaatsRevisies(d.opslaan)
+            .catch(() => ({ opgeslagen: [] as string[], fout: "Opslaan mislukt. Probeer opnieuw." }))
+            .then((resultaat) => {
+              bron.postMessage({ type: "specified-revisie", venster: true, resultaat }, origin);
+              if (resultaat.opgeslagen.length) router.refresh();
+            });
+        }
+        return;
+      }
+      if (e.source !== frame.current?.contentWindow) return;
       if (d.klaar && typeof d.pad === "string" && d.pad.startsWith("/")) {
         const nieuw = paginaSleutel(d.pad.slice(0, 600));
         setPad((oud) => {
@@ -176,7 +198,30 @@ export default function RevisieWebsite({
     };
     addEventListener("message", ontvang);
     return () => removeEventListener("message", ontvang);
-  }, [origin]);
+  }, [origin, router]);
+
+  // Antwoord aan het revisietabblad: wie er werkt en de opmerkingen van zijn pagina.
+  useEffect(() => {
+    const stuur = () => {
+      const w = venster.current;
+      if (!w || w.closed || !vensterPad) return;
+      const pins = (perPagina.get(vensterPad) ?? [])
+        .filter((r) => r.status !== "afgerond")
+        .map((r) => ({ id: r.id, nr: String(r.nr), titel: r.titel, beschrijving: r.beschrijving, auteur: `${r.auteur_naam}, ${revisieDatum(r.aangemaakt)}`, status: r.status, anker: r.anker, anker_x: r.anker_x, anker_y: r.anker_y, punt_x: r.punt_x, punt_y: r.punt_y }));
+      w.postMessage({ type: "specified-revisie", venster: true, naam, pad: vensterPad, pins }, origin);
+    };
+    vensterAntwoord.current = stuur;
+    // Nieuwe gegevens (na opslaan) meteen doorsturen.
+    stuur();
+  }, [perPagina, vensterPad, naam, origin]);
+
+  const openVenster = () => {
+    const w = window.open(new URL(pad, websiteUrl).toString(), "specified-revisie");
+    if (w) {
+      venster.current = w;
+      w.focus();
+    }
+  };
 
   // De website laadt de revisiestand pas als wij ons melden: blijven vragen tot ze antwoordt.
   const bericht = useMemo(
@@ -229,6 +274,9 @@ export default function RevisieWebsite({
               </button>
             ))}
           </div>
+          <button type="button" onClick={openVenster} className="knop knop-klein">
+            Openen in nieuw tabblad
+          </button>
           {BREEDTES.map((b) => (
             <button
               key={b.naam}
@@ -298,6 +346,12 @@ export default function RevisieWebsite({
             Pagina <span className="text-[var(--tekst)]">{pad}</span>
           </p>
         </div>
+
+        {vensterPad && (
+          <p className="paneel text-sm" role="status">
+            Het revisietabblad is open op <span className="break-all text-[var(--tekst)]">{vensterPad}</span>. Laat dit tabblad open: opmerkingen die je daar opslaat, worden via hier bewaard.
+          </p>
+        )}
 
         {laadFout && (
           <p role="alert" className="paneel text-sm">

@@ -16,9 +16,9 @@
 type Pin = { id: string; nr: string; anker: string | null; anker_x: number | null; anker_y: number | null; punt_x: number | null; punt_y: number | null; actief: boolean; afgerond: boolean };
 type Modus = "opmerken" | "bladeren";
 
-const tekst = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : null);
-const getal = (v: unknown, min: number, max: number) => (typeof v === "number" && Number.isFinite(v) && v >= min && v <= max ? v : null);
-const rond = (n: number, d = 4) => Math.round(n * 10 ** d) / 10 ** d;
+export const tekst = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : null);
+export const getal = (v: unknown, min: number, max: number) => (typeof v === "number" && Number.isFinite(v) && v >= min && v <= max ? v : null);
+export const rond = (n: number, d = 4) => Math.round(n * 10 ** d) / 10 ** d;
 
 function leesPins(v: unknown): Pin[] {
   if (!Array.isArray(v)) return [];
@@ -41,7 +41,7 @@ function leesPins(v: unknown): Pin[] {
   });
 }
 
-const UI = "data-revisie-ui";
+export const UI = "data-revisie-ui";
 
 /** Ids van React (useId) en dergelijke veranderen bij elke opbouw: daar hangen we niets aan. */
 const vastId = (id: string) => /^[A-Za-z][\w-]{0,60}$/.test(id) && !/^(radix|headlessui|react)/i.test(id);
@@ -51,7 +51,7 @@ const vastId = (id: string) => /^[A-Za-z][\w-]{0,60}$/.test(id) && !/^(radix|hea
  * data-bewerk of vaste id als basis, dan het pad ernaartoe met nth-of-type.
  * Vorm: "<basis>@<n-de treffer>|<pad vanaf de basis>".
  */
-function maakAnker(el: Element): string | null {
+export function maakAnker(el: Element): string | null {
   const pad: string[] = [];
   let n: Element | null = el;
   while (n && n !== document.body && pad.length < 8) {
@@ -74,7 +74,7 @@ function maakAnker(el: Element): string | null {
   return anker.length <= 300 ? anker : null;
 }
 
-function vindAnker(anker: string): Element | null {
+export function vindAnker(anker: string): Element | null {
   const m = /^(.+?)@(\d+)\|(.*)$/.exec(anker);
   if (!m) return null;
   try {
@@ -86,7 +86,7 @@ function vindAnker(anker: string): Element | null {
   }
 }
 
-function zichtbaar(el: Element) {
+export function zichtbaar(el: Element) {
   const r = el.getBoundingClientRect();
   if (r.width <= 0 || r.height <= 0) return false;
   for (let n: Element | null = el; n; n = n.parentElement) {
@@ -101,7 +101,7 @@ function zichtbaar(el: Element) {
  * opvangen; daarom zoeken we in de stapel onder de muis het eerste element met
  * eigen tekst of een beeld, en anders gewoon het bovenste.
  */
-function elementOp(x: number, y: number): Element | null {
+export function elementOp(x: number, y: number): Element | null {
   const stapel = document.elementsFromPoint(x, y).filter((el) => !el.closest(`[${UI}]`) && el !== document.documentElement && el !== document.body);
   const inhoud = stapel.find((el) =>
     /^(IMG|VIDEO|SVG|PICTURE|CANVAS|BUTTON|A|INPUT|TEXTAREA|SELECT|LABEL|text|tspan)$/i.test(el.tagName) ||
@@ -110,12 +110,60 @@ function elementOp(x: number, y: number): Element | null {
   return inhoud ?? stapel[0] ?? null;
 }
 
-function tekstVan(el: Element) {
+export function tekstVan(el: Element) {
   const t = (el instanceof HTMLElement ? el.innerText : el.textContent) || el.getAttribute("aria-label") || el.getAttribute("alt") || el.getAttribute("title") || "";
   return t.replace(/\s+/g, " ").trim().slice(0, 300);
 }
 
-const STIJL = `
+export type Punt = { breedte: number; punt_x: number; punt_y: number; anker: string | null; anker_x: number | null; anker_y: number | null; doel_tekst: string | null };
+
+/** Pad van de pagina zonder ?v=: dat is de cachebreker van het beheer, geen deel van de pagina. */
+export function huidigPad() {
+  const zoek = new URLSearchParams(location.search);
+  zoek.delete("v");
+  const rest = zoek.toString();
+  return `${location.pathname}${rest ? `?${rest}` : ""}`;
+}
+
+/** Alles wat we bewaren over de plek waar iemand klikte (zie de kolommen in de revisietabel). */
+export function puntOp(x: number, y: number): Punt {
+  const el = elementOp(x, y);
+  const punt: Punt = {
+    breedte: document.documentElement.clientWidth,
+    punt_x: rond(Math.min(100, Math.max(0, ((x + scrollX) / Math.max(1, document.documentElement.scrollWidth)) * 100))),
+    punt_y: Math.round(y + scrollY),
+    anker: null,
+    anker_x: null,
+    anker_y: null,
+    doel_tekst: null,
+  };
+  if (el) {
+    const r = el.getBoundingClientRect();
+    const anker = maakAnker(el);
+    if (anker && r.width > 0 && r.height > 0) {
+      punt.anker = anker;
+      punt.anker_x = rond(Math.min(1, Math.max(0, (x - r.left) / r.width)));
+      punt.anker_y = rond(Math.min(1, Math.max(0, (y - r.top) / r.height)));
+    }
+    punt.doel_tekst = tekstVan(el) || null;
+  }
+  return punt;
+}
+
+/** Plek op het scherm van een bewaarde plek, of null als ze er nu niet te zien is. */
+export function plekVan(p: Pick<Punt, "anker" | "anker_x" | "anker_y"> & { punt_x: number | null; punt_y: number | null }): { x: number; y: number } | null {
+  if (p.anker && p.anker_x !== null && p.anker_y !== null) {
+    const el = vindAnker(p.anker);
+    if (el && zichtbaar(el)) {
+      const r = el.getBoundingClientRect();
+      return { x: r.left + p.anker_x * r.width, y: r.top + p.anker_y * r.height };
+    }
+  }
+  if (p.punt_x === null || p.punt_y === null) return null;
+  return { x: (p.punt_x / 100) * document.documentElement.scrollWidth - scrollX, y: p.punt_y - scrollY };
+}
+
+export const STIJL = `
 .rv-laag{position:fixed;inset:0;z-index:2147483000;pointer-events:none}
 .rv-kader{position:fixed;z-index:2147482999;pointer-events:none;border:1.5px dashed rgba(223,253,123,.85);background:rgba(223,253,123,.07);border-radius:3px;opacity:0;transition:opacity .12s}
 .rv-pin{position:fixed;pointer-events:auto;cursor:pointer;display:grid;place-items:center;min-width:28px;height:28px;padding:0 7px;box-sizing:border-box;border-radius:14px 14px 14px 3px;transform:translate(0,-100%);background:#dffd7b;color:#1e1e21;border:2px solid #1e1e21;box-shadow:0 4px 14px rgba(0,0,0,.35);font:700 12.5px/1 var(--font-sans,system-ui),sans-serif;transition:transform .15s ease-out,box-shadow .15s}
@@ -150,18 +198,7 @@ export function startRevisie(origin: string, beheer: Window) {
   kader.setAttribute("aria-hidden", "true");
   document.body.append(kader, laag);
 
-  /** Plek van een speld op het scherm, of null als ze er nu niet te zien is. */
-  const plek = (p: Pin): { x: number; y: number } | null => {
-    if (p.anker && p.anker_x !== null && p.anker_y !== null) {
-      const el = vindAnker(p.anker);
-      if (el && zichtbaar(el)) {
-        const r = el.getBoundingClientRect();
-        return { x: r.left + p.anker_x * r.width, y: r.top + p.anker_y * r.height };
-      }
-    }
-    if (p.punt_x === null || p.punt_y === null) return null;
-    return { x: (p.punt_x / 100) * document.documentElement.scrollWidth - scrollX, y: p.punt_y - scrollY };
-  };
+  const plek = plekVan;
 
   const knoppen = new Map<string, HTMLButtonElement>();
   const teken = () => {
@@ -239,27 +276,7 @@ export function startRevisie(origin: string, beheer: Window) {
     if (modus !== "opmerken") return;
     e.preventDefault();
     e.stopImmediatePropagation();
-    const el = elementOp(e.clientX, e.clientY);
-    const breedte = document.documentElement.clientWidth;
-    const punt = {
-      breedte,
-      punt_x: rond(Math.min(100, Math.max(0, ((e.clientX + scrollX) / Math.max(1, document.documentElement.scrollWidth)) * 100))),
-      punt_y: Math.round(e.clientY + scrollY),
-      anker: null as string | null,
-      anker_x: null as number | null,
-      anker_y: null as number | null,
-      doel_tekst: null as string | null,
-    };
-    if (el) {
-      const r = el.getBoundingClientRect();
-      const anker = maakAnker(el);
-      if (anker && r.width > 0 && r.height > 0) {
-        punt.anker = anker;
-        punt.anker_x = rond(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)));
-        punt.anker_y = rond(Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)));
-      }
-      punt.doel_tekst = tekstVan(el) || null;
-    }
+    const punt = puntOp(e.clientX, e.clientY);
     concept = { id: "nieuw", nr: "+", ...punt, actief: true, afgerond: false };
     plan();
     stuur({ punt, pad: huidigPad() });
@@ -282,13 +299,6 @@ export function startRevisie(origin: string, beheer: Window) {
   const tik = setInterval(plan, 400);
 
   // Wisselt de pagina in het frame (een link in de bladerstand), dan meldt de site het nieuwe pad.
-  // Zonder ?v=: dat is de cachebreker van het beheer, geen deel van de pagina.
-  const huidigPad = () => {
-    const zoek = new URLSearchParams(location.search);
-    zoek.delete("v");
-    const rest = zoek.toString();
-    return `${location.pathname}${rest ? `?${rest}` : ""}`;
-  };
   let vorigPad = huidigPad();
   const padTik = setInterval(() => {
     if (huidigPad() === vorigPad) return;
