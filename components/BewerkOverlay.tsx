@@ -130,7 +130,12 @@ export default function BewerkOverlay() {
           return;
         }
         const velden = (doel.getAttribute("data-bewerk") ?? "").split(",").filter(Boolean);
-        if (naarBeheer) window.parent.postMessage({ type: "specified-voorbeeld", kies: velden }, ouder);
+        // Zit het in een link naar de eigen site, dan gaat dat adres mee: heeft deze editor
+        // het veld niet (bv. het menu), dan opent het beheer de editor van die pagina.
+        const link = doel.closest<HTMLAnchorElement>("a[href]");
+        const anker = link?.getAttribute("href") ?? "";
+        const pad = link && !anker.startsWith("#") && link.origin === location.origin ? link.pathname + link.hash : undefined;
+        if (naarBeheer) window.parent.postMessage({ type: "specified-voorbeeld", kies: velden, pad }, ouder);
         else window.parent.postMessage({ type: "specified-bewerken", actie: "kies", velden }, CMS_ORIGIN);
         return;
       }

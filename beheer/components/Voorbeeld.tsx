@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { metTaal, type Taal } from "@/lib/taal";
 
 const BREEDTES = [
   { naam: "Desktop", px: 1440 },
@@ -22,23 +23,23 @@ export type VoorbeeldBericht = { data: unknown; veld: string | null; label?: str
  * Protocol (zie lib/useVoorbeeld.ts en components/BewerkOverlay.tsx op de website):
  *   beheer -> website  { type: "specified-voorbeeld", data, veld, label, scroll }
  *   website -> beheer  { type: "specified-voorbeeld", klaar: true }
- *   website -> beheer  { type: "specified-voorbeeld", kies: ["hero.woord", ...] }
+ *   website -> beheer  { type: "specified-voorbeeld", kies: ["hero.woord", ...], pad?: "/pad" }
  *   website -> beheer  { type: "specified-voorbeeld", navigeer: "/pad" }
  */
 
 /**
  * Zoekt het formulierveld voor een sleutel uit het voorbeeld en zet de cursor
  * erin. Eerst exact ("hero.woord"), dan een lijst ("consultants.profielen"
- * wordt "consultants.profielen.0").
+ * wordt "consultants.profielen.0"). Geeft false als deze editor het veld niet heeft.
  */
-function kiesVeld(velden: string[], voorFocus: (veld: string) => void) {
+function kiesVeld(velden: string[], voorFocus: (veld: string) => void): boolean {
   const alle = Array.from(document.querySelectorAll<HTMLElement>("form [data-veld]")).filter((el) => !el.closest("[hidden]"));
   let doel: HTMLElement | undefined;
   for (const v of velden) {
     doel = alle.find((el) => el.dataset.veld === v) ?? alle.find((el) => el.dataset.veld?.startsWith(`${v}.`));
     if (doel) break;
   }
-  if (!doel) return;
+  if (!doel) return false;
   // Vóór de focus: de focus stuurt meteen het veld naar het voorbeeld, en dat moet weten dat het niet hoeft te scrollen.
   voorFocus(doel.dataset.veld ?? "");
   const zacht = !matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -62,6 +63,23 @@ function kiesVeld(velden: string[], voorFocus: (veld: string) => void) {
     blok.setAttribute("data-gekozen", "");
     setTimeout(() => blok.removeAttribute("data-gekozen"), 1400);
   }
+  return true;
+}
+
+/**
+ * Teksten die op meerdere pagina's staan horen bij één editor. Klik je ze aan
+ * in een andere editor, dan gaat die editor open met het veld geselecteerd.
+ */
+function editorVoor(veld: string, taal: Taal): string | null {
+  const naar = (pad: string, t: Taal = taal) => metTaal(`${pad}?veld=${encodeURIComponent(veld)}`, t);
+  if (/^(menu|juridisch|cookie|sneeuw)(\.|$)/.test(veld)) return naar("/paginas/menu");
+  if (veld.startsWith("formulier.")) return naar("/paginas/formulieren");
+  if (veld.startsWith("vacatureLabel.")) return naar("/paginas/vacatures");
+  if (veld.startsWith("artikelLabel.")) return naar("/paginas/blog");
+  // E-mail, telefoon en LinkedIn staan alleen bij de Nederlandse homepage; de footerregel is per taal.
+  if (veld === "contact.footerTekst") return naar("/homepage");
+  if (veld.startsWith("contact.")) return naar("/homepage", "nl");
+  return null;
 }
 export default function Voorbeeld({ websiteUrl, pad, bericht }: { websiteUrl: string; pad: string; bericht: VoorbeeldBericht }) {
   const origin = useMemo(() => new URL(websiteUrl).origin, [websiteUrl]);
@@ -84,28 +102,46 @@ export default function Voorbeeld({ websiteUrl, pad, bericht }: { websiteUrl: st
     return () => ro.disconnect();
   }, []);
 
+  const taal: Taal = pad === "/en" || pad.startsWith("/en/") ? "en" : "nl";
+
+  // Van een andere editor hierheen gestuurd (?veld=...): dat veld meteen openen.
   useEffect(() => {
+    const veld = new URLSearchParams(location.search).get("veld");
+    if (!veld) return;
+    const t = setTimeout(() => kiesVeld([veld.slice(0, 80)], () => {}), 400);
+    return () => clearTimeout(t);
+  }, []);
+
+  useEffect(() => {
+    // Niet opgeslagen wijzigingen: eerst vragen voor we deze editor verlaten.
+    const verlaat = (doel: string) => {
+      const nietOpgeslagen = document.documentElement.dataset.nietOpgeslagen === "1";
+      if (nietOpgeslagen && !window.confirm("Je hebt niet opgeslagen wijzigingen op deze pagina. Toch naar de andere pagina?")) return;
+      delete document.documentElement.dataset.nietOpgeslagen;
+      router.push(doel);
+    };
+    const naarPad = (p: string) => verlaat(`/naar?pad=${encodeURIComponent(p.slice(0, 200))}`);
+
     const ontvang = (e: MessageEvent) => {
       if (e.origin !== origin || e.source !== frame.current?.contentWindow) return;
       if (e.data?.type !== "specified-voorbeeld") return;
       if (e.data.klaar) setKlaar(true);
-      // Een klik op een tekst in het voorbeeld: het bijhorende veld openen.
+      // Een klik op een tekst in het voorbeeld: het bijhorende veld openen. Heeft deze editor
+      // het niet, dan eerst de link volgen (menu, footer), anders de editor die het wel heeft.
       if (Array.isArray(e.data.kies)) {
         const velden = (e.data.kies as unknown[]).filter((v): v is string => typeof v === "string").slice(0, 8).map((v) => v.slice(0, 80));
-        if (velden.length) kiesVeld(velden, (veld) => (gekozenVeld.current = veld));
+        if (!velden.length || kiesVeld(velden, (veld) => (gekozenVeld.current = veld))) return;
+        if (typeof e.data.pad === "string" && e.data.pad.startsWith("/")) return naarPad(e.data.pad);
+        const doel = editorVoor(velden[0], taal);
+        if (doel && doel.split("?")[0] !== location.pathname) verlaat(doel);
         return;
       }
       // Een klik op een link in het voorbeeld: naar de editor van die pagina.
-      if (typeof e.data.navigeer === "string" && e.data.navigeer.startsWith("/")) {
-        const nietOpgeslagen = document.documentElement.dataset.nietOpgeslagen === "1";
-        if (nietOpgeslagen && !window.confirm("Je hebt niet opgeslagen wijzigingen op deze pagina. Toch naar de andere pagina?")) return;
-        delete document.documentElement.dataset.nietOpgeslagen;
-        router.push(`/naar?pad=${encodeURIComponent(e.data.navigeer.slice(0, 200))}`);
-      }
+      if (typeof e.data.navigeer === "string" && e.data.navigeer.startsWith("/")) naarPad(e.data.navigeer);
     };
     addEventListener("message", ontvang);
     return () => removeEventListener("message", ontvang);
-  }, [origin, router]);
+  }, [origin, router, taal]);
 
   // Het frame komt pas na het laden van deze pagina, met een unieke parameter: zo haalt de
   // browser het voorbeeld altijd vers op en nooit een oude kopie met een verouderde
