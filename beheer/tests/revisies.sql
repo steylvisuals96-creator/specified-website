@@ -7,9 +7,17 @@ select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222'
 set local role authenticated;
 insert into public.revisies(titel,pagina,beschrijving,apparaat,prioriteit) values ('Footer aanpassen','/en#footer','Nieuw telefoonnummer','mobiel','hoog') returning id as revisie_id, gewijzigd as versie \gset
 insert into public.revisies(titel,pagina,beschrijving) values ('Homepage','/','Controleer de kop.');
+-- Aangeduid op de website: de plek wordt bewaard, een half ingevulde plek niet.
+insert into public.revisies(titel,pagina,beschrijving,apparaat,breedte,punt_x,punt_y,anker,anker_x,anker_y,doel_tekst)
+  values ('Knop te klein','/voor-bedrijven','Grotere knop','mobiel',390,42.5,1880,'[data-bewerk="hero.titel"]@0',0.25,0.5,'We engineer possibilities');
+do $$ begin
+ if (select anker from public.revisies where titel='Knop te klein') <> '[data-bewerk="hero.titel"]@0' then raise exception 'Aanduiding niet bewaard'; end if;
+ begin insert into public.revisies(titel,pagina,beschrijving,punt_x) values ('Half','/','Test',10); raise exception 'Half punt aanvaard'; exception when check_violation then null; end;
+ begin insert into public.revisies(titel,pagina,beschrijving,anker,anker_x,anker_y) values ('Buiten','/','Test','p',1.5,0); raise exception 'Anker buiten element aanvaard'; exception when check_violation then null; end;
+end $$;
 do $$ begin
  if (select auteur_naam from public.revisies where titel='Footer aanpassen') <> 'Simon' then raise exception 'Auteur fout'; end if;
- if (select count(*) from public.revisie_activiteiten where actie='aangemaakt') <> 2 then raise exception 'Historiek ontbreekt'; end if;
+ if (select count(*) from public.revisie_activiteiten where actie='aangemaakt') <> 3 then raise exception 'Historiek ontbreekt'; end if;
  begin insert into public.revisies(titel,pagina,beschrijving,auteur_naam) values ('Vervalst','/','Test','Tom'); raise exception 'Auteur vervalsbaar'; exception when insufficient_privilege then null; end;
  begin insert into public.revisie_activiteiten(revisie_id,auteur_naam,actie) select id,'Tom','aangemaakt' from public.revisies limit 1; raise exception 'Historiek vervalsbaar'; exception when insufficient_privilege then null; end;
  begin insert into public.revisies(titel,pagina,beschrijving) values ('Extern','//evil.be','Test'); raise exception 'Extern pad aanvaard'; exception when check_violation then null; end;

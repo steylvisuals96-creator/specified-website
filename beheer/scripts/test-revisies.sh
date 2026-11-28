@@ -24,4 +24,5 @@ psql -X -h "$revisie_testmap" -p 55439 -d postgres -v ON_ERROR_STOP=1 \
   -f supabase/migrations/20261123_01_tweestap_in_rls.sql \
   -f supabase/migrations/20261126_02_tweestap_verplicht_in_rls.sql \
   -f supabase/migrations/20261126_03_revisies.sql \
+  -f supabase/migrations/20261128_02_revisie_punt.sql \
   -f tests/revisies.sql

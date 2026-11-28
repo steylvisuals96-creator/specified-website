@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import Paginakop from "@/components/Paginakop";
 import { RevisieOpvolgen, RevisieReactie } from "@/components/RevisieFormulieren";
@@ -23,11 +24,12 @@ export default async function Revisie({ params }: { params: Promise<{ id: string
   if (!r) notFound();
   const pad = revisiePad(r.pagina);
   return <>
-    <Paginakop titel="Revisie" accent="feedback opvolgen" terug={{ href: "/revisies", label: "Alle revisies" }}>{pad && <a className="knop knop-stil" href={`${WEBSITE_URL.replace(/\/$/, "")}${pad}`} target="_blank" rel="noopener noreferrer">Bekijk pagina op website</a>}</Paginakop>
+    <Paginakop titel="Revisie" accent="feedback opvolgen" terug={{ href: "/revisies", label: "Alle revisies" }}>{r.punt_x !== null ? <Link className="knop" href={`/revisies/website?r=${id}`}>Toon op de website</Link> : pad && <Link className="knop knop-stil" href={`/revisies/website?pad=${encodeURIComponent(pad)}`}>Open pagina met opmerkingen</Link>}{pad && <a className="knop knop-stil" href={`${WEBSITE_URL.replace(/\/$/, "")}${pad}`} target="_blank" rel="noopener noreferrer">Bekijk pagina op website</a>}</Paginakop>
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_300px] items-start">
       <div className="min-w-0 space-y-7">
         <section className="paneel"><p className="label mb-4" data-toon={r.status === "afgerond" ? "goed" : "uit"}>{STATUS[r.status as keyof typeof STATUS]}</p><h2 className="text-[clamp(1.75rem,4vw,2.75rem)] break-words mb-4">{r.titel}</h2>
           <p className="text-sm mb-2">Gemeld door <strong>{r.auteur_naam}</strong> op {revisieDatum(r.aangemaakt)}</p><p className="stil text-sm break-all">{r.pagina}</p><p className="stil text-sm mb-6">{APPARAAT[r.apparaat as keyof typeof APPARAAT]}. Prioriteit: {PRIORITEIT[r.prioriteit as keyof typeof PRIORITEIT]}.</p>
+          {r.doel_tekst && <p className="stil text-sm border-l-2 border-[var(--limoen)] pl-3 mb-5 break-words max-w-[70ch]">Aangeklikt op de website{r.breedte ? ` (${r.breedte} px breed)` : ""}: “{r.doel_tekst}”</p>}
           <p className="whitespace-pre-wrap break-words max-w-[70ch]">{r.beschrijving}</p>
         </section>
         <section className="paneel"><h2 className="text-3xl mb-5">Reacties</h2>

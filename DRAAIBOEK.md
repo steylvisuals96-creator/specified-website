@@ -4,7 +4,7 @@ Dit is de ene plek waar staat wat de website van Specified is, hoe die in elkaar
 
 **Bijhouden:** de delen 1 tot en met 8 schrijft Claude bij zodra iets verandert (regel staat in `CLAUDE.md`). Deel 9 (wijzigingslog) wordt automatisch uit git gebouwd bij elke commit, via `scripts/draaiboek-bijwerken.sh`. Buiten de markeringen in deel 9 niets met de hand wijzigen in dat deel.
 
-Laatst handmatig nagekeken: 2026-11-26 (revisietool toegevoegd, offerte getekend, opkuis, animaties, Engelse versie getest).
+Laatst handmatig nagekeken: 2026-11-28 (revisies aanduiden op de website; 2026-11-26 revisietool toegevoegd, offerte getekend, opkuis, animaties, Engelse versie getest).
 
 De ingevulde invullijst van de klant (2026-11-12) staat uitgewerkt in `BRIEFING.md`: wensen per pagina en functie, tegenstrijdigheden en gevolgen voor wat er nu staat.
 
@@ -127,6 +127,7 @@ Gebouwd naast de oude CMS, in `beheer/` (uitleg en overstapstappen in `beheer/RE
 - **Rich text**: Tiptap-document als JSON, op de server opnieuw opgebouwd uit een vaste lijst knopen; de website rendert met dezelfde lijst (`lib/richtekst.ts`). De inhoud uit Payload (Lexical) is in SQL omgezet.
 - **Gebruikers**: accounts aanmaken met een uitnodigingslink die de beheerder zelf bezorgt (geen mailserver nodig); nieuwe inloglink bij een vergeten wachtwoord. Eerste account via `npm run gebruiker:maken` in `beheer/`.
 - **Revisies (2026-11-26)**: feedbacktool onder Beheer > Revisies, voor alle ingelogde teamleden. Elke melding heeft een paginapad (NL/EN, eventueel met #sectie), titel, toelichting, toestel en prioriteit. Filter op status of eigen meldingen, 30 per pagina. Detail: website openen, reacties, status en historiek. Beheerders volgen op van Open via In uitvoering en Klaar om na te kijken naar Afgerond; heropenen kan ook. De naam en ID van de auteur worden door de database vastgelegd, evenals de naam bij elke reactie en status- of prioriteitswijziging. Auteurs zijn niet via het formulier wijzigbaar; namen blijven bewaard na het verwijderen van een account. Migratie `20261126_03_revisies.sql` is op productie uitgevoerd. RLS en tweestapslogin beschermen alle drie tabellen. Gelijktijdige statusupdates worden gecontroleerd op het vorige wijzigingsmoment. Geen automatische wijziging van de website of mailmeldingen. Lokale databasetests controleren auteurs, reacties, historiek, conflictsituaties, redacteur/beheerder, MFA en anonieme toegang (`beheer/scripts/test-revisies.sh`); typecheck en productiebuild met Webpack geslaagd. Overzicht en nieuw formulier live nagekeken op desktop en 390 px (geen horizontale overflow); ongeldige externe paginalinks worden geweigerd. Ingevulde feedback en reacties blijven behouden bij validatie- of opslagfouten. Er is geen testfeedback opgeslagen in productie.
+- **Revisies aanduiden op de website (2026-11-28)**: Beheer > Revisies > "Opmerking op de website" (`/revisies/website`) toont de echte website in een frame. In de stand "Opmerking plaatsen" opent een klik geen link of knop: het aangeklikte element krijgt een kader, je schrijft erbij wat er moet veranderen en kiest een prioriteit (de eerste regel wordt de titel, het toestel volgt uit de gekozen breedte Desktop 1440, Tablet 820 of Mobiel 390). In de stand "Bladeren" werkt de site gewoon om naar een andere pagina te gaan. Bestaande opmerkingen staan als genummerde spelden op de pagina en in een lijst ernaast; een speld of lijstitem aanklikken toont de opmerking en scrolt ernaartoe, met een link naar de revisie om te reageren of op te volgen. "Andere pagina's" toont waar nog open opmerkingen staan. Een speld hangt aan het aangeklikte element (kiezer via `data-bewerk`, een vaste id of het pad ernaartoe, plus de plek binnen het element), zodat ze meeschuift bij animaties en andere breedtes; lukt dat niet, dan op de bewaarde paginaplek. De revisiedetail toont de aangeklikte tekst en heeft "Toon op de website". Het gewone formulier blijft voor meldingen zonder plek. Migratie `20261128_02_revisie_punt.sql` (op productie uitgevoerd 2026-11-28; optionele kolommen `breedte`, `punt_x`, `punt_y`, `anker`, `anker_x`, `anker_y`, `doel_tekst`, met grenzen en invoegrecht per kolom). Websitekant: `components/RevisieModus.tsx` (in de layout, doet niets buiten een frame van het beheer) laadt `lib/revisie-overlay.ts` pas als het beheer zich meldt; beheerkant `beheer/components/RevisieWebsite.tsx`. Getest: databasetests (ook ongeldige of half ingevulde plekken), unit tests, typecheck en lint van website en beheer, en in een testopstelling (website lokaal in een frame van een nagebootst beheer op poort 3004): klikken plaatst spelden zonder te navigeren, spelden volgen hun element op 390 px, speld aanklikken opent de juiste opmerking en scrolt erheen, bladeren meldt de nieuwe pagina (zonder de cachebreker `?v=` van het beheer), gewone bezoekers laden de revisiecode niet. Nog niet getest: het beheerscherm zelf met een echte login (tweestapslogin), en opslaan in productie.
 - **Logboek**: database-trigger schrijft elke wijziging weg (wie, wat, wanneer); te zien bij Logboek en op het overzicht.
 - **Meteen live**: na opslaan roept het beheer `/api/ververs` op de website aan (gedeeld geheim); anders binnen 60 s.
 - **Klikken in het voorbeeld** (2026-11-26, wens Sam: "een volledige live editor"): ga je met de muis over een tekst in het voorbeeld, dan krijgt die een gestreept kader met "Klik om te bewerken". Klik je erop, dan scrollt het formulier naar het bijhorende veld, licht het kort op en staat de cursor erin; wat je typt staat meteen in het voorbeeld. Werkt voor de homepage, de doorklikpagina's en vacatures, ook voor de SVG-teksten in de tekening (callouts, titelblok) en knoppen (die volgen dan hun link niet). Een element met twee velden (bv. titel + accentwoord) opent het eerste; een lijst (profielen, vereisten) de eerste regel. Een gewone link zonder bewerkbare tekst opent nog steeds de editor van die pagina. Na een klik scrollt het voorbeeld niet mee (het stuk staat al in beeld), alleen het kader verschijnt. Verdeling: de website meldt alleen wat je aanklikt (`components/BewerkOverlay.tsx`, alleen actief in een frame van het beheer, bericht `kies`); het beheer zoekt en focust het veld (`kiesVeld` in `beheer/components/Voorbeeld.tsx`). Dat kan niet volledig in het beheer: het voorbeeld is de echte website op een ander domein en de browser laat het beheer niet in dat frame kijken. Bewust niet rechtstreeks in het voorbeeld typen: de tekening is SVG en het formulier blijft de enige plek waar je typt en opslaat. Getest met een testframe op localhost:3004 (callout, heroknop, consultants-titel, profielenrij, "All jobs", en een gewone link die nog doorstuurt), niet ingelogd in het echte beheer.
@@ -248,6 +249,7 @@ Website: `NEXT_PUBLIC_CMS_URL` (optioneel), later `NEXT_PUBLIC_SITE_URL`; voor d
 - Rolscenario's getest, 14 van 14.
 - `teksten`-tabel: RLS aan zonder regels (Supabase-advies, niveau info). De leesregel en de rol van de back-up zijn verwijderd (2026-10-28).
 - Bekend gat: het publieke e-mailendpoint heeft nog geen rate limiting.
+- **Website in een frame van het beheer (2026-11-28)**: voor revisies op de website mag elke pagina in een frame staan, maar alleen van het beheer (`frame-ancestors` met de origin uit `NEXT_PUBLIC_BEHEER_URL`, lokaal ook `localhost:3004`). Daarom valt `X-Frame-Options: DENY` weg zodra het beheer ingesteld is (die header kent geen lijst met toegelaten sites); zonder beheer-URL blijft het `'none'` plus `DENY`. De revisiestand start alleen na een bericht van een beheer-origin en toont opmerkingen enkel als tekst.
 - **Nieuw beheer** (2026-11-15): drie lagen (proxy, controle per pagina en actie, RLS in de database). Redactie-acties lopen als de ingelogde gebruiker. Gebruikersbeheer en de SEO-bot gebruiken de geheime Supabase-sleutel na controle van de rol of het cron-geheim. Salaris in een aparte tabel zonder publieke regel. Uploads alleen van het eigen domein, ingelogd, 4 MB, type uit de eerste bytes, geen SVG. Rich text opnieuw opgebouwd uit een vaste lijst. Tweestapslogin (TOTP) ingebouwd en sinds 2026-11-26 verplicht voor iedereen: `MFA_VERPLICHT=1` op Vercel, en in RLS telt een rol alleen nog met een token na de code (aal2), ook voor wie nog geen factor heeft (sinds 2026-11-23 gold dat alleen voor wie al een factor had). Loginrem 5 pogingen per kwartier per IP (per server) bovenop die van Supabase. Sinds 2026-11-24 vraagt wachtwoord wijzigen eerst de code uit de app aan wie tweestapslogin heeft, ook na een herstellink (eerst `/login/code`, daarna terug naar het wachtwoordscherm). RLS getest in SQL voor anoniem, zonder profiel, redacteur, beheerder en creator. Supabase-adviseur: geen waarschuwingen meer op de nieuwe tabellen.
 
 ---
@@ -289,11 +291,15 @@ Website: `NEXT_PUBLIC_CMS_URL` (optioneel), later `NEXT_PUBLIC_SITE_URL`; voor d
 | Paginatitels met een verticale streep ("Contact | Specified") in plaats van een lang streepje | Huisregel: geen lange streepjes in teksten (2026-11-24) |
 | `noindex` op elk vercel.app-adres, ook na de livegang | Vóór de livegang geen indexering onder het verkeerde domein, daarna geen dubbele inhoud naast specified.be (2026-11-24) |
 | De Engelse versie is Amerikaans Engels: spelling, "resume", "job openings", "general application" en datums als November 26, 2026. Adressen onder `/en` blijven gelijk | Wens Sam (2026-11-26); de huidige specified.be schrijft ook Amerikaans |
+| Revisies aanduiden door te klikken op de echte website in het beheer, niet in een schermafbeelding | Wens Sam (2026-11-28): opmerkingen zetten waar je klikt. De echte site toont de actuele stand op elke breedte; spelden hangen aan elementen zodat ze kloppen na wijzigingen |
 | Wekelijks SEO-onderzoek; AI-artikels eerst als concept | Teksten en bronnen blijven controleerbaar in het beheer; automatische metadata en betaalde covers zijn aparte opties |
 
 ---
 
 ## 8. Open punten
+
+**Revisies op de website (2026-11-28)**
+- Eén keer ingelogd testen: opmerking plaatsen, speld terugzien, op een andere breedte bekijken. Daarna de testopmerking afronden.
 
 **Audit voor de livegang (2026-11-22)**
 
@@ -424,18 +430,20 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-11-28 22:41_
+_Bijgewerkt: 2026-11-28 22:49_
 
 ### Nog niet op main
 
 - branch `preview/audit-fixes-2`: 4 commit(s) voor op main
 - branch `preview/hero-beweging`: 1 commit(s) voor op main
 - branch `preview/streepjes-nav`: 1 commit(s) voor op main
+- branch `revisie-klik`: 1 commit(s) voor op main
 
 ### Op main
 
 **2026-11-28**
 
+- website: Live editor: themaknop en versheidswoorden bewerkbaar; geen fout bij velden zonder voorbeeld (`3896c1a`)
 - website: Beheer: menu, footer, formulieren en vaste labels bewerkbaar (`a5cc190`)
 - website: Live editor: klik op gedeelde tekst opent de editor die het veld heeft (`9d288b9`)
 - website: Draaiboek: nieuwe homepagevelden getest (`d172d14`)

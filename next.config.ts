@@ -55,7 +55,10 @@ function maakCsp(frameAncestors: string) {
 
 /** Alleen de voorbeeldpagina mag in een frame, en alleen van de oude CMS en het nieuwe beheer. */
 const VOORBEELD_PADEN = ["/blog/voorbeeld", "/voorbeeld/:pad*", "/en/blog/voorbeeld", "/en/voorbeeld/:pad*"];
-const csp = maakCsp("'none'");
+// Het beheer toont elke pagina in een frame om er opmerkingen op te plaatsen
+// (beheer/revisies/website). Alleen het beheer mag dat; zonder BEHEER_URL niemand.
+const beheerFrame = [...new Set([origin(BEHEER_URL), ...(dev ? ["http://localhost:3004"] : [])])].filter(Boolean).join(" ");
+const csp = maakCsp(beheerFrame || "'none'");
 const voorbeeldCsp = maakCsp(
   [origin(CMS_URL), origin(BEHEER_URL), ...(dev ? ["http://localhost:3003", "http://localhost:3004"] : [])].filter(Boolean).join(" ") || "'none'",
 );
@@ -66,8 +69,9 @@ const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
   // Geen MIME-sniffing: een geüpload bestand mag niet als script uitgevoerd worden.
   { key: "X-Content-Type-Options", value: "nosniff" },
-  // Dubbelop met frame-ancestors, voor oudere browsers.
-  { key: "X-Frame-Options", value: "DENY" },
+  // Dubbelop met frame-ancestors, voor oudere browsers. X-Frame-Options kent geen
+  // lijst met toegelaten sites: staat het beheer ingesteld, dan beslist frame-ancestors.
+  ...(beheerFrame ? [] : [{ key: "X-Frame-Options", value: "DENY" }]),
   // Externe sites krijgen alleen het domein te zien, niet het volledige pad.
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   // De site vraagt geen van deze rechten; expliciet dichtzetten.
