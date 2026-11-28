@@ -25,8 +25,10 @@ export async function slaPaginaOp(_: Resultaat, fd: FormData): Promise<Resultaat
   const { data, error } = await sb.from("pagina_inhoud").update({ waarde }).eq("sleutel", rijSleutel(sleutel, taal)).select("sleutel").single();
   if (error || !data) return { ok: false, melding: dbFout(error) };
 
+  // Menu, footer, formulieren en vaste labels ("ui.…") staan op veel pagina's: dan alles verversen.
+  const overal = def.groepen.some((g) => g.velden.some((v) => v.sleutel.startsWith("ui.")));
   // Gedeelde lijsten staan op meerdere pagina's: die allemaal verversen.
-  const paden = sleutel === "algemeen" ? schema.map((p) => p.pad).filter((p): p is string => Boolean(p)) : def.pad ? [def.pad] : [];
+  const paden = overal ? ["layout"] : sleutel === "algemeen" ? schema.map((p) => p.pad).filter((p): p is string => Boolean(p)) : def.pad ? [def.pad] : [];
   await verversWebsite(paden);
   revalidatePath(`/paginas/${sleutel}`);
   revalidatePath(metTaal("/paginas", taal));

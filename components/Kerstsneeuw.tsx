@@ -1,8 +1,7 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { useTaal } from "@/components/TaalContext";
-import { ui } from "@/lib/teksten";
+import { useUi } from "@/components/UiContext";
 
 const VLOKKEN = [
   { links: 3, maat: 3, duur: 14, fase: -3 },
@@ -28,7 +27,7 @@ const VLOKKEN = [
 ];
 
 export default function Kerstsneeuw() {
-  const label = ui(useTaal()).sneeuw;
+  const label = useUi().sneeuw;
   return (
     <div className="kerstsneeuw">
       <label className="kerstsneeuw__knop">

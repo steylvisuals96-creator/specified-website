@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
-import { CV_EXTENSIES, CV_MAX_BYTES, formulieren, type Soort, type Veld } from "@/lib/formulieren";
+import { CV_EXTENSIES, CV_MAX_BYTES, formSleutel, formulierMet, type Soort, type Veld } from "@/lib/formulieren";
 import { useTaal } from "@/components/TaalContext";
 import { lokaalPad } from "@/lib/taal";
-import { ui } from "@/lib/teksten";
+import { useUi, useUiOverrides } from "@/components/UiContext";
+import type { ui } from "@/lib/teksten";
 
 /**
  * Eén formulier voor sollicitatie, open sollicitatie, contact en aanvraag.
@@ -15,8 +16,8 @@ import { ui } from "@/lib/teksten";
  */
 export default function Formulier({ soort, vacature }: { soort: Soort; vacature?: string }) {
   const taal = useTaal();
-  const t = ui(taal).formulier;
-  const { velden, knop, bedankt } = formulieren(taal)[soort];
+  const t = useUi().formulier;
+  const { velden, knop, bedankt } = formulierMet(taal, soort, useUiOverrides());
   const id = useId();
   const gestart = useRef(0);
   const dankRef = useRef<HTMLDivElement>(null);
@@ -85,7 +86,7 @@ export default function Formulier({ soort, vacature }: { soort: Soort; vacature?
     <form className="form" onSubmit={verstuur}>
       <div className="form__velden">
         {velden.map((v) => (
-          <VeldInvoer key={v.naam} v={v} id={`${id}-${v.naam}`} fout={fout?.veld === v.naam ? fout.tekst : undefined} t={t} />
+          <VeldInvoer key={v.naam} soort={soort} v={v} id={`${id}-${v.naam}`} fout={fout?.veld === v.naam ? fout.tekst : undefined} t={t} />
         ))}
       </div>
 
@@ -99,7 +100,7 @@ export default function Formulier({ soort, vacature }: { soort: Soort; vacature?
 
       <label className="form__akkoord">
         <input type="checkbox" name="akkoord" value="ja" required />
-        <span>
+        <span data-bewerk="ui.formulier.akkoordVoor,ui.formulier.akkoordLink">
           {t.akkoordVoor}
           <Link href={lokaalPad(taal, "/privacy")} className="text-link">
             {t.akkoordLink}
@@ -109,7 +110,7 @@ export default function Formulier({ soort, vacature }: { soort: Soort; vacature?
       </label>
 
       <div className="form__actie">
-        <button type="submit" className="btn btn-primary" disabled={bezig}>
+        <button type="submit" className="btn btn-primary" disabled={bezig} data-bewerk={formSleutel.knop(soort)}>
           {bezig ? t.bezig : knop}
         </button>
         <p className="form__melding" role="alert">
@@ -123,7 +124,7 @@ export default function Formulier({ soort, vacature }: { soort: Soort; vacature?
   );
 }
 
-function VeldInvoer({ v, id, fout, t }: { v: Veld; id: string; fout?: string; t: ReturnType<typeof ui>["formulier"] }) {
+function VeldInvoer({ v, soort, id, fout, t }: { v: Veld & { namen?: string[] }; soort: Soort; id: string; fout?: string; t: ReturnType<typeof ui>["formulier"] }) {
   const beschrijving = [v.hint ? `${id}-hint` : "", fout ? `${id}-fout` : ""].filter(Boolean).join(" ") || undefined;
   const gedeeld = {
     id,
@@ -135,18 +136,22 @@ function VeldInvoer({ v, id, fout, t }: { v: Veld; id: string; fout?: string; t:
 
   return (
     <div className="form__veld" data-half={v.half || undefined}>
-      <label htmlFor={id}>
+      <label htmlFor={id} data-bewerk={formSleutel.veld(soort, v.naam)}>
         {v.label}
-        {!v.verplicht && <span className="form__optioneel">{t.optioneel}</span>}
+        {!v.verplicht && (
+          <span className="form__optioneel" data-bewerk="ui.formulier.optioneel">
+            {t.optioneel}
+          </span>
+        )}
       </label>
       {v.type === "textarea" ? (
         <textarea {...gedeeld} rows={5} maxLength={v.max} />
       ) : v.type === "select" ? (
-        <select {...gedeeld} defaultValue="">
+        <select {...gedeeld} defaultValue="" data-bewerk={["ui.formulier.kies", ...(v.opties ?? []).map((_, i) => formSleutel.keuze(v.naam, i))].join(",")}>
           <option value="">{t.kies}</option>
-          {v.opties?.map((o) => (
+          {v.opties?.map((o, i) => (
             <option key={o} value={o}>
-              {o}
+              {v.namen?.[i] ?? o}
             </option>
           ))}
         </select>
@@ -156,7 +161,7 @@ function VeldInvoer({ v, id, fout, t }: { v: Veld; id: string; fout?: string; t:
         <input {...gedeeld} type={v.type} autoComplete={v.autocomplete} maxLength={v.max} />
       )}
       {v.hint && (
-        <p className="form__hint" id={`${id}-hint`}>
+        <p className="form__hint" id={`${id}-hint`} data-bewerk={formSleutel.hint(v.naam)}>
           {v.hint}
         </p>
       )}

@@ -116,6 +116,35 @@ function maak(taal: Taal): Formulieren {
 
 const PER_TAAL: Record<Taal, Formulieren> = { nl: maak("nl"), en: maak("en") };
 export const formulieren = (taal: Taal) => PER_TAAL[taal];
+
+/** Sleutels waaronder de redactie een formuliertekst aanpast (zie lib/ui-teksten.ts). */
+export const formSleutel = {
+  // "bericht" heeft per formulier een eigen vraag; de andere velden delen hun label.
+  veld: (soort: Soort, naam: string) => (naam === "bericht" ? `ui.formulier.bericht.${soort}` : `ui.formulier.veld.${naam}`),
+  hint: (naam: string) => `ui.formulier.hint.${naam}`,
+  keuze: (naam: string, i: number) => `ui.formulier.keuze.${naam}.${i}`,
+  knop: (soort: Soort) => `ui.formulier.knop.${soort}`,
+  bedankt: (soort: Soort) => `ui.formulier.bedankt.${soort}`,
+};
+
+/**
+ * Eén formulier met de aangepaste teksten voor op het scherm. De waarde van een
+ * keuze (`opties`) blijft die uit de code, want de server controleert daarop;
+ * alleen de getoonde naam (`namen`) verandert.
+ */
+export function formulierMet(taal: Taal, soort: Soort, o: Record<string, string>) {
+  const f = PER_TAAL[taal][soort];
+  return {
+    velden: f.velden.map((v) => ({
+      ...v,
+      label: o[formSleutel.veld(soort, v.naam)] || v.label,
+      hint: v.hint ? o[formSleutel.hint(v.naam)] || v.hint : undefined,
+      namen: v.opties?.map((optie, i) => o[formSleutel.keuze(v.naam, i)] || optie),
+    })),
+    knop: o[formSleutel.knop(soort)] || f.knop,
+    bedankt: o[formSleutel.bedankt(soort)] || f.bedankt,
+  };
+}
 export const FORMULIEREN = PER_TAAL.nl;
 
 export const SOORT_TITEL: Record<Soort, string> = {

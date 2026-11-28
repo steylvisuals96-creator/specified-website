@@ -1,8 +1,7 @@
 "use client";
 
 import { clearConsent } from "@/lib/consent";
-import { useTaal } from "@/components/TaalContext";
-import { ui } from "@/lib/teksten";
+import { useUi } from "@/components/UiContext";
 
 /**
  * Maakt de toestemming herroepbaar. Zonder dit kan een bezoeker zijn keuze
@@ -10,11 +9,12 @@ import { ui } from "@/lib/teksten";
  * footer staat en niet weggestopt zit in het cookiebeleid.
  */
 export default function CookieVoorkeurenLink({ style }: { style?: React.CSSProperties }) {
-  const label = ui(useTaal()).juridisch.cookievoorkeuren;
+  const label = useUi().juridisch.cookievoorkeuren;
   return (
     <button
       type="button"
       onClick={clearConsent}
+      data-bewerk="ui.juridisch.cookievoorkeuren"
       style={{
         background: "none",
         border: "none",

@@ -72,10 +72,12 @@ function kiesVeld(velden: string[], voorFocus: (veld: string) => void): boolean 
  */
 function editorVoor(veld: string, taal: Taal): string | null {
   const naar = (pad: string, t: Taal = taal) => metTaal(`${pad}?veld=${encodeURIComponent(veld)}`, t);
-  if (/^(menu|juridisch|cookie|sneeuw)(\.|$)/.test(veld)) return naar("/paginas/menu");
-  if (veld.startsWith("formulier.")) return naar("/paginas/formulieren");
-  if (veld.startsWith("vacatureLabel.")) return naar("/paginas/vacatures");
-  if (veld.startsWith("artikelLabel.")) return naar("/paginas/blog");
+  // Vaste teksten ("ui.…", zie lib/ui-teksten.ts op de website) staan bij deze pagina's.
+  if (/^ui\.(menu|juridisch|cookie|sneeuw|nietGevonden)(\.|$)/.test(veld)) return naar("/paginas/menu");
+  if (veld.startsWith("ui.formulier.")) return naar("/paginas/formulieren");
+  if (/^ui\.(jobs|vacature)\./.test(veld)) return naar("/paginas/vacatures");
+  if (veld.startsWith("ui.blog.")) return naar("/paginas/blog");
+  if (veld.startsWith("ui.contact.")) return naar("/paginas/contact");
   // E-mail, telefoon en LinkedIn staan alleen bij de Nederlandse homepage; de footerregel is per taal.
   if (veld === "contact.footerTekst") return naar("/homepage");
   if (veld.startsWith("contact.")) return naar("/homepage", "nl");

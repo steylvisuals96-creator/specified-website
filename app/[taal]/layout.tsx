@@ -13,7 +13,10 @@ import HashScroll from "@/components/HashScroll";
 import { TaalProvider } from "@/components/TaalContext";
 import { huidigeTaal } from "@/lib/taal-server";
 import { TALEN } from "@/lib/taal";
-import { ui } from "@/lib/teksten";
+import { UiProvider } from "@/components/UiContext";
+import { getUiOverrides } from "@/lib/ui-server";
+import { metOverrides } from "@/lib/ui-teksten";
+import { getSettings } from "@/lib/settings";
 
 const bebasNeue = Bebas_Neue({
   variable: "--font-bebas",
@@ -72,6 +75,8 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const [seizoen, taal] = await Promise.all([actiefSeizoen(), huidigeTaal()]);
+  // Aangepaste menu-, footer- en formulierteksten, en het contact voor het mobiele menu.
+  const [teksten, settings] = await Promise.all([getUiOverrides(taal), getSettings(taal)]);
   return (
     // data-scroll-behavior is vereist sinds Next.js 16: het framework overschrijft
     // `scroll-behavior: smooth` niet langer zelf tijdens route-overgangen, waardoor
@@ -82,7 +87,8 @@ export default async function RootLayout({
       </head>
       <body className="min-h-full flex flex-col">
         <TaalProvider taal={taal}>
-        <a href="#inhoud" className="skip-link">{ui(taal).naarInhoud}</a>
+        <UiProvider teksten={teksten} contact={{ email: settings.contact_email, telefoon: settings.telefoon }}>
+        <a href="#inhoud" className="skip-link">{metOverrides(taal, teksten).naarInhoud}</a>
         {/* Vroeg in de DOM: de banner staat visueel onderaan, maar wie met het
             toetsenbord werkt, komt hem meteen na de skip-link tegen. */}
         <CookieBanner />
@@ -91,6 +97,7 @@ export default async function RootLayout({
         <Vizier />
         {children}
         <AnalyticsGate />
+        </UiProvider>
         </TaalProvider>
       </body>
     </html>

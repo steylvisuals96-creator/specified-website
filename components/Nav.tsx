@@ -8,6 +8,7 @@ import { useTaal } from "@/components/TaalContext";
 import { inhoud } from "@/lib/inhoud-taal";
 import { lokaalPad, wisselPad } from "@/lib/taal";
 import { ui } from "@/lib/teksten";
+import { useContact, useUi } from "@/components/UiContext";
 import { useEffect, useState } from "react";
 
 /**
@@ -41,16 +42,24 @@ function TaalWissel({ metTekst, onKies }: { metTekst?: boolean; onKies?: () => v
 
 export default function Nav() {
   const taal = useTaal();
-  const t = ui(taal);
-  const CONTACT = inhoud(taal).CONTACT;
+  const t = useUi();
+  // E-mail en telefoon zoals in het beheer ingevuld; anders de standaard uit de code.
+  const vast = inhoud(taal).CONTACT;
+  const contact = useContact();
+  const CONTACT = {
+    ...vast,
+    email: contact.email || vast.email,
+    telefoon: contact.telefoon || vast.telefoon,
+    telefoonLink: contact.telefoon ? contact.telefoon.replace(/[^+0-9]/g, "") : vast.telefoonLink,
+  };
   const p = (pad: string) => lokaalPad(taal, pad);
   // Eén bron voor desktop- én mobiel menu.
   const NAV_ITEMS = [
-    { label: t.menu.bedrijven, href: p("/voor-bedrijven") },
-    { label: t.menu.engineers, href: p("/voor-engineers") },
-    { label: t.menu.vacatures, href: p("/vacatures") },
-    { label: t.menu.blog, href: p("/blog") },
-    { label: t.menu.overOns, href: p("/#over-ons") },
+    { label: t.menu.bedrijven, href: p("/voor-bedrijven"), sleutel: "ui.menu.bedrijven" },
+    { label: t.menu.engineers, href: p("/voor-engineers"), sleutel: "ui.menu.engineers" },
+    { label: t.menu.vacatures, href: p("/vacatures"), sleutel: "ui.menu.vacatures" },
+    { label: t.menu.blog, href: p("/blog"), sleutel: "ui.menu.blog" },
+    { label: t.menu.overOns, href: p("/#over-ons"), sleutel: "ui.menu.overOns" },
   ];
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -79,13 +88,13 @@ export default function Nav() {
 
         <nav className="site-nav__links nav-desktop" aria-label={t.menu.hoofdmenu}>
           {NAV_ITEMS.map((item) => (
-            <Link key={item.label} href={item.href} className="site-nav__link">
+            <Link key={item.sleutel} href={item.href} className="site-nav__link" data-bewerk={item.sleutel}>
               {item.label}
             </Link>
           ))}
           <TaalWissel />
           <ThemaKnop />
-          <Link href={p("/contact")} className="btn btn-primary site-nav__cta">
+          <Link href={p("/contact")} className="btn btn-primary site-nav__cta" data-bewerk="ui.menu.contactKnop">
             {t.menu.contactKnop}
           </Link>
         </nav>
@@ -107,7 +116,8 @@ export default function Nav() {
         <nav id="mobiel-menu" className="site-nav__mobile" aria-label={t.menu.mobielMenu}>
           {NAV_ITEMS.map((item) => (
             <Link
-              key={item.label}
+              key={item.sleutel}
+              data-bewerk={item.sleutel}
               href={item.href}
               onClick={() => setMenuOpen(false)}
               className="site-nav__mobile-link display"
@@ -115,7 +125,7 @@ export default function Nav() {
               {item.label}
             </Link>
           ))}
-          <Link href={p("/contact")} onClick={() => setMenuOpen(false)} className="btn btn-primary">
+          <Link href={p("/contact")} onClick={() => setMenuOpen(false)} className="btn btn-primary" data-bewerk="ui.menu.contactKnop">
             {t.menu.contactKnop}
           </Link>
           <div className="site-nav__mobile-knoppen">

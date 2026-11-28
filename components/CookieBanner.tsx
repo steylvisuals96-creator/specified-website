@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { onConsentChange, readConsent, writeConsent, type ConsentValue } from "@/lib/consent";
 import { useTaal } from "@/components/TaalContext";
 import { lokaalPad } from "@/lib/taal";
-import { ui } from "@/lib/teksten";
+import { useUi } from "@/components/UiContext";
 
 /**
  * Wordt op de server al gerenderd, zodat hij bij de eerste weergave staat in
@@ -19,7 +19,7 @@ export default function CookieBanner() {
   // De voorbeeldpagina's staan in een frame in het beheer; daar hoort geen banner over de inhoud.
   const voorbeeld = /^\/((nl|en)\/)?(voorbeeld\/|blog\/voorbeeld)/.test(usePathname() ?? "");
   const taal = useTaal();
-  const t = ui(taal).cookie;
+  const t = useUi().cookie;
 
   useEffect(() => {
     const sync = () => setVisible(readConsent() === null);

@@ -2,7 +2,7 @@ import Link from "next/link";
 import Cover from "@/components/Cover";
 import { formatDatum, type BlogPost } from "@/lib/blog";
 import { lokaalPad, type Taal } from "@/lib/taal";
-import { ui } from "@/lib/teksten";
+import { UiTekst } from "@/components/UiContext";
 
 /**
  * Het artikel zelf: datum, titel, samenvatting, cover en tekst. Gedeeld door
@@ -10,12 +10,11 @@ import { ui } from "@/lib/teksten";
  * (app/blog/voorbeeld), zodat het voorbeeld nooit afwijkt van de site.
  */
 export default function ArtikelWeergave({ post, taal = "nl" }: { post: BlogPost; taal?: Taal }) {
-  const b = ui(taal).blog;
   return (
     <article style={{ paddingTop: "calc(72px + 4rem)", paddingBottom: "6rem" }}>
       <div style={{ maxWidth: "760px", margin: "0 auto", padding: "0 clamp(1.5rem, 5vw, 4rem)" }}>
-        <Link href={lokaalPad(taal, "/blog")} style={{ color: "var(--muted)", fontSize: "0.85rem", textDecoration: "none" }}>
-          {b.terug}
+        <Link href={lokaalPad(taal, "/blog")} style={{ color: "var(--muted)", fontSize: "0.85rem", textDecoration: "none" }} data-bewerk="ui.blog.terug">
+          <UiTekst k="blog.terug" />
         </Link>
 
         <div style={{ display: "flex", gap: "1rem", alignItems: "center", margin: "2rem 0 1rem", flexWrap: "wrap" }}>
@@ -24,7 +23,7 @@ export default function ArtikelWeergave({ post, taal = "nl" }: { post: BlogPost;
               {formatDatum(post.publicatiedatum, taal)}
             </span>
           )}
-          {post.auteurNaam && <span style={{ fontSize: "0.85rem", color: "var(--muted)" }}>{b.door} {post.auteurNaam}</span>}
+          {post.auteurNaam && <span style={{ fontSize: "0.85rem", color: "var(--muted)" }}><UiTekst k="blog.door" /> {post.auteurNaam}</span>}
         </div>
 
         <h1

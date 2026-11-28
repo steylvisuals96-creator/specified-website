@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { useTaal } from "@/components/TaalContext";
 import { lokaalPad } from "@/lib/taal";
-import { ui, versheid } from "@/lib/teksten";
+import { versheid } from "@/lib/teksten";
+import { useUi } from "@/components/UiContext";
 
 export type VacatureRij = {
   slug: string;
@@ -27,7 +28,7 @@ const ALLE = "__alle";
  */
 export default function VacaturesClient({ vacatures }: { vacatures: VacatureRij[] }) {
   const taal = useTaal();
-  const t = ui(taal).jobs;
+  const t = useUi().jobs;
   const vakgebieden = Array.from(new Set(vacatures.map((v) => v.vakgebied).filter(Boolean)));
   const [actief, setActief] = useState(ALLE);
   const zichtbaar = vacatures.filter((v) => actief === ALLE || v.vakgebied === actief);
@@ -37,10 +38,10 @@ export default function VacaturesClient({ vacatures }: { vacatures: VacatureRij[
       {/* Eén optie kan niets filteren; dan tonen we de filter niet. */}
       {vakgebieden.length > 1 && (
         <fieldset className="filter">
-          <legend>{t.vakgebied}</legend>
+          <legend data-bewerk="ui.jobs.vakgebied">{t.vakgebied}</legend>
           <div className="filter__knoppen">
             {[ALLE, ...vakgebieden].map((w) => (
-              <button key={w} type="button" aria-pressed={actief === w} onClick={() => setActief(w)}>
+              <button key={w} type="button" aria-pressed={actief === w} onClick={() => setActief(w)} data-bewerk={w === ALLE ? "ui.jobs.alleFilter" : undefined}>
                 {w === ALLE ? t.alleFilter : w}
               </button>
             ))}
@@ -53,7 +54,9 @@ export default function VacaturesClient({ vacatures }: { vacatures: VacatureRij[
       </p>
 
       {zichtbaar.length === 0 ? (
-        <p className="lead jobs__leeg">{t.geenInVakgebied}</p>
+        <p className="lead jobs__leeg" data-bewerk="ui.jobs.geenInVakgebied">
+          {t.geenInVakgebied}
+        </p>
       ) : (
         <ul className="jobs__lijst">
           {zichtbaar.map((v) => {
@@ -63,7 +66,9 @@ export default function VacaturesClient({ vacatures }: { vacatures: VacatureRij[
                 <Link href={lokaalPad(taal, `/vacatures/${v.slug}`)} className="jobs__rij" data-ingevuld={v.ingevuld || undefined}>
                   <span className="jobs__vers" data-leeg={!vers && !v.ingevuld}>
                     {v.ingevuld ? (
-                      <span className="jobs__ingevuld">{t.ingevuld}</span>
+                      <span className="jobs__ingevuld" data-bewerk="ui.jobs.ingevuld">
+                        {t.ingevuld}
+                      </span>
                     ) : (
                       vers && (
                         <>

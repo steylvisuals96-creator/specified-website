@@ -5,6 +5,7 @@ import VacaturesClient from "@/components/VacaturesClient";
 import Cover from "@/components/Cover";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
+import { UiTekst } from "@/components/UiContext";
 import { formatDatum, type BlogPost } from "@/lib/blog";
 import { veiligeLinkAdres, type PaginaTeksten } from "@/lib/paginas";
 import { lokaalPad, type Taal } from "@/lib/taal";
@@ -178,27 +179,32 @@ export function VacaturesWeergave({ t, footer, vacatures, taal = "nl" }: Basis &
   );
 }
 
-export function ContactWeergave({ t, footer, mail, telefoon, linkedin, taal = "nl" }: Basis & { mail: string; telefoon: string; linkedin: string }) {
-  const c = ui(taal).contact;
+export function ContactWeergave({ t, footer, mail, telefoon, linkedin }: Basis & { mail: string; telefoon: string; linkedin: string }) {
   return (
     <PaginaRaam titel={t.titel} inleiding={t.inleiding} footer={footer}>
       <section className="blok">
         <div className="wrap contact__grid">
           <address className="contact__gegevens">
             <div>
-              <h2 className="contact__label">{c.email}</h2>
-              <a href={`mailto:${mail}`} className="text-link">
+              <h2 className="contact__label" data-bewerk="ui.contact.email">
+                <UiTekst k="contact.email" />
+              </h2>
+              <a href={`mailto:${mail}`} className="text-link" data-bewerk="contact.email">
                 {mail}
               </a>
             </div>
             <div>
-              <h2 className="contact__label">{c.telefoon}</h2>
-              <a href={`tel:${telefoon.replace(/\s/g, "")}`} className="text-link">
+              <h2 className="contact__label" data-bewerk="ui.contact.telefoon">
+                <UiTekst k="contact.telefoon" />
+              </h2>
+              <a href={`tel:${telefoon.replace(/\s/g, "")}`} className="text-link" data-bewerk="contact.telefoon">
                 {telefoon}
               </a>
             </div>
             <div>
-              <h2 className="contact__label">{c.adres}</h2>
+              <h2 className="contact__label" data-bewerk="ui.contact.adres">
+                <UiTekst k="contact.adres" />
+              </h2>
               <p data-bewerk="bedrijfsnaam,straat,postcode">
                 {t.bedrijfsnaam}
                 <br />
@@ -208,13 +214,15 @@ export function ContactWeergave({ t, footer, mail, telefoon, linkedin, taal = "n
               </p>
             </div>
             <div>
-              <h2 className="contact__label">{c.volg}</h2>
-              <a href={linkedin} target="_blank" rel="noopener noreferrer" className="text-link">
+              <h2 className="contact__label" data-bewerk="ui.contact.volg">
+                <UiTekst k="contact.volg" />
+              </h2>
+              <a href={linkedin} target="_blank" rel="noopener noreferrer" className="text-link" data-bewerk="contact.linkedin">
                 LinkedIn
               </a>
             </div>
-            <p className="meta" data-bewerk="ondernemingsnummer">
-              {c.ondernemingsnummer} {t.ondernemingsnummer}
+            <p className="meta" data-bewerk="ondernemingsnummer,ui.contact.ondernemingsnummer">
+              <UiTekst k="contact.ondernemingsnummer" /> {t.ondernemingsnummer}
             </p>
           </address>
           <div>
@@ -289,7 +297,6 @@ export function OpenSollicitatieWeergave({ t, footer }: Basis) {
 }
 
 export function BlogOverzichtWeergave({ t, footer, posts, taal = "nl" }: Basis & { posts: BlogPost[] }) {
-  const b = ui(taal).blog;
   return (
     <>
       <Nav />
@@ -316,7 +323,9 @@ export function BlogOverzichtWeergave({ t, footer, posts, taal = "nl" }: Basis &
             </p>
 
             {posts.length === 0 ? (
-              <p style={{ color: "var(--muted)", padding: "2rem 0" }}>{b.leeg}</p>
+              <p style={{ color: "var(--muted)", padding: "2rem 0" }} data-bewerk="ui.blog.leeg">
+                <UiTekst k="blog.leeg" />
+              </p>
             ) : (
               <div className="blog-grid" style={{ display: "grid", gridTemplateColumns: "1fr", gap: "2rem" }}>
                 {posts.map((post, i) => (
@@ -346,7 +355,9 @@ export function BlogOverzichtWeergave({ t, footer, posts, taal = "nl" }: Basis &
                         {post.titel}
                       </h2>
                       {post.samenvatting && <p style={{ color: "var(--muted)", fontSize: "0.92rem", lineHeight: 1.65 }}>{post.samenvatting}</p>}
-                      <span style={{ color: "var(--lime)", fontSize: "0.85rem", fontWeight: 600, marginTop: "0.25rem" }}>{b.lees}</span>
+                      <span style={{ color: "var(--lime)", fontSize: "0.85rem", fontWeight: 600, marginTop: "0.25rem" }} data-bewerk="ui.blog.lees">
+                        <UiTekst k="blog.lees" />
+                      </span>
                     </div>
                   </Link>
                 ))}

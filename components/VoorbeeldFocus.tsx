@@ -42,6 +42,12 @@ function doelen(veld: string): Element[] {
   const alle = Array.from(document.querySelectorAll("[data-bewerk]"));
   const past = (sleutel: string) => alle.filter((el) => (el.getAttribute("data-bewerk") ?? "").split(",").includes(sleutel));
   const exact = past(veld);
+  // Vaste teksten ("ui.…") staan op meerdere plekken (menu en footer, elk formulier):
+  // dan het kader om de eerste zichtbare, niet om alles samen.
+  if (veld.startsWith("ui.")) {
+    const eerste = exact.find((el) => el.getBoundingClientRect().width > 0);
+    if (eerste) return [eerste];
+  }
   if (exact.length) return exact;
   // "consultants.profielen.2" valt onder "consultants.profielen".
   const ouder = veld.split(".").slice(0, -1).join(".");
