@@ -168,11 +168,6 @@ export default function OverzichtWeergave({ naam, groet, beheerder, dagenTerug: 
             </ul>
           )}
           {aandacht.length > 6 && <p className="text-[13px] zwak mt-3">En nog {aandacht.length - 6} andere.</p>}
-          {beheerder && (
-            <Link href="/seizoensthema" className="tekstknop mt-auto pt-5 self-start">
-              Seizoensthema kiezen
-            </Link>
-          )}
         </section>
       </div>
 

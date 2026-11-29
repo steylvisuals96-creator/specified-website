@@ -5,7 +5,6 @@ export type Icoon =
   | "blog"
   | "homepage"
   | "paginas"
-  | "seizoensthema"
   | "seo"
   | "team"
   | "media"
@@ -25,7 +24,6 @@ export const GROEPEN: { naam: string; links: MenuLink[] }[] = [
       { href: "/blog", label: "Blog", icoon: "blog" },
       { href: "/homepage", label: "Homepage", icoon: "homepage", alleenBeheerder: true },
       { href: "/paginas", label: "Pagina's", icoon: "paginas", alleenBeheerder: true },
-      { href: "/seizoensthema", label: "Seizoensthema", icoon: "seizoensthema", alleenBeheerder: true },
       { href: "/seo", label: "SEO-bot", icoon: "seo", alleenBeheerder: true },
       { href: "/team", label: "Team", icoon: "team" },
       { href: "/media", label: "Media", icoon: "media" },

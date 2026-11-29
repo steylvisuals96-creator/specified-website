@@ -29,7 +29,6 @@ const PADEN: Record<Icoon | "meer" | "zoek" | "uit" | "plus", React.ReactNode> =
       <rect x="4.5" y="7.5" width="12" height="12" rx="1.5" />
     </>
   ),
-  seizoensthema: <path d="M12 3.5v17M5 7.5l14 9M19 7.5l-14 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5" />,
   seo: (
     <>
       <circle cx="10.5" cy="10.5" r="6" />
