@@ -484,6 +484,7 @@ _Bijgewerkt: 2026-11-29 14:47_
 
 **2026-11-29**
 
+- website: Vertalen: reden van de gateway tonen bij een fout (`4a2dced`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`f4e952a`)
 - website: UI/UX-afwerking: ingedrukte staat loopt vloeiend, vacatureovergang beschreven (`6b98cbf`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`cea874e`)
