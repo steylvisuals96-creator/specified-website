@@ -489,6 +489,7 @@ _Bijgewerkt: 2026-11-29 14:57_
 
 **2026-11-29**
 
+- website: Blog: SEO-titel en -beschrijving automatisch invullen bij publiceren (`936f80f`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`3ed12bd`)
 - website: Draaiboek: automatisch vertalen werkt, eerste vertaling online (`475f0db`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`93e7835`)
