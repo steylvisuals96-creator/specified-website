@@ -13,7 +13,7 @@ const TZ = "Europe/Brussels";
 const VELDEN = 5;
 const kortDatum = (d: Date) => d.toLocaleDateString("nl-BE", { day: "numeric", month: "short", timeZone: TZ });
 
-const TABEL: Record<string, string> = { vacatures: "Vacature", blog: "Artikel", team: "Teamlid", media: "Beeld", pagina_inhoud: "Pagina", seizoensthema: "Seizoensthema", profielen: "Gebruiker" };
+const TABEL: Record<string, string> = { vacatures: "Vacature", blog: "Artikel", team: "Teamlid", media: "Beeld", pagina_inhoud: "Pagina", seizoensthema: "Seizoensthema", profielen: "Gebruiker", revisies: "Revisie", revisie_reacties: "Reactie op revisie" };
 const ACTIE: Record<string, string> = { nieuw: "toegevoegd", gewijzigd: "gewijzigd", verwijderd: "verwijderd" };
 
 export type Aandacht = { soort: string; titel: string; reden: string; href: string; actie: string };
@@ -103,8 +103,8 @@ export default function OverzichtWeergave({ naam, groet, beheerder, dagenTerug: 
           </div>
 
           {beheerder && (
-            <figure className="mt-6" aria-label={`${totaal} wijzigingen in ${DAGEN} dagen, ${vandaagN} vandaag`}>
-              <div className="flex items-end gap-[3px] h-[120px]" role="presentation">
+            <figure className="mt-6 flex-1 flex flex-col min-h-[150px]" aria-label={`${totaal} wijzigingen in ${DAGEN} dagen, ${vandaagN} vandaag`}>
+              <div className="flex-1 flex items-end gap-[3px] min-h-[120px]" role="presentation">
                 {staven.map((x, i) => {
                   const laatste = i === staven.length - 1;
                   return (
@@ -124,7 +124,7 @@ export default function OverzichtWeergave({ naam, groet, beheerder, dagenTerug: 
             </figure>
           )}
 
-          <div className="grow min-h-6" aria-hidden="true" />
+          <div className={beheerder ? "h-6" : "grow min-h-6"} aria-hidden="true" />
           <dl className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 border-t border-[var(--lijn)]">
             {kerncijfers.map((k) => (
               <div key={k.label} className="pt-4">

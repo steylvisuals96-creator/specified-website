@@ -35,9 +35,9 @@ export default async function Vacatures({ searchParams }: { searchParams: Promis
         </p>
       )}
 
-      <nav aria-label="Filter" className="flex flex-wrap gap-2 mb-5">
+      <nav aria-label="Filter" className="segment mb-5">
         {FILTERS.map((f) => (
-          <Link key={f.sleutel} href={f.sleutel === "alle" ? "/vacatures" : `/vacatures?toon=${f.sleutel}`} aria-current={toon === f.sleutel ? "page" : undefined} className="chip aria-[current=page]:border-[var(--accent)] aria-[current=page]:text-[var(--tekst)] aria-[current=page]:bg-[var(--limoen-zacht)]">
+          <Link key={f.sleutel} href={f.sleutel === "alle" ? "/vacatures" : `/vacatures?toon=${f.sleutel}`} aria-current={toon === f.sleutel ? "page" : undefined}>
             {f.label}
           </Link>
         ))}

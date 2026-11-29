@@ -122,7 +122,7 @@ Meting 2026-11-23 op productie (`specified-website.vercel.app`, PageSpeed Insigh
 
 Gebouwd naast de oude CMS, in `beheer/` (uitleg en overstapstappen in `beheer/README.md`). Alleen wat Specified gebruikt: vacatures, blog, team, media, homepage-teksten, gebruikers, plus een logboek en account met tweestapslogin. Het recruitment-CRM gaat niet mee (zie beslissingen).
 
-- **Look (sinds 2026-11-29, UI van de dashboardkit)**: Sam wou de UI "volledig zo" als de dashboardkit die hij aanwees, in de kleuren van Specified. Alles staat in één app-venster op een zachte grond. Links een inktzwarte pill-rail (beeldmerk, hoofdonderdelen, themaknop, initialen), daarnaast een menukolom met werkruimtekaart, zoekveld, alle pagina's met icoon en teller, een glijdend blokje en een gebruikerskaart met uitloggen. Elke pagina heeft een kruimelpad (`components/Kruimel.tsx`, menu in `lib/menu.ts`) en een compacte titel (26px Plex Sans). Panelen zijn afgerond (14px), velden zijn vakken, knoppen pills (inkt; in donker limoen), en er zijn segmentknoppen voor taal en toestel. Etiketten en tabelkoppen staan in kleine IBM Plex Mono-kapitalen; statuslabels zijn getinte etiketten, "Niet opgeslagen" en tellers die aandacht vragen in limoen. Bebas Neue blijft voor grote cijfers (`.cijfer-groot`) en de inlogschermen. **Zoekpalet**: ⌘K/Ctrl+K of het zoekveld opent `components/Zoekpalet.tsx` met pagina's, nieuwe vacature/artikel/revisie en de titels van vacatures, artikels en open revisies. Het overzicht heeft één groot cijfer met staafjes uit het logboek (beheerders) en "Vraagt aandacht". **Licht** is de standaard, **donker** via de themaknop (per toestel onthouden, `lib/thema.ts`). Alle kleuren via tokens in `beheer/app/globals.css`. De UI-schaal geldt binnen `.werkvlak` (de main van de app). Het venster heeft geen overflow, filter of transform, zodat sticky en fixed blijven werken. Nagekeken met tijdelijke proefpagina's (overzicht, een formulier met alle veldsoorten, zoekpalet, licht en donker, 375 px) en het inlogscherm; de echte pagina's nog niet ingelogd.
+- **Look (sinds 2026-11-29, UI van de dashboardkit)**: Sam wou de UI "volledig zo" als de dashboardkit die hij aanwees, in de kleuren van Specified. Alles staat in één app-venster op een zachte grond. Links een inktzwarte pill-rail (beeldmerk, hoofdonderdelen, themaknop, initialen), daarnaast een menukolom met werkruimtekaart, zoekveld, alle pagina's met icoon en teller, een glijdend blokje en een gebruikerskaart met uitloggen. Elke pagina heeft een kruimelpad (`components/Kruimel.tsx`, menu in `lib/menu.ts`) en een compacte titel (26px Plex Sans). Panelen zijn afgerond (14px), velden zijn vakken, knoppen pills (inkt; in donker limoen), en er zijn segmentknoppen voor taal en toestel. Etiketten en tabelkoppen staan in kleine IBM Plex Mono-kapitalen; statuslabels zijn getinte etiketten, "Niet opgeslagen" en tellers die aandacht vragen in limoen. Bebas Neue blijft voor grote cijfers (`.cijfer-groot`) en de inlogschermen. **Zoekpalet**: ⌘K/Ctrl+K of het zoekveld opent `components/Zoekpalet.tsx` met pagina's, nieuwe vacature/artikel/revisie en de titels van vacatures, artikels en open revisies. Het overzicht heeft één groot cijfer met staafjes uit het logboek (beheerders) en "Vraagt aandacht". **Licht** is de standaard, **donker** via de themaknop (per toestel onthouden, `lib/thema.ts`). Alle kleuren via tokens in `beheer/app/globals.css`. De UI-schaal geldt binnen `.werkvlak` (de main van de app). Het venster heeft geen overflow, filter of transform, zodat sticky en fixed blijven werken. Nagekeken met tijdelijke proefpagina's (overzicht, een formulier met alle veldsoorten, zoekpalet, licht en donker, 375 px) en het inlogscherm, daarna ingelogd op de live site (zie open punten).
 - **Live voorbeeld dat meescrollt** (wens Sam): bij Homepage staan de velden links en de echte website rechts (verkleind, met Desktop, Tablet en Mobiel); onder 1024 px plakt het voorbeeld bovenaan en schuiven de velden eronder door, op een telefoon start het in Mobiel. Klik je in een veld, dan scrollt het voorbeeld naar dat stuk en komt er een limoen kader met hoekmarkeringen en de veldnaam omheen; wat je typt verschijnt meteen. Voor de hero rekent de website de plek uit op de tijdlijn van de tekening (`heroScrollY` in `components/HeroTekening.tsx`), zodat callouts en titelblok echt in beeld staan. Werkt via `data-bewerk` op de elementen (aangevuld voor contact, footer en profielen) en `components/VoorbeeldFocus.tsx`. Blog en team hebben een live voorbeeld zonder meescrollen. Getest in de browser, eerst met een testframe (hero-callout, titelblok, blok voor engineers, contact) en daarna ingelogd in het echte scherm. Het beheer vraagt de website zelf of ze klaar is, omdat het frame anders zijn eerste melding kan missen.
 - **Rich text**: Tiptap-document als JSON, op de server opnieuw opgebouwd uit een vaste lijst knopen; de website rendert met dezelfde lijst (`lib/richtekst.ts`). De inhoud uit Payload (Lexical) is in SQL omgezet.
 - **Gebruikers**: accounts aanmaken met een uitnodigingslink die de beheerder zelf bezorgt (geen mailserver nodig); nieuwe inloglink bij een vergeten wachtwoord. Eerste account via `npm run gebruiker:maken` in `beheer/`.
@@ -302,7 +302,7 @@ Website: `NEXT_PUBLIC_CMS_URL` (optioneel), later `NEXT_PUBLIC_SITE_URL`; voor d
 ## 8. Open punten
 
 **Beheer in de nieuwe look (2026-11-28)**
-- Eén keer ingelogd nalopen in licht en donker: overzicht, formulieren (vacature, blog, homepage met live voorbeeld), media, revisies, gebruikers, zoekpalet. Getest zijn alleen proefpagina's met voorbeeldgegevens en het inlogscherm.
+- Ingelogd nagelopen op 2026-11-29 (desktop, licht en donker): overzicht, homepage met live voorbeeld, vacatures en een vacaturefiche, media, revisies, gebruikers. Nog niet ingelogd bekeken: blog, team, pagina's, seizoensthema, SEO-bot, account en de telefoon.
 
 **Revisies op de website (2026-11-28)**
 - Eén keer ingelogd testen, in het frame én in het revisietabblad: opmerking plaatsen, opslaan met de balk, speld terugzien. Daarna de testopmerkingen afronden.
@@ -436,7 +436,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-11-29 09:49_
+_Bijgewerkt: 2026-11-29 09:52_
 
 ### Nog niet op main
 
@@ -448,7 +448,8 @@ _Bijgewerkt: 2026-11-29 09:49_
 
 **2026-11-29**
 
-- website: Beheer: volledige UI van de dashboardkit met zoekpalet (`3495ef3`)
+- website: Beheer: staafjes vullen het cijferpaneel, revisies in het logboek benoemd, vacaturefilter als segment (`35527c0`)
+- website: Beheer: volledige UI van de dashboardkit met zoekpalet (`1ad79f3`)
 
 **2026-11-28**
 
