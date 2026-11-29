@@ -395,7 +395,11 @@ function tijdlijn(root: HTMLElement, d: Delen) {
   const co = L.map((l) => l.co);
   const tl = gsap.timeline({
     defaults: { ease: "none" },
-    scrollTrigger: { trigger: root, start: "top top", end: "bottom bottom", scrub: 0.8 },
+    scrollTrigger: {
+      trigger: root, start: "top top", end: "bottom bottom", scrub: 0.8,
+      // De scrollhint heeft alleen een doel zolang de bezoeker nog niet scrolt.
+      onUpdate: (self) => { root.toggleAttribute("data-gestart", self.progress > 0); },
+    },
   });
   // 1. Merk wordt tekening: vulling weg, contour erin, letters uit elkaar.
   tl.to(".tekening__intro", { opacity: 0, y: -20, duration: 0.4 }, 0)
@@ -497,6 +501,7 @@ export default function HeroTekening({ inhoud = STANDAARD }: { inhoud?: Pick<Web
             gsap.set([".tekening__intro", ".tekening__slot"], { clearProps: "opacity,transform" });
             svg.replaceChildren();
             delete root.dataset.klaar;
+            delete root.dataset.gestart;
           };
 
           // Bouwen na het laden van Bebas (letterbreedtes worden gemeten), en

@@ -87,6 +87,8 @@ Alle teksten op de nieuwe pagina's zijn voorlopig (bron: invullijst, `lib/inhoud
 
 ### De hero (technische tekening)
 
+De scrollhint volgt de bestaande motionafspraken in `DESIGN.md` en `~/.claude/design/ui-ux-tips.md`: sterke ease-out via het gedeelde token, uitsluitend transform, statische tekst en een pad voor beperkte beweging. De bestaande GSAP ScrollTrigger pauzeert de CSS-animatie zodra de bezoeker scrolt en hervat haar bij terugkeer bovenaan. De tijdelijke toestand wordt bij afbreken of opnieuw opbouwen van de hero opgeruimd.
+
 Sinds 2026-11-29 staat de scrollinstructie op een eigen regel onder de introductie, met grotere, vettere accenttekst en een duidelijke neerwaartse pijl. Op staande schermen blijft ze naast de letterkolom. Op Sams vraag beweegt de pijl na 0,8 seconde rustig 8 px naar beneden en terug, met een rustmoment binnen elke cyclus van 2,2 seconden. Alleen de pijl beweegt, via CSS-transform en de bestaande ease-out; de tekst blijft stil. De instructie verdwijnt mee zodra de tekening bij het scrollen opent. De stilstaande versie bij beperkte beweging of zonder JavaScript blijft behouden. De tekst blijft bewerkbaar in het beheer en volgt de gekozen taal en het lichte of donkere thema.
 
 SPECIFIED getekend als blad met titelblok. Elke letter heeft een callout (acrostichon: Studies, Projecten, Elektromechanica, Consultants, Industrie, Focus, Integratie, Extra mile, Drive). De tekening wordt natekend, callouts poppen op (`back.out`, bewust), en de hele hero is gekoppeld aan scroll. Op mobiel draait SPECIFIED op het einde naar horizontaal. Component: `components/HeroTekening.tsx`. Teksten: `lib/inhoud.ts` (`TEKENING_CALLOUTS`, `TEKENING`). Sinds 2026-11-26 staat bij de S "Studies, en procesoptimalisatie" (was "tijdelijke ondersteuning"). De andere regels komen van de huidige specified.be; Elektromechanica als specialisatie nog laten bevestigen door Simon.
@@ -501,7 +503,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-11-29 18:06_
+_Bijgewerkt: 2026-11-29 18:09_
 
 ### Nog niet op main
 

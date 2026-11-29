@@ -407,6 +407,7 @@ body::after {
 }
 @media (prefers-reduced-motion: no-preference) {
   .js .tekening__scroll svg { animation: tek-scroll 2.2s var(--ease-out) 0.8s infinite; }
+  .tekening[data-gestart] .tekening__scroll svg { animation-play-state: paused; }
 }
 @keyframes tek-scroll {
   0%, 65%, 100% { transform: translateY(0); }

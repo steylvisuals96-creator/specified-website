@@ -167,6 +167,7 @@ Easing standaard exponentieel uit (`cubic-bezier(0.22,1,0.36,1)`); naast transfo
 | Formulier verstuurd (eenmalig) | Vinkje tekent zich, één puls | 420ms + 700ms |
 | Vacature openen (gebruiker) | De titel in de rij groeit door tot de paginakop (React ViewTransition) | 380ms; de rest van de pagina vloeit kort over. Terug in de browser: geen animatie |
 | Voetband | Zijkanten lopen zacht uit (mask) | statisch |
+| Scrollhint hero (uitleg, 2026-11-29) | Alleen de pijl beweegt 8 px naar beneden en terug; tekst blijft stil. Pauzeert zodra de bezoeker scrolt, hervat bovenaan. Volgt de bestaande CSS-curve via `var(--ease-out)`, alleen transform; zonder JS of bij beperkte beweging geen animatie | 2,2 s per cyclus met rustmoment; start na 0,8 s |
 
 Verboden: fade-in-up op elke sectie, parallax op tekstblokken, custom cursor (de huidige `CursorGlow`
 verdwijnt), animaties die blijven lopen zonder reden. Uitzondering: de SPECIFIED-marquee in de footer
