@@ -169,7 +169,7 @@ Wens Sam: wat je in het Nederlands wijzigt, komt vanzelf in het Engels, voor all
 - Huisregels in de opdracht aan de vertaler (`beheer/lib/vertaal/openai.ts`): Amerikaans Engels, Engelstalige slogans en namen blijven, het acrostichon SPECIFIED houdt zijn beginletters (anders blijft het bestaande Engels staan).
 - Een Engelse vacature of artikel met vertaling is voor zoekmachines een eigen pagina (canonical op `/en/...`); zonder vertaling blijft de Nederlandse de echte. Google for Jobs-gegevens staan alleen op de Nederlandse pagina.
 - Niet vertaald: juridische pagina's, SEO-titels van de SEO-bot en altteksten van beelden.
-- Getest met een nep-vertaler (velden herkennen, opgemaakte tekst, homepage en acrostichon), databasetriggers in een teruggedraaide transactie, typecheck en build van beide, en de schermen lokaal. Nog niet getest: een echte vertaling.
+- Getest met een nep-vertaler (velden herkennen, opgemaakte tekst, homepage en acrostichon), databasetriggers in een teruggedraaide transactie, typecheck en build van beide, en de schermen lokaal. Ook de hele weg na opslaan (ingelogd, lokaal, met een proefvertaler die de tekst ongewijzigd teruggeeft): velden bewaard onder de eigen sessie, geen logregel, daarna teruggezet. Nog niet getest: een echte vertaling door OpenAI.
 
 ### Doorklikpagina's bewerkbaar (2026-11-15)
 
@@ -458,7 +458,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-11-29 10:52_
+_Bijgewerkt: 2026-11-29 10:53_
 
 ### Nog niet op main
 
@@ -470,6 +470,7 @@ _Bijgewerkt: 2026-11-29 10:52_
 
 **2026-11-29**
 
+- website: Vertalen: overzicht sneller, stil zonder sleutel, Engelse adressen in de sitemap (`d1c8b29`)
 - website: Automatisch vertalen van Nederlands naar Engels (pagina's, vacatures, blog, team) (`c0197c2`)
 - website: Supabase: tabel seizoensthema verwijderd (migratie toegepast) (`bfcdfe2`)
 - website: Website: seizoensthema volledig verwijderd (ornamenten, sneeuw, voorbeeldscherm, css, teksten) (`6509344`)
