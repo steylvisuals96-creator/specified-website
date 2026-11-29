@@ -69,7 +69,9 @@ const SCHEMA = {
   },
 };
 
-async function vraag(model: string, sleutel: string, stukken: Stuk[]) {
+type Verzoek = { opdracht: string; invoer: unknown; naam: string; schema: object; timeout: number };
+
+async function vraag<T>(model: string, sleutel: string, v: Verzoek): Promise<T> {
   const antwoord = await fetch(ADRES, {
     method: "POST",
     headers: { Authorization: `Bearer ${sleutel}`, "Content-Type": "application/json" },
@@ -78,13 +80,13 @@ async function vraag(model: string, sleutel: string, stukken: Stuk[]) {
       store: false,
       ...(model.startsWith("openai/gpt-5") ? { reasoning: { effort: "low" } } : {}),
       max_output_tokens: 12000,
-      instructions: OPDRACHT,
-      input: JSON.stringify({ teksten: stukken }),
-      text: { format: { type: "json_schema", name: "vertaling", strict: true, schema: SCHEMA } },
+      instructions: v.opdracht,
+      input: JSON.stringify(v.invoer),
+      text: { format: { type: "json_schema", name: v.naam, strict: true, schema: v.schema } },
     }),
     cache: "no-store",
     redirect: "error",
-    signal: AbortSignal.timeout(90_000),
+    signal: AbortSignal.timeout(v.timeout),
   }).catch(() => {
     throw new VertaalFout("Vercel AI Gateway was niet bereikbaar of antwoordde te laat.");
   });
@@ -99,26 +101,37 @@ async function vraag(model: string, sleutel: string, stukken: Stuk[]) {
   }
   const res = (await antwoord.json()) as { status?: string; output?: { type: string; content?: { type: string; text?: string }[] }[] };
   const tekst = res.output?.find((b) => b.type === "message")?.content?.find((b) => b.type === "output_text")?.text;
-  if (res.status !== "completed" || !tekst) throw new VertaalFout("De vertaler gaf geen volledig antwoord.");
-  const { vertalingen } = JSON.parse(tekst) as { vertalingen: { id: string; tekst: string }[] };
-  return Object.fromEntries(vertalingen.map((v) => [v.id, v.tekst]));
+  if (res.status !== "completed" || !tekst) throw new VertaalFout("Het model gaf geen volledig antwoord.");
+  return JSON.parse(tekst) as T;
+}
+
+/** Eén vraag met een vast antwoordformaat, aan het eerste model dat gratis mag. */
+export async function gatewayJson<T>(sleutel: string, verzoek: Verzoek): Promise<T> {
+  let laatste: unknown;
+  for (const model of werkend ? [werkend] : MODELLEN) {
+    try {
+      const uit = await vraag<T>(model, sleutel, verzoek);
+      if (werkend !== model) console.log("AI Gateway model:", model);
+      werkend = model;
+      return uit;
+    } catch (fout) {
+      laatste = fout;
+      if (!(fout as { anderModel?: boolean }).anderModel) break;
+    }
+  }
+  werkend = undefined;
+  throw laatste;
 }
 
 export function gatewayVertaler(sleutel: string): Vertaler {
   return async (stukken: Stuk[]) => {
-    let laatste: unknown;
-    for (const model of werkend ? [werkend] : MODELLEN) {
-      try {
-        const uit = await vraag(model, sleutel, stukken);
-        if (werkend !== model) console.log("Vertalen met", model);
-        werkend = model;
-        return uit;
-      } catch (fout) {
-        laatste = fout;
-        if (!(fout as { anderModel?: boolean }).anderModel) break;
-      }
-    }
-    werkend = undefined;
-    throw laatste;
+    const { vertalingen } = await gatewayJson<{ vertalingen: { id: string; tekst: string }[] }>(sleutel, {
+      opdracht: OPDRACHT,
+      invoer: { teksten: stukken },
+      naam: "vertaling",
+      schema: SCHEMA,
+      timeout: 90_000,
+    });
+    return Object.fromEntries(vertalingen.map((v) => [v.id, v.tekst]));
   };
 }

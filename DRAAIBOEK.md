@@ -180,7 +180,11 @@ Wens Sam: wat je in het Nederlands wijzigt, komt vanzelf in het Engels, voor all
 - Niet vertaald: juridische pagina's, SEO-titels van de SEO-bot en altteksten van beelden.
 - Getest met een nep-vertaler (velden herkennen, opgemaakte tekst, homepage en acrostichon), databasetriggers in een teruggedraaide transactie, typecheck en build van beide, en de schermen lokaal. Ook de hele weg na opslaan (ingelogd, lokaal, met een proefvertaler die de tekst ongewijzigd teruggeeft): velden bewaard onder de eigen sessie, geen logregel, daarna teruggezet. Echte vertaling via de gateway getest op productie op 2026-11-29.
 
-### Doorklikpagina's bewerkbaar (2026-11-15)
+### SEO van blogartikels (2026-11-29)
+
+Wens Sam: blogs krijgen automatisch hun SEO. Bij het opslaan van een gepubliceerd artikel vult het beheer een lege "Titel in Google" en "Beschrijving in Google" in uit de tekst van het artikel (`beheer/lib/seo-artikel.ts`, via dezelfde Vercel AI Gateway als het vertalen, op het gratis tegoed). Zelf geschreven velden blijven staan; een veld leegmaken en opslaan maakt het opnieuw. Concepten krijgen nog niets. Mislukt het, dan wordt het artikel toch opgeslagen en zegt de opslaanbalk dat. Daarna worden ook deze velden naar het Engels vertaald. Los van de wekelijkse SEO-bot.
+
+
 
 Wens Sam: alle pagina's waar je naartoe klikt moeten bewerkbaar zijn. Eén systeem voor allemaal:
 - `lib/paginas.ts` op de website beschrijft per pagina de velden (tekst, tekstvak, lijst, rijen met meerdere velden) met de huidige tekst als standaard. `/api/pagina-schema` geeft die beschrijving; het beheer bouwt er zijn formulier uit (`beheer/components/PaginaEditor.tsx`, `ItemsVeld.tsx`), zodat website en beheer nooit uit elkaar lopen. Een nieuwe pagina bewerkbaar maken = een beschrijving toevoegen, een weergave in `components/paginas/Weergaven.tsx` en een rij in `pagina_inhoud` (migratie 04 als voorbeeld).
@@ -473,7 +477,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-11-29 14:54_
+_Bijgewerkt: 2026-11-29 14:57_
 
 ### Nog niet op main
 
@@ -485,6 +489,7 @@ _Bijgewerkt: 2026-11-29 14:54_
 
 **2026-11-29**
 
+- website: Draaiboek: wijzigingslog bijgewerkt (`3ed12bd`)
 - website: Draaiboek: automatisch vertalen werkt, eerste vertaling online (`475f0db`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`93e7835`)
 - website: Vertalen: model uit het gratis tegoed kiezen (`cce65e6`)

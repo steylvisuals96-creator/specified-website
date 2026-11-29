@@ -103,8 +103,8 @@ export default function ArtikelFormulier({
             </section>
             <section className="paneel flex flex-col gap-6">
               <Tekstveld naam="slug" label="Adres op de website" waarde={a?.slug} max={140} fout={f.slug} hint={a ? "Pas je dit aan, dan werkt de oude link niet meer." : "Leeg laten: wordt gemaakt uit de titel."} />
-              <Tekstveld naam="meta_titel" label="Titel in Google" waarde={a?.meta_titel} max={70} hint="Leeg: de titel van het artikel." />
-              <Tekstvak naam="meta_beschrijving" label="Beschrijving in Google" waarde={a?.meta_beschrijving} max={170} rijen={2} hint="Leeg: de samenvatting." />
+              <Tekstveld key={`t-${a?.meta_titel}`} naam="meta_titel" label="Titel in Google" waarde={a?.meta_titel} max={70} hint="Leeg: wordt bij publiceren automatisch ingevuld." />
+              <Tekstvak key={`b-${a?.meta_beschrijving}`} naam="meta_beschrijving" label="Beschrijving in Google" waarde={a?.meta_beschrijving} max={170} rijen={2} hint="Leeg: wordt bij publiceren automatisch ingevuld." />
             </section>
           </aside>
         </div>

@@ -5,9 +5,11 @@ import { revalidatePath } from "next/cache";
 import { supabaseServer } from "../supabase/server";
 import { vereisSessie } from "../sessie";
 import { datum, dbFout, slugify, tekst, uuidOfNull, type Resultaat } from "../formulier";
-import { schoonDocument } from "../richtekst";
+import { schoonDocument, tekstUit } from "../richtekst";
 import { verversWebsite } from "../website";
 import { vertaalNaOpslaan } from "../vertaal/uitvoeren";
+import { vertaalSleutel } from "../vertaal/gateway";
+import { maakArtikelSeo } from "../seo-artikel";
 
 export async function slaArtikelOp(_: Resultaat, fd: FormData): Promise<Resultaat> {
   await vereisSessie();
@@ -38,6 +40,24 @@ export async function slaArtikelOp(_: Resultaat, fd: FormData): Promise<Resultaa
     meta_beschrijving: tekst(fd, "meta_beschrijving", 170),
   };
 
+  // Bij publiceren: lege SEO-velden invullen. Wat je zelf schreef blijft staan,
+  // en lukt het niet, dan wordt het artikel gewoon opgeslagen.
+  let seo = "";
+  if (status === "gepubliceerd" && inhoud && (!rij.meta_titel || !rij.meta_beschrijving)) {
+    const sleutel = await vertaalSleutel();
+    if (sleutel) {
+      try {
+        const gemaakt = await maakArtikelSeo(sleutel, { titel, samenvatting: rij.samenvatting, tekst: tekstUit(inhoud) });
+        rij.meta_titel ||= gemaakt.titel;
+        rij.meta_beschrijving ||= gemaakt.beschrijving;
+        seo = " · SEO ingevuld";
+      } catch (fout) {
+        console.error("SEO invullen mislukt:", fout instanceof Error ? fout.message : "onbekende fout");
+        seo = " · SEO niet gelukt, sla later nog eens op";
+      }
+    }
+  }
+
   const sb = await supabaseServer();
   const vorige = id ? (await sb.from("blog").select("slug").eq("id", id).maybeSingle()).data?.slug : null;
   const { data, error } = id
@@ -51,8 +71,9 @@ export async function slaArtikelOp(_: Resultaat, fd: FormData): Promise<Resultaa
   await verversWebsite(["/blog", `/blog/${data.slug}`, ...(vorige && vorige !== data.slug ? [`/blog/${vorige}`] : [])]);
   const engels = await vertaalNaOpslaan(sb, { tabel: "blog", id: data.id });
   revalidatePath("/blog");
+  revalidatePath(`/blog/${data.id}`);
   if (!id) redirect(`/blog/${data.id}?nieuw=1`);
-  return { ok: true, melding: (status === "gepubliceerd" ? "Staat online" : "Concept bewaard") + engels, opgeslagen: new Date().toISOString(), id: data.id };
+  return { ok: true, melding: (status === "gepubliceerd" ? "Staat online" : "Concept bewaard") + seo + engels, opgeslagen: new Date().toISOString(), id: data.id };
 }
 
 export async function verwijderArtikel(fd: FormData) {
