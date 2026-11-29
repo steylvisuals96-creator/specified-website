@@ -23,8 +23,8 @@ export default async function MediaPagina() {
         <p className="stil mt-8">Nog geen beelden.</p>
       ) : (
         <ul className="grid gap-5 mt-8 sm:grid-cols-2 xl:grid-cols-3">
-          {lijst.map((m) => (
-            <MediaKaart key={m.id} m={m} />
+          {lijst.map((m, i) => (
+            <MediaKaart key={m.id} m={m} plaats={i} />
           ))}
         </ul>
       )}

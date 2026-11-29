@@ -26,9 +26,9 @@ export default async function Team({ searchParams }: { searchParams: Promise<{ v
         <p className="glas px-5 py-5 stil">Nog geen teamleden. Zolang deze lijst leeg is, toont de website de vaste teamfoto&apos;s.</p>
       ) : (
         <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-          {leden.map((l) => (
-            <li key={l.id}>
-              <Link href={`/team/${l.id}`} className="glas flex gap-4 p-4 items-center hover:border-[var(--streep)]">
+          {leden.map((l, i) => (
+            <li key={l.id} className="opkomst" style={{ "--i": i } as React.CSSProperties}>
+              <Link href={`/team/${l.id}`} className="glas kaart-lift flex gap-4 p-4 items-center hover:border-[var(--streep)]">
                 <span className="w-16 h-20 flex-none overflow-hidden bg-[var(--vlak)] border border-[var(--glasrand)]">
                   {l.foto_id && (
                     // eslint-disable-next-line @next/next/no-img-element

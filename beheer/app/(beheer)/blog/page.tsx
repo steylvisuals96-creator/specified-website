@@ -41,11 +41,11 @@ export default async function Blog({ searchParams }: { searchParams: Promise<{ v
                 </tr>
               </thead>
               <tbody>
-                {lijst.map((a) => {
+                {lijst.map((a, i) => {
                   const gepland = a.status === "gepubliceerd" && a.publicatiedatum > vandaag;
                   const isOnline = a.status === "gepubliceerd" && !gepland;
                   return (
-                    <tr key={a.id}>
+                    <tr key={a.id} className="opkomst" style={{ "--i": i } as React.CSSProperties}>
                       <td className="max-w-[420px]">
                         <Link href={`/blog/${a.id}`} className="rij-link">
                           {a.titel}

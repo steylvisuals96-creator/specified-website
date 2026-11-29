@@ -76,7 +76,7 @@ export default async function Seo({ searchParams }: { searchParams: Promise<{ me
               const langBezig = run.status === "bezig" && Date.now() - Date.parse(run.gestart) > 6 * 60_000;
               const status = run.status === "klaar" ? "Afgerond" : langBezig ? "Afgebroken" : run.status === "bezig" ? "Bezig" : "Mislukt";
               return (
-                <details key={run.id} className="py-4" open={i === 0 || run.seo_voorstellen.some((v) => v.status === "open")}>
+                <details key={run.id} className="opkomst py-4" style={{ "--i": i } as React.CSSProperties} open={i === 0 || run.seo_voorstellen.some((v) => v.status === "open")}>
                   <summary className="cursor-pointer font-medium">
                     <span className="ml-2">{wanneer(run.gestart)}</span>
                     <span className="label ml-3" data-toon={run.status === "klaar" ? "goed" : "let-op"}>{status}</span>

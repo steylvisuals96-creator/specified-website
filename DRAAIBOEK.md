@@ -339,6 +339,8 @@ Website: `NEXT_PUBLIC_CMS_URL` (optioneel), later `NEXT_PUBLIC_SITE_URL`; voor d
 
 **Automatisch vertalen (2026-11-29)**
 - [x] Eerste vertaling op productie (2026-11-29): met "Engels bijwerken" alle 11 teksten (5 vacatures, 3 artikels, 2 teamleden, homepage) vertaald en online.
+- [x] SEO voor de 3 bestaande artikels automatisch ingevuld en vertaald (2026-11-29, door ze ongewijzigd op te slaan); nog nalezen.
+- [ ] Engels naar Nederlands nog niet op productie getest (alleen de logica en de build): in een tab English iets wijzigen, opslaan en het Nederlands nakijken; daarna de proefwijziging in het Nederlands terugdraaien.
 - [ ] De vertalingen nalezen, ook door Simon.
 - [ ] De Nederlandse homepage zegt "uit Antwerpen", de standaardtekst "uit Kontich": nakijken welke klopt (het Engels volgt het Nederlands).
 
@@ -478,7 +480,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-11-29 15:03_
+_Bijgewerkt: 2026-11-29 15:07_
 
 ### Nog niet op main
 
@@ -490,6 +492,7 @@ _Bijgewerkt: 2026-11-29 15:03_
 
 **2026-11-29**
 
+- website: Draaiboek: wijzigingslog bijgewerkt (`b7acbf5`)
 - website: Vertalen in beide richtingen: gewijzigd Engels ook naar het Nederlands (`fa2a021`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`2f51fc4`)
 - website: Beheer: Engelse versie van vacatures, blog en team in een eigen tab (`4f18904`)

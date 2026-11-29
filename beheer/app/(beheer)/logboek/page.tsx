@@ -31,8 +31,8 @@ export default async function Logboek() {
               </tr>
             </thead>
             <tbody>
-              {(log ?? []).map((w) => (
-                <tr key={w.id}>
+              {(log ?? []).map((w, i) => (
+                <tr key={w.id} className="opkomst" style={{ "--i": i } as React.CSSProperties}>
                   <td className="text-[13px] stil whitespace-nowrap tabular-nums">
                     {new Date(w.wanneer).toLocaleString("nl-BE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Brussels" })}
                   </td>

@@ -7,11 +7,11 @@ import VerwijderKnop from "./VerwijderKnop";
 
 const grootte = (b: number) => (b > 1_000_000 ? `${(b / 1_000_000).toFixed(1)} MB` : `${Math.round(b / 1000)} kB`);
 
-export default function MediaKaart({ m }: { m: Media }) {
+export default function MediaKaart({ m, plaats = 0 }: { m: Media; plaats?: number }) {
   const [staat, actie, bezig] = useActionState(altWijzigen, { ok: false });
   return (
-    <li className="glas overflow-hidden flex flex-col">
-      <div className="aspect-[4/3] bg-[var(--vlak)] grid place-items-center overflow-hidden">
+    <li className="glas opkomst overflow-hidden flex flex-col" style={{ "--i": plaats } as React.CSSProperties}>
+      <div className="beeld-zoom aspect-[4/3] bg-[var(--vlak)] grid place-items-center overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={`/m/${m.id}`} alt={m.alt} loading="lazy" className="w-full h-full object-cover" />
       </div>

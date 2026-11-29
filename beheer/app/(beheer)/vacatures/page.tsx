@@ -59,10 +59,10 @@ export default async function Vacatures({ searchParams }: { searchParams: Promis
                 </tr>
               </thead>
               <tbody>
-                {lijst.map((v) => {
+                {lijst.map((v, i) => {
                   const mist = ontbreekt(v);
                   return (
-                    <tr key={v.id}>
+                    <tr key={v.id} className="opkomst" style={{ "--i": i } as React.CSSProperties}>
                       <td>
                         <Link href={`/vacatures/${v.id}`} className="rij-link">
                           {v.titel}

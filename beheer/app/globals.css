@@ -757,11 +757,14 @@ input:focus-visible + .chip {
 @keyframes meldingIn {
   from {
     opacity: 0;
-    transform: translate3d(0, 8px, 0);
+    clip-path: inset(0 100% 0 0 round 9px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 9px);
   }
 }
 .melding-in {
-  animation: meldingIn 0.3s var(--ease-uit);
+  animation: meldingIn 0.28s var(--ease-uit) backwards;
 }
 
 /* Maatlijn (inlogschermen): een maataanduiding zoals op een tekening. */
@@ -971,4 +974,165 @@ h3,
 @media (prefers-reduced-motion: reduce) {
   .icoonwissel > * { transition: opacity 100ms linear; }
   .icoonwissel > [data-uit] { transform: none; filter: none; }
+}
+
+/* ─── Dashboardbeweging ───────────────────────────────────
+   Eenmalige entrees als een pagina binnenkomt. Ze spelen niet opnieuw na opslaan of
+   verversen (React hergebruikt de knopen). Alles gebruikt `backwards`, zodat er na afloop
+   geen transform of clip-path blijft staan. --i is de plaats in de rij, --na de wachttijd.
+   Nooit zetten op iets dat al een eigen `animation` heeft, op .frame of op <main>. */
+@media (prefers-reduced-motion: no-preference) {
+  .opkomst {
+    animation: opkomen 0.28s var(--ease-uit) backwards;
+    animation-delay: calc(min(var(--i, 0), 8) * 45ms + var(--na, 0ms));
+  }
+  /* Tabelrijen alleen vervagen: een transform op een <tr> tekent niet overal netjes. */
+  tr.opkomst {
+    animation-name: opkomenVaag;
+  }
+  /* Grote cijfers rollen per cijfer omhoog uit een masker. */
+  .cijfer-rol {
+    animation: cijferRol 0.5s var(--ease-uit) backwards;
+    animation-delay: calc(var(--i, 0) * 40ms + var(--na, 60ms));
+  }
+  /* De grafiek veegt open terwijl de staven groeien; vandaag landt als laatste. */
+  .staven {
+    animation: stavenVeeg 0.55s var(--ease-uit) 0.1s backwards;
+  }
+  .staven > span {
+    transform-origin: bottom;
+    animation: staafGroei 0.45s var(--ease-uit) 0.1s backwards;
+  }
+  .staven > span:last-child {
+    animation-delay: 0.2s;
+  }
+  .vul-segment {
+    transform-origin: left;
+    animation: segmentVul 0.22s var(--ease-uit) backwards;
+    animation-delay: calc(min(var(--i, 0), 8) * 45ms + var(--s, 0) * 35ms + 180ms);
+  }
+  /* Laadskelet: de blokken komen na elkaar. */
+  .laden .glas {
+    animation: ladenTonen 0.24s var(--ease-uit) 0.15s backwards;
+  }
+  .laden .glas:nth-child(2) { animation-delay: 0.19s; }
+  .laden .glas:nth-child(3) { animation-delay: 0.23s; }
+  .laden .glas:nth-child(4) { animation-delay: 0.27s; }
+
+  /* Bevestigingsdialoog: komt naar voren, de rest dimt. */
+  .dialoog {
+    opacity: 0;
+    transform: scale(0.96);
+    transition:
+      opacity 0.15s var(--ease-uit),
+      transform 0.15s var(--ease-uit),
+      overlay 0.15s allow-discrete,
+      display 0.15s allow-discrete;
+  }
+  .dialoog[open] {
+    opacity: 1;
+    transform: none;
+    transition-duration: 0.2s;
+  }
+  .dialoog::backdrop {
+    opacity: 0;
+    transition:
+      opacity 0.2s var(--ease-uit),
+      overlay 0.2s allow-discrete,
+      display 0.2s allow-discrete;
+  }
+  .dialoog[open]::backdrop {
+    opacity: 1;
+  }
+  @starting-style {
+    .dialoog[open] {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    .dialoog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  /* Themawissel: het nieuwe thema groeit als cirkel uit de knop (components/ThemaKnop.tsx). */
+  html.themawissel::view-transition-old(root),
+  html.themawissel::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+}
+@keyframes opkomen {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+}
+@keyframes opkomenVaag {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes cijferRol {
+  from {
+    transform: translateY(105%);
+  }
+}
+@keyframes stavenVeeg {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes staafGroei {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes segmentVul {
+  from {
+    transform: scaleX(0);
+  }
+}
+/* Het masker rond de rollende cijfers; de marge heft de extra ruimte weer op. */
+.cijfer-masker {
+  display: inline-flex;
+  overflow: clip;
+  padding-block: 0.1em;
+  margin-block: -0.1em;
+}
+.cijfer-rol {
+  display: inline-block;
+}
+
+/* Kaarten waarop je kunt klikken tillen iets op; beelden zoomen rustig in. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .kaart-lift {
+    transition:
+      border-color 0.2s,
+      transform 0.2s var(--ease-uit);
+  }
+  .kaart-lift::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    box-shadow: var(--schaduw-frame);
+    opacity: 0;
+    transition: opacity 0.2s var(--ease-uit);
+    pointer-events: none;
+  }
+  .kaart-lift:hover {
+    transform: translateY(-2px);
+  }
+  .kaart-lift:hover::after {
+    opacity: 1;
+  }
+  .beeld-zoom img {
+    transition: transform 0.24s var(--ease-uit);
+  }
+  .beeld-zoom:hover img {
+    transform: scale(1.03);
+  }
 }

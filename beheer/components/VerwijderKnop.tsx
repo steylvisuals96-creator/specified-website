@@ -22,7 +22,7 @@ export default function VerwijderKnop({ actie, id, wat, label = "Verwijderen" }:
       </button>
       <dialog
         ref={dialoog}
-        className="glas m-auto max-w-[420px] w-[calc(100%-2rem)] p-0 text-[var(--tekst)] backdrop:bg-black/60 backdrop:backdrop-blur-sm"
+        className="glas dialoog m-auto max-w-[420px] w-[calc(100%-2rem)] p-0 text-[var(--tekst)] backdrop:bg-black/60 backdrop:backdrop-blur-sm"
         onClick={(e) => e.target === dialoog.current && dialoog.current?.close()}
       >
         <form action={actie} className="p-6 bg-[var(--zwevend)]">

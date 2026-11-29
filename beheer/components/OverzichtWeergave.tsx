@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Paginakop from "@/components/Paginakop";
+import RolCijfer from "@/components/RolCijfer";
 import { ontbreekt, wanneer, type Artikel, type Vacature } from "@/lib/data";
 import { WEBSITE_URL } from "@/lib/website";
 
@@ -11,6 +12,8 @@ import { WEBSITE_URL } from "@/lib/website";
 
 const TZ = "Europe/Brussels";
 const VELDEN = 5;
+/** Plaats in de rij en wachttijd voor de entree-animaties. */
+const rij = (i: number, na = 0) => ({ "--i": i, "--na": `${na}ms` }) as React.CSSProperties;
 const kortDatum = (d: Date) => d.toLocaleDateString("nl-BE", { day: "numeric", month: "short", timeZone: TZ });
 
 const TABEL: Record<string, string> = { vacatures: "Vacature", blog: "Artikel", team: "Teamlid", media: "Beeld", pagina_inhoud: "Pagina", seizoensthema: "Seizoensthema", profielen: "Gebruiker", revisies: "Revisie", revisie_reacties: "Reactie op revisie" };
@@ -73,13 +76,15 @@ export default function OverzichtWeergave({ naam, groet, beheerder, dagenTerug: 
 
       <div className="grid gap-4 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
         {/* Het grote cijfer: activiteit (beheerder) of open vacatures (klant) */}
-        <section className="paneel blad flex flex-col" aria-labelledby="activiteit-kop">
+        <section className="paneel blad flex flex-col opkomst" style={rij(0)} aria-labelledby="activiteit-kop">
           <div className="flex items-start justify-between gap-4">
             <div>
               <p id="activiteit-kop" className="sectienaam">
                 {beheerder ? `Wijzigingen in het beheer, laatste ${DAGEN} dagen` : "Open vacatures op de website"}
               </p>
-              <p className="cijfer-groot text-[clamp(4rem,8vw,6rem)] mt-3">{beheerder ? totaal : open.length}</p>
+              <p className="cijfer-groot text-[clamp(4rem,8vw,6rem)] mt-3">
+                <RolCijfer waarde={beheerder ? totaal : open.length} />
+              </p>
               <p className="mt-2 flex flex-wrap items-center gap-2 text-[13px] text-[var(--stil)]">
                 {beheerder ? (
                   <>
@@ -104,7 +109,7 @@ export default function OverzichtWeergave({ naam, groet, beheerder, dagenTerug: 
 
           {beheerder && (
             <figure className="mt-6 flex-1 flex flex-col min-h-[150px]" aria-label={`${totaal} wijzigingen in ${DAGEN} dagen, ${vandaagN} vandaag`}>
-              <div className="flex-1 flex items-end gap-[3px] min-h-[120px]" role="presentation">
+              <div className="staven flex-1 flex items-end gap-[3px] min-h-[120px]" role="presentation">
                 {staven.map((x, i) => {
                   const laatste = i === staven.length - 1;
                   return (
@@ -126,11 +131,13 @@ export default function OverzichtWeergave({ naam, groet, beheerder, dagenTerug: 
 
           <div className={beheerder ? "h-6" : "grow min-h-6"} aria-hidden="true" />
           <dl className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 border-t border-[var(--lijn)]">
-            {kerncijfers.map((k) => (
+            {kerncijfers.map((k, i) => (
               <div key={k.label} className="pt-4">
                 <Link href={k.href} className="group block">
                   <dt className="text-[12.5px] text-[var(--stil)] group-hover:text-[var(--tekst)] transition-colors">{k.label}</dt>
-                  <dd className="text-[22px] font-semibold cijfer mt-0.5">{k.waarde}</dd>
+                  <dd className="text-[22px] font-semibold cijfer mt-0.5">
+                    <RolCijfer waarde={k.waarde} na={160 + i * 40} />
+                  </dd>
                 </Link>
               </div>
             ))}
@@ -138,7 +145,7 @@ export default function OverzichtWeergave({ naam, groet, beheerder, dagenTerug: 
         </section>
 
         {/* Vraagt aandacht */}
-        <section className="paneel flex flex-col" aria-labelledby="aandacht-kop">
+        <section className="paneel flex flex-col opkomst" style={rij(1)} aria-labelledby="aandacht-kop">
           <div className="flex items-center gap-2.5 mb-4">
             <h2 id="aandacht-kop" className="text-[30px]">
               Vraagt aandacht
@@ -153,8 +160,8 @@ export default function OverzichtWeergave({ naam, groet, beheerder, dagenTerug: 
             <p className="stil">Niets dringends. Alles wat online staat, is volledig.</p>
           ) : (
             <ul className="flex flex-col gap-2.5">
-              {aandacht.slice(0, 6).map((a) => (
-                <li key={a.href} className="flex items-center gap-3 p-3 border border-[var(--lijn)] rounded-[var(--r)] bg-[var(--vlak)]">
+              {aandacht.slice(0, 6).map((a, i) => (
+                <li key={a.href} style={rij(i, 120)} className="opkomst flex items-center gap-3 p-3 border border-[var(--lijn)] hover:border-[var(--streep)] transition-colors rounded-[var(--r)] bg-[var(--vlak)]">
                   <div className="min-w-0 flex-1">
                     <p className="text-[12px] text-[var(--zwak)]">{a.soort}</p>
                     <p className="text-[14px] font-medium truncate">{a.titel}</p>
@@ -172,7 +179,7 @@ export default function OverzichtWeergave({ naam, groet, beheerder, dagenTerug: 
       </div>
 
       <div className="grid gap-4 mt-4 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
-        <section className="paneel" aria-labelledby="vacatures-kop">
+        <section className="paneel opkomst" style={rij(2)} aria-labelledby="vacatures-kop">
           <div className="flex items-baseline justify-between gap-4 mb-4">
             <h2 id="vacatures-kop" className="text-[30px]">
               Vacatures op de site
@@ -194,11 +201,11 @@ export default function OverzichtWeergave({ naam, groet, beheerder, dagenTerug: 
                   </tr>
                 </thead>
                 <tbody>
-                  {open.slice(0, 8).map((v) => {
+                  {open.slice(0, 8).map((v, r) => {
                     const mist = ontbreekt(v);
                     const klaar = VELDEN - mist.length;
                     return (
-                      <tr key={v.id}>
+                      <tr key={v.id} className="opkomst" style={rij(r, 90)}>
                         <td className="max-w-[320px]">
                           <Link href={`/vacatures/${v.id}`} className="rij-link block truncate">
                             {v.titel}
@@ -209,7 +216,11 @@ export default function OverzichtWeergave({ naam, groet, beheerder, dagenTerug: 
                           <div className="flex items-center gap-3">
                             <span className="flex gap-[3px]" role="img" aria-label={`${klaar} van ${VELDEN} onderdelen ingevuld`}>
                               {Array.from({ length: VELDEN }, (_, i) => (
-                                <span key={i} className={`w-4 h-[7px] ${i < klaar ? (mist.length ? "bg-[var(--stil)]" : "bg-[var(--accent)]") : "bg-[var(--lijn)]"}`} />
+                                <span
+                                  key={i}
+                                  style={{ "--i": r, "--s": i } as React.CSSProperties}
+                                  className={`w-4 h-[7px] ${i < klaar ? `vul-segment ${mist.length ? "bg-[var(--stil)]" : "bg-[var(--accent)]"}` : "bg-[var(--lijn)]"}`}
+                                />
                               ))}
                             </span>
                             <span className="label" data-toon={mist.length ? "let-op" : "goed"} title={mist.length ? `Mist ${mist.join(", ")}` : undefined}>
@@ -226,7 +237,7 @@ export default function OverzichtWeergave({ naam, groet, beheerder, dagenTerug: 
           )}
         </section>
 
-        <section className="paneel" aria-labelledby="recent-kop">
+        <section className="paneel opkomst" style={rij(3)} aria-labelledby="recent-kop">
           <h2 id="recent-kop" className="text-[30px] mb-4">
             {beheerder ? "Laatste wijzigingen" : "Blog"}
           </h2>
@@ -235,8 +246,8 @@ export default function OverzichtWeergave({ naam, groet, beheerder, dagenTerug: 
               <p className="stil">Nog geen wijzigingen via het beheer.</p>
             ) : (
               <ul className="flex flex-col">
-                {log.map((w) => (
-                  <li key={w.id} className="text-[14px] py-2.5 border-t border-[var(--lijn)] first:border-0 first:pt-0">
+                {log.map((w, i) => (
+                  <li key={w.id} style={rij(i, 160)} className="opkomst text-[14px] py-2.5 border-t border-[var(--lijn)] first:border-0 first:pt-0">
                     <span className="font-medium">{TABEL[w.tabel] ?? w.tabel}</span> {ACTIE[w.actie]}
                     {w.titel && <span className="stil">: {w.titel}</span>}
                     <span className="block text-[12.5px] zwak">
@@ -250,8 +261,8 @@ export default function OverzichtWeergave({ naam, groet, beheerder, dagenTerug: 
             <p className="stil">Nog geen artikels.</p>
           ) : (
             <ul className="flex flex-col">
-              {blog.slice(0, 5).map((a) => (
-                <li key={a.id} className="py-2.5 border-t border-[var(--lijn)] first:border-0 first:pt-0 flex items-center justify-between gap-3">
+              {blog.slice(0, 5).map((a, i) => (
+                <li key={a.id} style={rij(i, 160)} className="opkomst py-2.5 border-t border-[var(--lijn)] first:border-0 first:pt-0 flex items-center justify-between gap-3">
                   <Link href={`/blog/${a.id}`} className="rij-link truncate">
                     {a.titel}
                   </Link>

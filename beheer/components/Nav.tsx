@@ -137,8 +137,12 @@ export default function Nav({ naam, email, beheerder, tellers }: { naam: string;
       >
         <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-[var(--streep)]" aria-hidden="true" />
         <div className="px-5 pt-4 grid grid-cols-2 gap-x-4 gap-y-6">
-          {groepen.map((g) => (
-            <div key={g.naam}>
+          {groepen.map((g, i) => (
+            <div
+              key={g.naam}
+              className="transition-[opacity,transform] duration-[260ms] ease-[var(--ease-uit)] motion-reduce:!transition-none"
+              style={{ opacity: meer ? 1 : 0, transform: meer ? "none" : "translateY(8px)", transitionDelay: meer ? `${60 + i * 35}ms` : "0ms" }}
+            >
               <p className="etiket mb-2">{g.naam}</p>
               <ul>
                 {g.links.map((l) => {
