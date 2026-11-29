@@ -506,6 +506,7 @@ _Bijgewerkt: 2026-11-29 15:29_
 
 **2026-11-29**
 
+- website: Beheer: geen modelnamen of foutcodes van de vertaler op het scherm (`4b0ab12`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`ea44eed`)
 - website: Draaiboek: sterker vertaalmodel als open punt (`c6aa7ae`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`fe1f08d`)
