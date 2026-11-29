@@ -484,6 +484,7 @@ _Bijgewerkt: 2026-11-29 14:50_
 
 **2026-11-29**
 
+- website: Vertalen: model uit het gratis tegoed kiezen (`cce65e6`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`47c3871`)
 - website: Vertalen: reden van de gateway tonen bij een fout (`4a2dced`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`f4e952a`)
