@@ -483,7 +483,6 @@ export const PAGINAS: PaginaDef[] = [
       {
         titel: "Overige",
         velden: [
-          vast("sneeuw", "Knop om de sneeuw te verbergen (kerstthema)", 20, GEEN_VOORBEELD),
           vast("nietGevonden.kop1", "Pagina niet gevonden: eerste regel", 30, GEEN_VOORBEELD),
           vast("nietGevonden.kop2", "Pagina niet gevonden: tweede regel", 30, GEEN_VOORBEELD),
           vastVak("nietGevonden.tekst", "Pagina niet gevonden: tekst", 200, GEEN_VOORBEELD),

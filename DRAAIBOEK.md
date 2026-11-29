@@ -171,7 +171,7 @@ Wens Sam: alle pagina's waar je naartoe klikt moeten bewerkbaar zijn. Eén syste
 
 ### Seizoensthema voor de website
 
-**Sinds 2026-11-29 uit het beheer gehaald (wens Sam).** De pagina, het formulier en de opslagactie in `beheer/` zijn weg. De instelling staat op Standaard zonder periode, dus bezoekers zien geen seizoensthema. De website-code (ornamenten, `lib/seizoen*.ts`) en de tabel `public.seizoensthema` staan er nog; opruimen kan later als het definitief niet terugkomt. Wat hieronder staat, beschrijft hoe het werkte.
+**Sinds 2026-11-29 volledig verwijderd (wens Sam).** Uit het beheer (pagina, formulier, opslagactie, menu) en uit de website: `lib/seizoen*.ts`, `components/Seizoenssfeer.tsx`, `Seizoensteken.tsx`, `Kerstsneeuw.tsx`, `app/[taal]/seizoen.css`, het voorbeeldscherm `/voorbeeld/seizoen`, de sneeuwvlok in het logo, `data-seizoen` op `<html>` en de tekst voor de sneeuwknop. Alleen de tabel `public.seizoensthema` (één rij, Standaard) staat nog in Supabase; niets leest ze nog. Wat hieronder staat, is de historiek van hoe het werkte.
 
 Via **Website > Seizoensthema** in het beheer kiezen beheerders Standaard, Kerst, Winter, Lente, Zomer of Herfst. De technische tekening op de homepage krijgt per seizoen eigen ornamenten in de gewone huisstijlkleuren. Kerst heeft een lichtsnoer, doorlopende sneeuw en een sneeuwvlok boven het beeldmerk. Winter krijgt rijp in de hoeken, Lente ontluikende scheuten, Zomer een lage zon en Herfst dwarrelende bladeren. Bezoekers kunnen de kerstsneeuw verbergen. Bij verminderde beweging staan de ornamenten stil en valt er geen sneeuw. In het beheer kunnen ze het voorbeeld in licht of donker bekijken en de animatie opnieuw afspelen vóór het opslaan. Ze kunnen meteen wisselen of een begin- en/of einddatum opgeven in Belgische tijd. De einddatum is inbegrepen. Buiten de gekozen periode toont de website de standaardstijl. Dit is één instelling: een nieuw opgeslagen thema vervangt de vorige keuze.
 
@@ -287,7 +287,7 @@ Website: `NEXT_PUBLIC_CMS_URL` (optioneel), later `NEXT_PUBLIC_SITE_URL`; voor d
 | Nieuwe back-end rechtstreeks op Supabase en R2, zonder Payload | Projectregel en wens Sam (2026-11-15): minder lagen, login en tweestapslogin uit Supabase, RLS als laatste slot. Gebouwd naast de oude CMS in `beheer/`, overstap met één variabele op de website |
 | Alleen wat Specified gebruikt in het nieuwe beheer; recruitment-CRM niet mee | Specified beheert volgens de invullijst alleen vacatures en blog, sollicitaties gaan per mail. Oude tabellen blijven als archief in `payload`. Later uitbreiden kan, op vraag van Specified (2026-11-15) |
 | Look van de SteylVisuals-studio in de Specified-huisstijl | Sam vindt de studio mooi ogen; matglas en beweging overgenomen, kleuren, letters en radius van Specified (2026-11-15) |
-| Seizoensthema uit het beheer | Wens Sam (2026-11-29): niet nodig. Instelling bleef op Standaard; website-code en tabel nog niet verwijderd |
+| Seizoensthema helemaal weg (beheer en website) | Wens Sam (2026-11-29): niet nodig. De tabel `public.seizoensthema` bleef staan (niets leest ze nog); weghalen kan met een migratie |
 | Beheer in de UI van een dashboardkit, met eigen UI-regels los van de website: pills, afgeronde panelen, invulvakken, mono-etiketten, zoekpalet; licht standaard, donker als keuze | Wens Sam (2026-11-28/29): eerst alleen kleuren, daarna "de UI volledig zo", niet elk detail. De huisregels van de website (radius 0, geen pills, geen kapitalen-labels, geen monospace) gelden daarom niet voor het beheer. Van Specified blijven de kleuren, het beeldmerk, IBM Plex en Bebas voor grote cijfers. Geen verzonnen cijfers; glitch-overgangen niet gebouwd |
 | Live voorbeeld scrollt mee naar het veld; sinds 2026-11-26 ook klikken in het voorbeeld om het veld te openen | Wens Sam (2026-11-15): de klant ziet waar de tekst staat zonder te zoeken. 2026-11-26: klikken in het voorbeeld opent het veld in het formulier; typen blijft in het formulier (tekening is SVG, één plek om op te slaan) |
 | Uitnodigen met een link die de beheerder zelf bezorgt | Supabase verstuurt zonder eigen mailserver alleen mails naar het eigen team; zo werkt het meteen |
@@ -440,7 +440,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-11-29 10:25_
+_Bijgewerkt: 2026-11-29 10:30_
 
 ### Nog niet op main
 
@@ -452,7 +452,8 @@ _Bijgewerkt: 2026-11-29 10:25_
 
 **2026-11-29**
 
-- website: Beheer: smalle rail met hoofdgroepen; menukolom schuift open bij hover (`345e9fc`)
+- website: Website: seizoensthema volledig verwijderd (ornamenten, sneeuw, voorbeeldscherm, css, teksten) (`1b9b694`)
+- website: Beheer: smalle rail met hoofdgroepen; menukolom schuift open bij hover (`31bd577`)
 - website: Beheer: seizoensthema verwijderd (pagina, formulier, actie, menu) (`6d966a7`)
 - website: Draaiboek: functie Tom en Simon aangepast naar Managing partner (`f7c8ad5`)
 - website: Beheer: tabellen als gestapelde rijen op de telefoon, titel voor Seizoensthema (`81248c4`)

@@ -108,7 +108,6 @@ const nl = {
     vacatures: "Bekijk vacatures",
   },
   tekening: { project: "Project", locatie: "Locatie", waarden: "Waarden", goedgekeurd: "Goedgekeurd" },
-  sneeuw: "Sneeuw",
 };
 
 type Teksten = typeof nl;
@@ -216,7 +215,6 @@ const en: Teksten = {
     vacatures: "View jobs",
   },
   tekening: { project: "Project", locatie: "Location", waarden: "Values", goedgekeurd: "Approved" },
-  sneeuw: "Snow",
 };
 
 export const UI: Record<Taal, Teksten> = { nl, en };

@@ -28,11 +28,7 @@ Regels:
 - Tekst op limoen is altijd `--ink-900`, nooit wit.
 - Geen gradients, geen gekleurde schaduwen, geen glow behalve de handtekening-streek.
 
-Seizoensthema’s gebruiken de gewone kleuren in licht en donker. Elk seizoen heeft eigen
-ornamenten langs de randen van het tekenblad op de homepage. Kerst heeft een lichtsnoer,
-doorlopende sneeuw en een sneeuwvlok boven het beeldmerk. Winter krijgt rijp in de hoeken,
-Lente ontluikende scheuten, Zomer een lage zon en Herfst dwarrelende bladeren. Bezoekers kunnen
-de kerstsneeuw verbergen. Bij verminderde beweging staan de ornamenten stil en valt er geen sneeuw.
+Seizoensthema’s zijn sinds 2026-11-29 verwijderd (wens Sam): geen ornamenten of sneeuw meer.
 
 ## Typografie
 

@@ -16,11 +16,6 @@ export default function Logo({ className }: { className?: string }) {
         <path className="logo__boog" d={BOOG} />
       </g>
       <path className="logo__woord" d={WOORD} />
-      <path
-        className="logo__sneeuwvlok"
-        transform="translate(23 -6)"
-        d="M0-8V8M-6.93-4 6.93 4M-6.93 4 6.93-4M-2-6 0-4l2-2m-4 12 2-2 2 2M-6.2-1.3l2.7-.7-.7-2.7m10.4 6-2.7.7.7 2.7M-6.2 1.3l2.7.7-.7 2.7m10.4-6-2.7-.7.7-2.7"
-      />
     </svg>
   );
 }
