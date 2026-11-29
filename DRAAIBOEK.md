@@ -505,6 +505,7 @@ _Bijgewerkt: 2026-11-29 15:23_
 
 **2026-11-29**
 
+- website: Vertalen: Britse spelling automatisch naar Amerikaans (`ba993f7`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`fb51ac8`)
 - website: Draaiboek: bestaande teksten opnieuw vertaald met gpt-5-mini (`25eddaa`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`d2593aa`)
