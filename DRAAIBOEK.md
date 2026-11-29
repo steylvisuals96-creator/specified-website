@@ -347,7 +347,7 @@ Website: `NEXT_PUBLIC_CMS_URL` (optioneel), later `NEXT_PUBLIC_SITE_URL`; voor d
 
 **Beweging in het beheer (2026-11-29)**
 - Nagekeken lokaal: overzicht (donker en licht, desktop en 375px), vacatures, team, media, verwijderdialoog (niets verwijderd), themawissel en menu "Meer"; geen consolefouten.
-- [ ] Het vloeiende verloop zelf nakijken in een zichtbare browser, ook in Safari (het testvenster stond verborgen), en met "beweging beperken" aan.
+- [ ] Het vloeiende verloop zelf nakijken in een zichtbare browser, ook in Safari (het testvenster stond verborgen), en met "beweging beperken" aan. De cirkel bij de themawissel is nog niet gezien: alleen nagekeken dat het thema wisselt.
 
 **Automatisch vertalen (2026-11-29)**
 - [x] Eerste vertaling op productie (2026-11-29): met "Engels bijwerken" alle 11 teksten (5 vacatures, 3 artikels, 2 teamleden, homepage) vertaald en online.
@@ -492,7 +492,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-11-29 15:09_
+_Bijgewerkt: 2026-11-29 15:11_
 
 ### Nog niet op main
 
@@ -504,6 +504,7 @@ _Bijgewerkt: 2026-11-29 15:09_
 
 **2026-11-29**
 
+- website: Draaiboek: wijzigingslog bijgewerkt (`0ffe6e8`)
 - website: Draaiboek: beweging in het beheer beschreven (`87aa5e3`)
 - website: Beheer: ontbrekend onderdeel voor de rollende cijfers toegevoegd (`3d8b99f`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`6d7ba74`)

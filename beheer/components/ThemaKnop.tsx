@@ -5,6 +5,9 @@ import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import { leesThema, zetThema, type Thema } from "@/lib/thema";
 
+/** De laatst gestarte overgang: alleen die mag de klasse weer weghalen (snel dubbelklikken). */
+let laatste: ViewTransition | null = null;
+
 export default function ThemaKnop({ className = "", metTekst = false }: { className?: string; metTekst?: boolean }) {
   const [thema, setThema] = useState<Thema | null>(null);
   useEffect(() => setThema(leesThema()), []);
@@ -26,6 +29,7 @@ export default function ThemaKnop({ className = "", metTekst = false }: { classN
     const wortel = document.documentElement;
     wortel.classList.add("themawissel");
     const overgang = document.startViewTransition(() => flushSync(zet));
+    laatste = overgang;
     overgang.ready
       .then(() =>
         wortel.animate(
@@ -34,7 +38,9 @@ export default function ThemaKnop({ className = "", metTekst = false }: { classN
         ),
       )
       .catch(() => {});
-    overgang.finished.finally(() => wortel.classList.remove("themawissel"));
+    overgang.finished.finally(() => {
+      if (laatste === overgang) wortel.classList.remove("themawissel");
+    });
   };
 
   return (
