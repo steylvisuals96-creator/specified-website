@@ -1,11 +1,17 @@
+import EngelsBijwerken from "@/components/EngelsBijwerken";
 import OverzichtWeergave, { type Aandacht, type Logregel } from "@/components/OverzichtWeergave";
 import { isBeheerder, vereisSessie } from "@/lib/sessie";
 import { artikels, ontbreekt, opDeSite, vacatures } from "@/lib/data";
 import { STATUS as REVISIESTATUS } from "@/lib/revisies";
 import { supabaseServer } from "@/lib/supabase/server";
+import { vertaalSleutel } from "@/lib/vertaal/openai";
+import { achterstand } from "@/lib/vertaal/uitvoeren";
 
 const TZ = "Europe/Brussels";
 const DAGEN = 30;
+
+// De knop "Engels bijwerken" vertaalt in één keer; dat mag even duren.
+export const maxDuration = 300;
 
 function groet() {
   const uur = Number(new Date().toLocaleString("nl-BE", { hour: "numeric", hour12: false, timeZone: TZ }));
@@ -68,7 +74,11 @@ export default async function Overzicht() {
     ...concepten.map((a) => ({ soort: "Artikel", titel: a.titel || "Naamloos artikel", reden: "Concept, nog niet online", href: `/blog/${a.id}`, actie: "Afwerken" })),
   ];
 
+  const achter = await achterstand(sb, beheerder).catch(() => []);
+
   return (
+    <>
+    <EngelsBijwerken aantal={achter.length} sleutel={Boolean(vertaalSleutel())} />
     <OverzichtWeergave
       naam={s.naam}
       groet={groet()}
@@ -84,5 +94,6 @@ export default async function Overzicht() {
       log={log}
       namen={namen}
     />
+    </>
   );
 }

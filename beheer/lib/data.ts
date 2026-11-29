@@ -1,6 +1,7 @@
 import "server-only";
 import { supabaseServer } from "./supabase/server";
 import type { Document } from "./richtekst";
+import type { Engels } from "./vertaal/bronnen";
 import { rijSleutel, type Taal } from "./taal";
 
 export type Vacature = {
@@ -22,6 +23,8 @@ export type Vacature = {
   geplaatst_op: string | null;
   zichtbaar: boolean;
   gewijzigd: string;
+  /** Het Engels, automatisch vertaald en eventueel met de hand verbeterd. */
+  en?: Engels;
 };
 
 export type Artikel = {
@@ -38,6 +41,8 @@ export type Artikel = {
   meta_titel: string;
   meta_beschrijving: string;
   gewijzigd: string;
+  /** Het Engels, automatisch vertaald en eventueel met de hand verbeterd. */
+  en?: Engels;
 };
 
 export type Teamlid = {
@@ -52,6 +57,8 @@ export type Teamlid = {
   volgorde: number;
   actief: boolean;
   gewijzigd: string;
+  /** Het Engels, automatisch vertaald en eventueel met de hand verbeterd. */
+  en?: Engels;
 };
 
 export type Media = {

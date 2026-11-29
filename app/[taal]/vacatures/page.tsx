@@ -43,6 +43,7 @@ export default async function VacaturesPage() {
         uren: v.uren,
         ervaring: v.ervaring,
         ingevuld: v.ingevuld,
+        heeftEngels: v.heeftEngels,
         dagen: dagenOnline(v),
       }))}
     />

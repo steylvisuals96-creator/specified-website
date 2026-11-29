@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import Paginakop from "@/components/Paginakop";
 import ArtikelFormulier from "@/components/ArtikelFormulier";
 import VerwijderKnop from "@/components/VerwijderKnop";
+import EngelsPaneel from "@/components/EngelsPaneel";
 import { vereisSessie } from "@/lib/sessie";
+import { RIJ_VELDEN } from "@/lib/vertaal/bronnen";
 import { artikel, media, team } from "@/lib/data";
 import { uuidOfNull } from "@/lib/formulier";
 import { verwijderArtikel } from "@/lib/acties/blog";
@@ -24,6 +26,7 @@ export default async function ArtikelPagina({ params, searchParams }: { params: 
         <VerwijderKnop actie={verwijderArtikel} id={a.id} wat={`het artikel ${a.titel}`} />
       </Paginakop>
       <ArtikelFormulier artikel={a} team={leden} media={beelden} websiteUrl={WEBSITE_URL} beheerUrl={BEHEER_URL} nieuwOpgeslagen={Boolean(nieuw)} />
+      <EngelsPaneel tabel="blog" id={a.id} velden={RIJ_VELDEN.blog} en={a.en} />
     </>
   );
 }

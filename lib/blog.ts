@@ -2,6 +2,7 @@ import { CMS_URL } from "./settings";
 import { LEEST_UIT_SUPABASE, mediaUrl, supabaseLees } from "./beheer";
 import { isTiptap, tiptapNaarHtml } from "./richtekst";
 import { LOCALE, type Taal } from "./taal";
+import { heeftEngels, metEngels } from "./engels";
 import type { CmsArtikel, LexicalDocument, LexicalNode } from "./cms-vormen";
 
 export type BlogPost = {
@@ -15,6 +16,8 @@ export type BlogPost = {
   inhoudHtml: string;
   metaTitel?: string;
   metaBeschrijving?: string;
+  /** Er is een Engelse versie van dit artikel. */
+  heeftEngels?: boolean;
 };
 
 /* ── Lexical → HTML ─────────────────────────────────────────
@@ -110,12 +113,15 @@ type SupabaseArtikel = {
   meta_titel: string;
   meta_beschrijving: string;
   auteur: { voornaam: string; achternaam: string } | null;
+  en?: { velden?: Record<string, unknown> };
 };
 
-const BLOG_KOLOMMEN = "id,slug,titel,samenvatting,publicatiedatum,cover_id,cover_url,inhoud,meta_titel,meta_beschrijving,auteur:auteur_id(voornaam,achternaam)";
+const BLOG_KOLOMMEN = "id,slug,titel,samenvatting,publicatiedatum,cover_id,cover_url,inhoud,meta_titel,meta_beschrijving,en,auteur:auteur_id(voornaam,achternaam)";
 
-function mapSupabase(a: SupabaseArtikel): BlogPost {
+function mapSupabase(rij: SupabaseArtikel, taal: Taal): BlogPost {
+  const a = metEngels(rij, taal);
   return {
+    heeftEngels: heeftEngels(rij),
     id: a.id,
     titel: a.titel,
     slug: a.slug,
@@ -129,11 +135,11 @@ function mapSupabase(a: SupabaseArtikel): BlogPost {
   };
 }
 
-export async function getBlogPosts(): Promise<BlogPost[]> {
+export async function getBlogPosts(taal: Taal = "nl"): Promise<BlogPost[]> {
   if (LEEST_UIT_SUPABASE) {
     try {
       // RLS geeft anoniem alleen gepubliceerde artikels met een datum tot vandaag.
-      return (await supabaseLees<SupabaseArtikel>(`blog?select=${BLOG_KOLOMMEN}&order=publicatiedatum.desc&limit=50`)).map(mapSupabase);
+      return (await supabaseLees<SupabaseArtikel>(`blog?select=${BLOG_KOLOMMEN}&order=publicatiedatum.desc&limit=50`)).map((a) => mapSupabase(a, taal));
     } catch {
       return [];
     }
@@ -151,12 +157,12 @@ export async function getBlogPosts(): Promise<BlogPost[]> {
   }
 }
 
-export async function getBlogPost(slug: string): Promise<BlogPost | null> {
+export async function getBlogPost(slug: string, taal: Taal = "nl"): Promise<BlogPost | null> {
   if (LEEST_UIT_SUPABASE) {
     if (!/^[a-z0-9-]{1,140}$/.test(slug)) return null;
     try {
       const [a] = await supabaseLees<SupabaseArtikel>(`blog?select=${BLOG_KOLOMMEN}&slug=eq.${slug}&limit=1`);
-      return a ? mapSupabase(a) : null;
+      return a ? mapSupabase(a, taal) : null;
     } catch {
       return null;
     }

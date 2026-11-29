@@ -147,7 +147,7 @@ export function VoorEngineersWeergave({ t, a, footer, taal = "nl" }: MetAlgemeen
   );
 }
 
-export type VacatureRij = { slug: string; titel: string; vakgebied: string; locatie: string; uren: string; ervaring: string; ingevuld: boolean; dagen?: number };
+export type VacatureRij = { slug: string; titel: string; vakgebied: string; locatie: string; uren: string; ervaring: string; ingevuld: boolean; dagen?: number; heeftEngels?: boolean };
 
 export function VacaturesWeergave({ t, footer, vacatures, taal = "nl" }: Basis & { vacatures: VacatureRij[] }) {
   const open = vacatures.filter((v) => !v.ingevuld).length;
@@ -161,7 +161,7 @@ export function VacaturesWeergave({ t, footer, vacatures, taal = "nl" }: Basis &
       <section className="blok blok--lijst">
         <div className="wrap">
           <VacaturesClient vacatures={vacatures} />
-          {u.vacature.taalMelding && open > 0 && <p className="meta vacatures__taal">{u.vacature.taalMelding}</p>}
+          {u.vacature.taalMelding && vacatures.some((v) => !v.ingevuld && !v.heeftEngels) && <p className="meta vacatures__taal">{u.vacature.taalMelding}</p>}
           <div className="pagina__slot pagina__slot--links">
             <h2 className="display display-m" data-bewerk="slotKop">
               {t.slotKop}

@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import Paginakop from "@/components/Paginakop";
 import VacatureFormulier from "@/components/VacatureFormulier";
 import VerwijderKnop from "@/components/VerwijderKnop";
+import EngelsPaneel from "@/components/EngelsPaneel";
 import { vereisSessie } from "@/lib/sessie";
+import { RIJ_VELDEN } from "@/lib/vertaal/bronnen";
 import { vacature } from "@/lib/data";
 import { uuidOfNull } from "@/lib/formulier";
 import { verwijderVacature } from "@/lib/acties/vacatures";
@@ -24,6 +26,7 @@ export default async function VacaturePagina({ params, searchParams }: { params:
         <VerwijderKnop actie={verwijderVacature} id={v.id} wat={`de vacature ${v.titel}`} />
       </Paginakop>
       <VacatureFormulier vacature={v} websiteUrl={WEBSITE_URL} nieuwOpgeslagen={Boolean(nieuw)} />
+      <EngelsPaneel tabel="vacatures" id={v.id} velden={RIJ_VELDEN.vacatures} en={v.en} />
     </>
   );
 }

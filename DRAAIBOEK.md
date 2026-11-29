@@ -4,7 +4,7 @@ Dit is de ene plek waar staat wat de website van Specified is, hoe die in elkaar
 
 **Bijhouden:** de delen 1 tot en met 8 schrijft Claude bij zodra iets verandert (regel staat in `CLAUDE.md`). Deel 9 (wijzigingslog) wordt automatisch uit git gebouwd bij elke commit, via `scripts/draaiboek-bijwerken.sh`. Buiten de markeringen in deel 9 niets met de hand wijzigen in dat deel.
 
-Laatst handmatig nagekeken: 2026-11-29 (seizoensthema uit het beheer; beheer in de UI van een dashboardkit met zoekpalet, licht en donker; revisietabblad met opslaanbalk, revisies aanduiden op de website; 2026-11-26 revisietool toegevoegd, offerte getekend, opkuis, animaties, Engelse versie getest).
+Laatst handmatig nagekeken: 2026-11-29 (automatisch vertalen gebouwd, wacht op de sleutel; seizoensthema uit het beheer; beheer in de UI van een dashboardkit met zoekpalet, licht en donker; revisietabblad met opslaanbalk, revisies aanduiden op de website; 2026-11-26 revisietool toegevoegd, offerte getekend, opkuis, animaties, Engelse versie getest).
 
 De ingevulde invullijst van de klant (2026-11-12) staat uitgewerkt in `BRIEFING.md`: wensen per pagina en functie, tegenstrijdigheden en gevolgen voor wat er nu staat.
 
@@ -158,6 +158,19 @@ In het beheer staat SEO-bot voor beheerders. Hij gebruikt Belgische zoekdata uit
 
 Op 2026-11-16 is de goedgekeurde SEO-migratie uitgevoerd op het Supabase-productieproject. RLS staat op alle drie SEO-tabellen. De publieke Data API kan toegepaste metadata lezen en weigert toegang tot rapporten en voorstellen. Bij de controle waren er nul uitgevoerde rondes.
 
+### Automatisch vertalen (2026-11-29)
+
+Wens Sam: wat je in het Nederlands wijzigt, komt vanzelf in het Engels, voor alles (homepage, doorklikpagina's, menu, formulieren, vacatures, blog en teamteksten). Gebouwd en op productie klaargezet; **vertaalt nog niets zolang de vertaalsleutel ontbreekt** (`VERTAAL_OPENAI_API_KEY` of `SEO_OPENAI_API_KEY` in het Vercel-project van het beheer).
+
+- Opslaan in het Nederlands slaat eerst op; het Engels volgt na het antwoord (`after()`), zodat opslaan nooit wacht of mislukt door de vertaler. De opslaanbalk zegt "Engels volgt" of dat de sleutel ontbreekt.
+- Alleen gewijzigde velden worden opnieuw vertaald. Per veld wordt een vingerafdruk van de Nederlandse tekst bewaard; Engels dat met de hand verbeterd is, blijft tot het Nederlands van dat veld verandert. Nederlands terug leeg of standaard haalt de Engelse aanpassing weg.
+- Pagina's en homepage schrijven in de bestaande rijen `en:<sleutel>`. Vacatures, blog en team hebben een kolom `en` (migratie `20261129_02_automatisch_vertalen.sql`, toegepast); het opslaan van alleen een vertaling geeft geen logregel en verandert de datum "gewijzigd" niet. De website toont per veld het Engels en anders het Nederlands (`lib/engels.ts`).
+- Vacatures, artikels en teamleden hebben onderaan een blok **Engelse versie** om na te kijken en te verbeteren. Het overzicht toont hoeveel teksten achterlopen, met de knop "Engels bijwerken" (ook voor bestaande inhoud en na een mislukte vertaling).
+- Huisregels in de opdracht aan de vertaler (`beheer/lib/vertaal/openai.ts`): Amerikaans Engels, Engelstalige slogans en namen blijven, het acrostichon SPECIFIED houdt zijn beginletters (anders blijft het bestaande Engels staan).
+- Een Engelse vacature of artikel met vertaling is voor zoekmachines een eigen pagina (canonical op `/en/...`); zonder vertaling blijft de Nederlandse de echte. Google for Jobs-gegevens staan alleen op de Nederlandse pagina.
+- Niet vertaald: juridische pagina's, SEO-titels van de SEO-bot en altteksten van beelden.
+- Getest met een nep-vertaler (velden herkennen, opgemaakte tekst, homepage en acrostichon), databasetriggers in een teruggedraaide transactie, typecheck en build van beide, en de schermen lokaal. Nog niet getest: een echte vertaling.
+
 ### Doorklikpagina's bewerkbaar (2026-11-15)
 
 Wens Sam: alle pagina's waar je naartoe klikt moeten bewerkbaar zijn. Eén systeem voor allemaal:
@@ -237,7 +250,7 @@ Volledige handleiding: `cms/docs/MONITORING.md`.
 
 ### Omgevingsvariabelen
 
-Website: `NEXT_PUBLIC_CMS_URL` (optioneel), later `NEXT_PUBLIC_SITE_URL`; voor de formulieren `RESEND_API_KEY`, `FORMULIER_AAN`, `FORMULIER_VAN` en optioneel `FORMULIER_ANTWOORD`. Voor het nieuwe beheer: `NEXT_PUBLIC_DATABRON=supabase`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_BEHEER_URL` (zonder deze vertrouwt de site geen beheer als frame of beeldhost) en `VERVERS_GEHEIM`. CMS: `DATABASE_URI`, `PAYLOAD_SECRET`, `R2_*`, `EMAIL_WEBHOOK_SECRET`, `MAKE_SECRET`, Resend-sleutel. Beheer: zie `beheer/.env.example` (`SUPABASE_SECRET_KEY`, dezelfde `R2_*`, `WEBSITE_VERVERS_GEHEIM`, `MFA_VERPLICHT`). Waarden staan nooit in git of in dit document.
+Website: `NEXT_PUBLIC_CMS_URL` (optioneel), later `NEXT_PUBLIC_SITE_URL`; voor de formulieren `RESEND_API_KEY`, `FORMULIER_AAN`, `FORMULIER_VAN` en optioneel `FORMULIER_ANTWOORD`. Voor het nieuwe beheer: `NEXT_PUBLIC_DATABRON=supabase`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_BEHEER_URL` (zonder deze vertrouwt de site geen beheer als frame of beeldhost) en `VERVERS_GEHEIM`. CMS: `DATABASE_URI`, `PAYLOAD_SECRET`, `R2_*`, `EMAIL_WEBHOOK_SECRET`, `MAKE_SECRET`, Resend-sleutel. Beheer: zie `beheer/.env.example` (`SUPABASE_SECRET_KEY`, dezelfde `R2_*`, `WEBSITE_VERVERS_GEHEIM`, `MFA_VERPLICHT`, `VERTAAL_OPENAI_API_KEY` voor het automatisch vertalen). Waarden staan nooit in git of in dit document.
 
 - **SEO-bot**: Vercel Cron op `specified-beheer` (maandag om 07.00 UTC), een geheime Bearer-token en een unieke week in Supabase. Verbruik inschakelen en controleren zoals beschreven in `beheer/README.md`. Nieuwe tabellen en toegangsregels staan in migratie `20261115_06_seo_bot.sql`.
 
@@ -299,10 +312,15 @@ Website: `NEXT_PUBLIC_CMS_URL` (optioneel), later `NEXT_PUBLIC_SITE_URL`; voor d
 | Opmerkingen plaatsen in een eigen tabblad met een opslaanbalk; het frame in het beheer blijft als overzicht | Wens Sam (2026-11-28): site op ware grootte en een duidelijke opslaanbalk. Opslaan loopt via het beheer-tabblad, zodat de website geen login of schrijfrechten krijgt |
 | Revisies aanduiden door te klikken op de echte website in het beheer, niet in een schermafbeelding | Wens Sam (2026-11-28): opmerkingen zetten waar je klikt. De echte site toont de actuele stand op elke breedte; spelden hangen aan elementen zodat ze kloppen na wijzigingen |
 | Wekelijks SEO-onderzoek; AI-artikels eerst als concept | Teksten en bronnen blijven controleerbaar in het beheer; automatische metadata en betaalde covers zijn aparte opties |
+| Engels automatisch uit het Nederlands via OpenAI, meteen online, met een handmatige correctie die blijft staan | Wens Sam (2026-11-29, "alles meteen"); zelfde leverancier als de SEO-bot, en huisregels (slogans, acrostichon) zijn mee te geven. DeepL en een knop vóór publicatie afgewogen |
 
 ---
 
 ## 8. Open punten
+
+**Automatisch vertalen (2026-11-29)**
+- [ ] Sam: OpenAI-sleutel aanmaken en als `VERTAAL_OPENAI_API_KEY` in het Vercel-project van het beheer zetten, dan opnieuw deployen.
+- [ ] Daarna op het overzicht "Engels bijwerken" klikken (bestaande vacatures, artikels, teamteksten en homepage) en de eerste vertalingen nalezen, ook door Simon.
 
 **Beheer in de nieuwe look (2026-11-28)**
 - Ingelogd nagelopen op 2026-11-29: alle pagina's op desktop (licht en donker), en alle pagina's als telefoon (375 px, in het browserpaneel van de app, ingelogd): nergens horizontale overflow. Tabellen (vacatures, blog, logboek, SEO, overzicht) zijn op de telefoon gestapelde rijen in plaats van zijwaarts scrollen. Het kruimelpad toonde bij Seizoensthema nog "Terug naar overzicht"; opgelost.
@@ -440,7 +458,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-11-29 10:33_
+_Bijgewerkt: 2026-11-29 10:48_
 
 ### Nog niet op main
 
@@ -452,7 +470,7 @@ _Bijgewerkt: 2026-11-29 10:33_
 
 **2026-11-29**
 
-- website: Supabase: tabel seizoensthema verwijderd (migratie toegepast) (`2125160`)
+- website: Supabase: tabel seizoensthema verwijderd (migratie toegepast) (`bfcdfe2`)
 - website: Website: seizoensthema volledig verwijderd (ornamenten, sneeuw, voorbeeldscherm, css, teksten) (`6509344`)
 - website: Beheer: smalle rail met hoofdgroepen; menukolom schuift open bij hover (`31bd577`)
 - website: Beheer: seizoensthema verwijderd (pagina, formulier, actie, menu) (`6d966a7`)

@@ -6,6 +6,7 @@ import { supabaseServer } from "../supabase/server";
 import { vereisSessie } from "../sessie";
 import { dbFout, tekst, uuidOfNull, vinkje, type Resultaat } from "../formulier";
 import { verversWebsite } from "../website";
+import { vertaalNaOpslaan } from "../vertaal/uitvoeren";
 
 export async function slaTeamlidOp(_: Resultaat, fd: FormData): Promise<Resultaat> {
   await vereisSessie();
@@ -38,9 +39,10 @@ export async function slaTeamlidOp(_: Resultaat, fd: FormData): Promise<Resultaa
   if (error || !data) return { ok: false, melding: dbFout(error) };
 
   await verversWebsite(["/"]);
+  const engels = vertaalNaOpslaan(sb, { tabel: "team", id: data.id });
   revalidatePath("/team");
   if (!id) redirect(`/team/${data.id}?nieuw=1`);
-  return { ok: true, melding: "Opgeslagen", opgeslagen: new Date().toISOString(), id: data.id };
+  return { ok: true, melding: `Opgeslagen${engels}`, opgeslagen: new Date().toISOString(), id: data.id };
 }
 
 export async function verwijderTeamlid(fd: FormData) {

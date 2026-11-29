@@ -63,9 +63,9 @@ export default function PaginaVoorbeeld({ toon }: { toon: string }) {
     getSettings(taal).then(setSettings);
     if (toon === "vacatures")
       getVacatures(100, taal).then((l) =>
-        setVacatures(l.map((v) => ({ slug: v.slug, titel: v.titel, vakgebied: v.vakgebied, locatie: v.locatie, uren: v.uren, ervaring: v.ervaring, ingevuld: v.ingevuld, dagen: dagenOnline(v) }))),
+        setVacatures(l.map((v) => ({ slug: v.slug, titel: v.titel, vakgebied: v.vakgebied, locatie: v.locatie, uren: v.uren, ervaring: v.ervaring, ingevuld: v.ingevuld, heeftEngels: v.heeftEngels, dagen: dagenOnline(v) }))),
       );
-    if (toon === "blog") getBlogPosts().then(setPosts);
+    if (toon === "blog") getBlogPosts(taal).then(setPosts);
   }, [toon, taal]);
 
   // Het formulier in het beheer wint van wat opgeslagen is.

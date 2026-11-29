@@ -2,6 +2,7 @@ import { CMS_URL } from "./settings";
 import { LEEST_UIT_SUPABASE, supabaseLees } from "./beheer";
 import { tiptapAlineas } from "./richtekst";
 import { LOCALE, type Taal } from "./taal";
+import { heeftEngels, metEngels } from "./engels";
 import type { CmsVacature, LexicalDocument, LexicalNode } from "./cms-vormen";
 
 /**
@@ -29,6 +30,8 @@ export type Vacature = {
   profiel: string[];
   niceToHave: string[];
   aanbod: string[];
+  /** Er is een Engelse versie van deze vacature. */
+  heeftEngels?: boolean;
 };
 
 type Labels = Record<"vakgebied" | "contract" | "uren" | "ervaring" | "opleiding" | "taal", Record<string, string>> & { regio: string };
@@ -177,16 +180,19 @@ export type SupabaseVacature = {
   aanbod: string[];
   geplaatst_op: string | null;
   aangemaakt: string;
+  en?: { velden?: Record<string, unknown> };
 };
 
 const KOLOMMEN =
-  "id,slug,titel,vakgebied,contract,status,locatie,ervaring,uren,opleiding,talen,beschrijving,vereisten,nice_to_have,aanbod,geplaatst_op,aangemaakt";
+  "id,slug,titel,vakgebied,contract,status,locatie,ervaring,uren,opleiding,talen,beschrijving,vereisten,nice_to_have,aanbod,geplaatst_op,aangemaakt,en";
 
 const schoneLijst = (l: unknown): string[] => (Array.isArray(l) ? l.filter((x): x is string => typeof x === "string" && Boolean(x.trim())).map((x) => x.trim()) : []);
 
-export function vormSupabase(v: SupabaseVacature, taal: Taal = "nl"): Vacature {
+export function vormSupabase(rij: SupabaseVacature, taal: Taal = "nl"): Vacature {
   const L = LABELS[taal];
+  const v = metEngels(rij, taal);
   return {
+    heeftEngels: heeftEngels(rij),
     id: v.id,
     slug: v.slug,
     titel: v.titel.trim() || "Vacature",

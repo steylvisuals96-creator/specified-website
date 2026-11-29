@@ -8,6 +8,7 @@ import { datum, dbFout, lijst, slugify, tekst, uuidOfNull, vinkje, type Resultaa
 import { CONTRACTEN, ERVARING, OPLEIDING, STATUSSEN, TALEN, UREN, VAKGEBIEDEN, toegestaan } from "../opties";
 import { schoonDocument } from "../richtekst";
 import { verversWebsite } from "../website";
+import { vertaalNaOpslaan } from "../vertaal/uitvoeren";
 
 const keuzeOfNull = (lijstOpties: typeof UREN, v: string) => (v && toegestaan(lijstOpties, v) ? v : null);
 
@@ -65,10 +66,11 @@ export async function slaVacatureOp(_: Resultaat, fd: FormData): Promise<Resulta
   if (internFout) return { ok: false, melding: "De vacature is opgeslagen, het interne salarisveld niet." };
 
   await verversWebsite(["/", "/vacatures", `/vacatures/${slug}`]);
+  const engels = vertaalNaOpslaan(sb, { tabel: "vacatures", id: vacatureId! });
   revalidatePath("/vacatures");
   revalidatePath("/");
   if (!id) redirect(`/vacatures/${vacatureId}?nieuw=1`);
-  return { ok: true, melding: "Opgeslagen", opgeslagen: new Date().toISOString(), id: vacatureId ?? undefined };
+  return { ok: true, melding: `Opgeslagen${engels}`, opgeslagen: new Date().toISOString(), id: vacatureId ?? undefined };
 }
 
 export async function verwijderVacature(fd: FormData) {

@@ -1,3 +1,4 @@
+import { metEngels } from "./engels";
 import { LEEST_UIT_SUPABASE, mediaUrl, supabaseLees } from "./beheer";
 import type { Taal } from "./taal";
 import type { CmsTeamlid } from "./cms-vormen";
@@ -128,14 +129,14 @@ export async function getSettings(taal: Taal = "nl"): Promise<SiteSettings> {
   };
 }
 
-type SupabaseTeamlid = { id: string; voornaam: string; achternaam: string; rol: string; bio: string; linkedin: string | null; foto_id: string | null };
+type SupabaseTeamlid = { id: string; voornaam: string; achternaam: string; rol: string; bio: string; linkedin: string | null; foto_id: string | null; en?: { velden?: Record<string, unknown> } };
 
-export async function getTeam(): Promise<TeamMember[]> {
+export async function getTeam(taal: Taal = "nl"): Promise<TeamMember[]> {
   if (LEEST_UIT_SUPABASE) {
     try {
       // RLS geeft anoniem alleen actieve teamleden.
-      const rijen = await supabaseLees<SupabaseTeamlid>("team?select=id,voornaam,achternaam,rol,bio,linkedin,foto_id&order=volgorde.asc,voornaam.asc&limit=50");
-      return rijen.map((m) => ({
+      const rijen = await supabaseLees<SupabaseTeamlid>("team?select=id,voornaam,achternaam,rol,bio,linkedin,foto_id,en&order=volgorde.asc,voornaam.asc&limit=50");
+      return rijen.map((rij) => metEngels(rij, taal)).map((m) => ({
         id: m.id,
         voornaam: m.voornaam,
         achternaam: m.achternaam,

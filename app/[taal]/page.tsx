@@ -45,7 +45,7 @@ async function getRecentJobs(taal: Taal) {
 export default async function Home() {
   const taal = await huidigeTaal();
   const { META } = inhoud(taal);
-  const [jobs, settings, team, website] = await Promise.all([getRecentJobs(taal), getSettings(taal), getTeam(), getWebsite(taal)]);
+  const [jobs, settings, team, website] = await Promise.all([getRecentJobs(taal), getSettings(taal), getTeam(taal), getWebsite(taal)]);
 
   // Organisatiegegevens voor zoekmachines (JSON-LD); < geëscaped zoals in de blog.
   const organisatie = {

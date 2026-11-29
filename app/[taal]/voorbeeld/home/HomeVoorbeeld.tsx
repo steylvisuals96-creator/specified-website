@@ -27,11 +27,11 @@ export default function HomeVoorbeeld() {
   const { data, focus } = useVoorbeeld();
   // De echte teamleden (met hun id), zodat een klik op een lid de editor van dat lid opent.
   const [team, setTeam] = useState<TeamMember[]>([]);
-  useEffect(() => {
-    getTeam().then(setTeam);
-  }, []);
   // Op /en/voorbeeld/home: de Engelse teksten (schakelaar EN in het beheer).
   const taal = useTaal();
+  useEffect(() => {
+    getTeam(taal).then(setTeam);
+  }, [taal]);
   const inhoud = useMemo(() => (data ? samenvoegen(data, taal) : STANDAARD_TAAL[taal]), [data, taal]);
 
   const heroDeel = useMemo(

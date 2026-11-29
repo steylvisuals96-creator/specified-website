@@ -7,6 +7,7 @@ import { vereisSessie } from "../sessie";
 import { datum, dbFout, slugify, tekst, uuidOfNull, type Resultaat } from "../formulier";
 import { schoonDocument } from "../richtekst";
 import { verversWebsite } from "../website";
+import { vertaalNaOpslaan } from "../vertaal/uitvoeren";
 
 export async function slaArtikelOp(_: Resultaat, fd: FormData): Promise<Resultaat> {
   await vereisSessie();
@@ -48,9 +49,10 @@ export async function slaArtikelOp(_: Resultaat, fd: FormData): Promise<Resultaa
   }
 
   await verversWebsite(["/blog", `/blog/${data.slug}`, ...(vorige && vorige !== data.slug ? [`/blog/${vorige}`] : [])]);
+  const engels = vertaalNaOpslaan(sb, { tabel: "blog", id: data.id });
   revalidatePath("/blog");
   if (!id) redirect(`/blog/${data.id}?nieuw=1`);
-  return { ok: true, melding: status === "gepubliceerd" ? "Staat online" : "Concept bewaard", opgeslagen: new Date().toISOString(), id: data.id };
+  return { ok: true, melding: (status === "gepubliceerd" ? "Staat online" : "Concept bewaard") + engels, opgeslagen: new Date().toISOString(), id: data.id };
 }
 
 export async function verwijderArtikel(fd: FormData) {

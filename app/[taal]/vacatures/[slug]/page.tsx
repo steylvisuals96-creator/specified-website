@@ -23,10 +23,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: `${v.titel}, ${v.locatie} | Specified`,
     description: beschrijving,
-    // De vacaturetekst zelf is in beide talen dezelfde: de Nederlandse pagina is
-    // de echte (canonical), zodat Google en Google for Jobs ze niet dubbel tellen.
+    // Met een vertaling is de Engelse pagina een eigen pagina; anders is de Nederlandse de echte.
     alternates: {
-      canonical: `/vacatures/${v.slug}`,
+      canonical: taal === "en" && v.heeftEngels ? lokaalPad("en", `/vacatures/${v.slug}`) : `/vacatures/${v.slug}`,
       languages: { "nl-BE": `/vacatures/${v.slug}`, en: lokaalPad("en", `/vacatures/${v.slug}`) },
     },
     // Een ingevulde vacature blijft bereikbaar, maar hoort niet meer in Google.

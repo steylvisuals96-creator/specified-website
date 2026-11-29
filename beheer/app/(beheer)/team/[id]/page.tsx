@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import Paginakop from "@/components/Paginakop";
 import TeamFormulier from "@/components/TeamFormulier";
 import VerwijderKnop from "@/components/VerwijderKnop";
+import EngelsPaneel from "@/components/EngelsPaneel";
 import { vereisSessie } from "@/lib/sessie";
+import { RIJ_VELDEN } from "@/lib/vertaal/bronnen";
 import { media, teamlid } from "@/lib/data";
 import { uuidOfNull } from "@/lib/formulier";
 import { verwijderTeamlid } from "@/lib/acties/team";
@@ -23,6 +25,7 @@ export default async function TeamlidPagina({ params, searchParams }: { params: 
         <VerwijderKnop actie={verwijderTeamlid} id={lid.id} wat={`${lid.voornaam} uit het team`} />
       </Paginakop>
       <TeamFormulier lid={lid} media={beelden} websiteUrl={WEBSITE_URL} beheerUrl={BEHEER_URL} nieuwOpgeslagen={Boolean(nieuw)} />
+      <EngelsPaneel tabel="team" id={lid.id} velden={RIJ_VELDEN.team} en={lid.en} />
     </>
   );
 }

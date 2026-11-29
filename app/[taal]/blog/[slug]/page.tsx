@@ -18,22 +18,25 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const post = await getBlogPost(slug);
-  if (!post) return { title: (await huidigeTaal()) === "en" ? "Article not found" : "Artikel niet gevonden" };
+  const taal = await huidigeTaal();
+  const post = await getBlogPost(slug, taal);
+  if (!post) return { title: taal === "en" ? "Article not found" : "Artikel niet gevonden" };
 
   const titel = post.metaTitel || post.titel;
   const beschrijving = post.metaBeschrijving || post.samenvatting || "";
+  // Met een vertaling is de Engelse pagina een eigen pagina; anders is de Nederlandse de echte.
+  const nl = `/blog/${post.slug}`;
+  const eigen = taal === "en" && post.heeftEngels ? lokaalPad("en", nl) : nl;
 
   return {
     title: titel,
     description: beschrijving,
-    // Het artikel staat in één taal; de Nederlandse pagina is de echte (canonical).
-    alternates: { canonical: `/blog/${post.slug}`, languages: { "nl-BE": `/blog/${post.slug}`, en: lokaalPad("en", `/blog/${post.slug}`) } },
+    alternates: { canonical: eigen, languages: { "nl-BE": nl, en: lokaalPad("en", nl) } },
     openGraph: {
       type: "article",
       title: titel,
       description: beschrijving,
-      url: `${SITE_URL}/blog/${post.slug}`,
+      url: `${SITE_URL}${eigen}`,
       publishedTime: post.publicatiedatum,
       images: post.coverUrl ? [{ url: post.coverUrl }] : undefined,
     },
@@ -49,7 +52,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function BlogArtikel({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const taal = await huidigeTaal();
-  const [post, settings] = await Promise.all([getBlogPost(slug), getSettings(taal)]);
+  const [post, settings] = await Promise.all([getBlogPost(slug, taal), getSettings(taal)]);
   if (!post) notFound();
 
   // Gestructureerde data — helpt Google het artikel te begrijpen
@@ -64,7 +67,7 @@ export default async function BlogArtikel({ params }: { params: Promise<{ slug: 
       ? { "@type": "Person", name: post.auteurNaam }
       : { "@type": "Organization", name: settings.naam || "Specified" },
     publisher: { "@type": "Organization", name: settings.naam || "Specified" },
-    mainEntityOfPage: `${SITE_URL}/blog/${post.slug}`,
+    mainEntityOfPage: `${SITE_URL}${lokaalPad(post.heeftEngels ? taal : "nl", `/blog/${post.slug}`)}`,
   };
 
   return (
