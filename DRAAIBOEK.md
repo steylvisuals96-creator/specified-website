@@ -504,6 +504,7 @@ _Bijgewerkt: 2026-11-29 15:11_
 
 **2026-11-29**
 
+- website: Beheer: themawissel bestand tegen snel dubbelklikken (`1465c41`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`0ffe6e8`)
 - website: Draaiboek: beweging in het beheer beschreven (`87aa5e3`)
 - website: Beheer: ontbrekend onderdeel voor de rollende cijfers toegevoegd (`3d8b99f`)
