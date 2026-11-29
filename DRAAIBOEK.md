@@ -160,7 +160,7 @@ Op 2026-11-16 is de goedgekeurde SEO-migratie uitgevoerd op het Supabase-product
 
 ### Automatisch vertalen (2026-11-29)
 
-Wens Sam: wat je in het Nederlands wijzigt, komt vanzelf in het Engels, voor alles (homepage, doorklikpagina's, menu, formulieren, vacatures, blog en teamteksten). Loopt sinds 2026-11-29 via **Vercel AI Gateway** (`openai/gpt-6.1-terra`, `beheer/lib/vertaal/gateway.ts`) op het maandelijkse gratis tegoed van 5 dollar (wens Sam). Geen sleutel nodig: op Vercel meldt het beheer zich aan met het token van het project. **Koop geen AI Gateway-tegoed bij**, dan vervalt het gratis tegoed. Vercel kan een betaalmethode in het team vragen voor het gratis tegoed.
+Wens Sam: wat je in het Nederlands wijzigt, komt vanzelf in het Engels, voor alles (homepage, doorklikpagina's, menu, formulieren, vacatures, blog en teamteksten). Ingesteld op 2026-11-29 op **Vercel AI Gateway** (nog niet werkend, zie open punten) (`openai/gpt-6.1-terra`, `beheer/lib/vertaal/gateway.ts`) op het maandelijkse gratis tegoed van 5 dollar (wens Sam). Geen sleutel nodig: op Vercel meldt het beheer zich aan met het token van het project. **Koop geen AI Gateway-tegoed bij**, dan vervalt het gratis tegoed. Vercel kan een betaalmethode in het team vragen voor het gratis tegoed.
 
 - Opslaan in het Nederlands slaat eerst op; het Engels volgt na het antwoord (`after()`), zodat opslaan nooit wacht of mislukt door de vertaler. De opslaanbalk zegt "Engels volgt"; lokaal, zonder toegang tot de gateway, gebeurt er niets.
 - Alleen gewijzigde velden worden opnieuw vertaald. Per veld wordt een vingerafdruk van de Nederlandse tekst bewaard; Engels dat met de hand verbeterd is, blijft tot het Nederlands van dat veld verandert. Nederlands terug leeg of standaard haalt de Engelse aanpassing weg.
@@ -319,6 +319,7 @@ Website: `NEXT_PUBLIC_CMS_URL` (optioneel), later `NEXT_PUBLIC_SITE_URL`; voor d
 ## 8. Open punten
 
 **Automatisch vertalen (2026-11-29)**
+- [ ] Vertalen via de gateway werkt nog niet: bij de eerste proef op productie (2026-11-29, één vacature opgeslagen) kwam er geen Engels. Oorzaak nog onbekend; de knop "Engels bijwerken" toont de reden.
 - [ ] Na de deploy op het overzicht "Engels bijwerken" klikken (bestaande vacatures, artikels, teamteksten en homepage) en de eerste vertalingen nalezen, ook door Simon.
 
 **Beheer in de nieuwe look (2026-11-28)**
@@ -457,7 +458,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-11-29 14:23_
+_Bijgewerkt: 2026-11-29 14:26_
 
 ### Nog niet op main
 
@@ -469,6 +470,7 @@ _Bijgewerkt: 2026-11-29 14:23_
 
 **2026-11-29**
 
+- website: Draaiboek: wijzigingslog bijgewerkt (`403800e`)
 - website: Vertalen via Vercel AI Gateway (gratis maandtegoed, geen sleutel nodig op Vercel) (`ba25b4b`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`50e743a`)
 - website: Draaiboek: opslaan en vertalen getest met proefvertaler (`0b8b2cf`)
