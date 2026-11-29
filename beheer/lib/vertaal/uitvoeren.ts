@@ -4,7 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { paginaSchema } from "../paginas-server";
 import { verversWebsite, WEBSITE_URL } from "../website";
 import { homepageMet, homepageVelden, paginaVelden, rijVelden, type Engels, type Tabel } from "./bronnen";
-import { plan, vertaalVelden, type Bron, type Veld } from "./kern";
+import { plan, vast, vertaalVelden, vingerafdruk, type Bron, type Veld } from "./kern";
 import { gatewayVertaler, VertaalFout, vertaalSleutel } from "./gateway";
 
 type Obj = Record<string, unknown>;
@@ -31,10 +31,11 @@ async function rijTaak(sb: SupabaseClient, tabel: Tabel, rij: Obj): Promise<Taak
   };
 }
 
-async function homepageStandaard(): Promise<Obj | null> {
+export async function homepageStandaard(): Promise<{ nl: Obj; en: Obj } | null> {
   try {
     const res = await fetch(`${WEBSITE_URL}/api/pagina-schema`, { next: { revalidate: 300 }, signal: AbortSignal.timeout(5000) });
-    return res.ok ? (((await res.json()) as { homepage?: { nl?: Obj } }).homepage?.nl ?? null) : null;
+    const standaard = res.ok ? ((await res.json()) as { homepage?: { nl?: Obj; en?: Obj } }).homepage : undefined;
+    return standaard?.nl && standaard.en ? { nl: standaard.nl, en: standaard.en } : null;
   } catch {
     return null;
   }
@@ -62,7 +63,7 @@ async function paginaTaak(sb: SupabaseClient, sleutel: string, rijen?: PaginaRij
   if (sleutel === "homepage") {
     const standaard = await homepageStandaard();
     if (!standaard) return null;
-    velden = homepageVelden(nl, en, standaard);
+    velden = homepageVelden(nl, en, standaard.nl);
     met = (waarden, wis) => homepageMet(en, waarden as Parameters<typeof homepageMet>[1], wis);
     paden = ["/en", "layout"];
     naam = "Homepage";
@@ -134,6 +135,74 @@ export async function vertaalNaOpslaan(sb: SupabaseClient, wat: Wat): Promise<st
     }
   });
   return " · Engels volgt";
+}
+
+/* ── Andersom: met de hand gewijzigd Engels naar het Nederlands ───────── */
+
+export type Terug = ({ tabel: Tabel; id: string } | { pagina: string }) & { velden: Veld[] };
+
+/**
+ * Vertaalt de gewijzigde Engelse velden en zet ze in het Nederlands. Daarna
+ * noteren we dat dit Engels bij die Nederlandse tekst hoort, zodat het niet
+ * meteen weer heen vertaald (en overschreven) wordt.
+ */
+async function terug(sb: SupabaseClient, wat: Terug, sleutel: string) {
+  const { waarden } = await vertaalVelden(wat.velden, gatewayVertaler(sleutel, "en-nl"));
+  const ids = Object.keys(waarden);
+  if (!ids.length) return;
+
+  if ("tabel" in wat) {
+    const { data: rij, error } = await sb.from(wat.tabel).update(waarden).eq("id", wat.id).select("*").single();
+    mis(error);
+    const en = ((rij as Obj).en ?? {}) as Engels;
+    const bron = { ...en.bron };
+    for (const id of ids) bron[id] = vingerafdruk((rij as Obj)[id]);
+    mis((await sb.from(wat.tabel).update({ en: { ...en, bron } }).eq("id", wat.id).select("id").single()).error);
+    const slug = String((rij as Obj).slug ?? "");
+    await verversWebsite(wat.tabel === "team" ? ["/"] : wat.tabel === "blog" ? ["/blog", `/blog/${slug}`] : ["/", "/vacatures", `/vacatures/${slug}`]);
+    return;
+  }
+
+  const { data, error } = await sb.from("pagina_inhoud").select("sleutel, waarde, vertaald_bron").in("sleutel", [wat.pagina, `en:${wat.pagina}`]);
+  mis(error);
+  const nlRij = data!.find((r) => r.sleutel === wat.pagina);
+  const enRij = data!.find((r) => r.sleutel === `en:${wat.pagina}`);
+  if (!nlRij || !enRij) return;
+  const homepage = wat.pagina === "homepage";
+  const nl = (nlRij.waarde ?? {}) as Obj;
+  const nieuw = homepage ? homepageMet(nl, waarden as Parameters<typeof homepageMet>[1], []) : { ...nl, ...waarden };
+  mis((await sb.from("pagina_inhoud").update({ waarde: nieuw }).eq("sleutel", wat.pagina).select("sleutel").single()).error);
+
+  let velden: Veld[] = [];
+  if (homepage) {
+    const standaard = await homepageStandaard();
+    if (standaard) velden = homepageVelden(nieuw, {}, standaard.nl);
+  } else {
+    const def = (await paginaSchema("nl")).find((p) => p.sleutel === wat.pagina);
+    if (def) velden = paginaVelden(def, nieuw, {});
+  }
+  const bron = { ...((enRij.vertaald_bron ?? {}) as Bron) };
+  for (const v of velden.filter((v) => ids.includes(v.id))) {
+    // Gelijk aan de Nederlandse standaard: niets noteren, anders zou het Engels als "terug naar standaard" gewist worden.
+    if (v.standaard !== undefined && vast(v.nl) === vast(v.standaard)) delete bron[v.id];
+    else bron[v.id] = vingerafdruk(v.nl);
+  }
+  mis((await sb.from("pagina_inhoud").update({ vertaald_bron: bron }).eq("sleutel", `en:${wat.pagina}`).select("sleutel").single()).error);
+  await verversWebsite(["/", "layout"]);
+}
+
+export async function terugNaOpslaan(sb: SupabaseClient, wat: Terug): Promise<string> {
+  if (!wat.velden.length) return "";
+  const sleutel = await vertaalSleutel();
+  if (!sleutel) return "";
+  after(async () => {
+    try {
+      await terug(sb, wat, sleutel);
+    } catch (fout) {
+      console.error("Terug vertalen mislukt:", fout instanceof Error ? fout.message : "onbekende fout");
+    }
+  });
+  return " · Nederlands volgt";
 }
 
 /** Alle teksten waarvan het Engels achterloopt. Pagina's alleen voor beheerders. */

@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import RichTekst from "./RichTekst";
 import OpslaanBalk from "./OpslaanBalk";
+import NederlandsMee from "./NederlandsMee";
 import { slaEngelsOp } from "@/lib/acties/vertalen";
 import { LEEG } from "@/lib/formulier";
 import type { Engels, Tabel, VeldVanRij } from "@/lib/vertaal/bronnen";
@@ -51,6 +52,7 @@ export default function EngelsPaneel({ tabel, id, velden, en }: { tabel: Tabel; 
           );
         })}
         </div>
+        <NederlandsMee />
         <OpslaanBalk staat={staat} formId="engels" label="Engels opslaan" />
       </form>
     </section>

@@ -6,6 +6,7 @@ import { uitFormulierPagina, type PaginaDef } from "@/lib/paginas";
 import { LijstVeld, Tekstvak, Tekstveld } from "./Velden";
 import ItemsVeld from "./ItemsVeld";
 import OpslaanBalk from "./OpslaanBalk";
+import NederlandsMee from "./NederlandsMee";
 import Voorbeeld, { type VoorbeeldBericht } from "./Voorbeeld";
 import { voorbeeldPad, type Taal } from "@/lib/taal";
 
@@ -90,6 +91,7 @@ export default function PaginaEditor({ def, waarde, websiteUrl, taal = "nl" }: {
             </section>
           ))}
         </div>
+        {taal === "en" && <NederlandsMee />}
         <OpslaanBalk staat={staat} formId="pagina" />
       </form>
 

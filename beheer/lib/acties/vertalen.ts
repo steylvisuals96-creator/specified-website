@@ -7,9 +7,9 @@ import { dbFout, tekst, uuidOfNull, type Resultaat } from "../formulier";
 import { schoonDocument } from "../richtekst";
 import { verversWebsite } from "../website";
 import { RIJ_VELDEN, type Engels, type Tabel } from "../vertaal/bronnen";
-import { isLeeg, vingerafdruk, type Waarde } from "../vertaal/kern";
+import { engelsGewijzigd, isLeeg, vingerafdruk, type Veld, type Waarde } from "../vertaal/kern";
 import { vertaalSleutel } from "../vertaal/gateway";
-import { werkAchterstandWeg } from "../vertaal/uitvoeren";
+import { terugNaOpslaan, werkAchterstandWeg } from "../vertaal/uitvoeren";
 
 /** Alles wat achterloopt in één keer in het Engels bijwerken (knop op het overzicht). */
 export async function werkEngelsBij(): Promise<Resultaat> {
@@ -63,6 +63,12 @@ export async function slaEngelsOp(_: Resultaat, fd: FormData): Promise<Resultaat
 
   const slug = (rij as { slug?: string }).slug;
   await verversWebsite(tabel === "team" ? ["/en"] : tabel === "blog" ? ["/en/blog", `/en/blog/${slug}`] : ["/en", "/en/jobs", `/en/jobs/${slug}`]);
+  let nederlands = "";
+  if (fd.get("__terug") === "on") {
+    const alsVelden = (w: Record<string, Waarde>): Veld[] =>
+      RIJ_VELDEN[tabel].map((d) => ({ id: d.id, soort: d.soort === "tekstvak" ? "tekst" : d.soort, nl: w[d.id], max: d.max }));
+    nederlands = await terugNaOpslaan(sb, { tabel, id, velden: engelsGewijzigd(alsVelden(en.velden ?? {}), alsVelden(velden)) });
+  }
   revalidatePath(`/${tabel}/${id}`);
-  return { ok: true, melding: "Engels opgeslagen", opgeslagen: new Date().toISOString() };
+  return { ok: true, melding: `Engels opgeslagen${nederlands}`, opgeslagen: new Date().toISOString() };
 }

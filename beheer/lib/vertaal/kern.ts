@@ -78,6 +78,17 @@ export function plan(velden: Veld[], bron: Bron) {
   return { nodig, wis, bron: nieuw };
 }
 
+/**
+ * Andersom: welke Engelse velden zijn bij het opslaan veranderd en niet leeg.
+ * Het veld krijgt de Engelse tekst als bron (`nl`), zodat dezelfde
+ * vertaalfunctie ook van Engels naar Nederlands werkt.
+ */
+export function engelsGewijzigd(oud: Veld[], nieuw: Veld[]): Veld[] {
+  const geldt = (v: Veld) => (isLeeg(v.nl) ? v.standaard : v.nl);
+  const vorig = new Map(oud.map((v) => [v.id, vast(geldt(v) ?? null)]));
+  return nieuw.filter((v) => !isLeeg(v.nl) && vast(v.nl) !== vorig.get(v.id));
+}
+
 /* ── Opgemaakte tekst ─────────────────────────────────────────
    Eén alinea of kop gaat als één zin naar de vertaler, met korte tags voor
    vet, schuin, onderstreept en links. Zo blijft de zin heel. */

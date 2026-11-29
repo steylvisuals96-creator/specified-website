@@ -172,6 +172,7 @@ Op 2026-11-16 is de goedgekeurde SEO-migratie uitgevoerd op het Supabase-product
 Wens Sam: wat je in het Nederlands wijzigt, komt vanzelf in het Engels, voor alles (homepage, doorklikpagina's, menu, formulieren, vacatures, blog en teamteksten). Loopt sinds 2026-11-29 via **Vercel AI Gateway** (`openai/gpt-6.1-terra` zit niet in het gratis tegoed; de vertaler probeert daarom `gpt-5.4-mini`, `gpt-5-mini`, `gemini-3-flash`, `gemini-2.5-flash` en `gpt-4o-mini` en gebruikt het eerste dat mag, `beheer/lib/vertaal/gateway.ts`) op het maandelijkse gratis tegoed van 5 dollar (wens Sam). Geen sleutel nodig: op Vercel meldt het beheer zich aan met het token van het project. **Koop geen AI Gateway-tegoed bij**, dan vervalt het gratis tegoed. Vercel kan een betaalmethode in het team vragen voor het gratis tegoed.
 
 - Opslaan in het Nederlands slaat eerst op; het Engels volgt na het antwoord (`after()`), zodat opslaan nooit wacht of mislukt door de vertaler. De opslaanbalk zegt "Engels volgt"; lokaal, zonder toegang tot de gateway, gebeurt er niets.
+- **Andersom (Engels naar Nederlands, wens Sam 2026-11-29):** in elke Engelse editor staat "Nederlands mee aanpassen", standaard aan. Alleen de Engelse velden die je wijzigt worden terug vertaald en in het Nederlands gezet; een veld leegmaken verandert het Nederlands niet. Uitzetten als je alleen de vertaling verbetert.
 - Alleen gewijzigde velden worden opnieuw vertaald. Per veld wordt een vingerafdruk van de Nederlandse tekst bewaard; Engels dat met de hand verbeterd is, blijft tot het Nederlands van dat veld verandert. Nederlands terug leeg of standaard haalt de Engelse aanpassing weg.
 - Pagina's en homepage schrijven in de bestaande rijen `en:<sleutel>`. Vacatures, blog en team hebben een kolom `en` (migratie `20261129_02_automatisch_vertalen.sql`, toegepast); het opslaan van alleen een vertaling geeft geen logregel en verandert de datum "gewijzigd" niet. De website toont per veld het Engels en anders het Nederlands (`lib/engels.ts`).
 - Vacatures, artikels en teamleden hebben bovenaan de tabbladen **Nederlands / English**, zoals de pagina's; in English kijk je na en verbeter je (wens Sam, 2026-11-29; eerst stond dit als uitklapblok onder het formulier). Wisselen met niet opgeslagen wijzigingen vraagt bevestiging. Het overzicht toont hoeveel teksten achterlopen, met de knop "Engels bijwerken" (ook voor bestaande inhoud en na een mislukte vertaling).
@@ -477,7 +478,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-11-29 14:59_
+_Bijgewerkt: 2026-11-29 15:03_
 
 ### Nog niet op main
 
@@ -489,6 +490,7 @@ _Bijgewerkt: 2026-11-29 14:59_
 
 **2026-11-29**
 
+- website: Draaiboek: wijzigingslog bijgewerkt (`2f51fc4`)
 - website: Beheer: Engelse versie van vacatures, blog en team in een eigen tab (`4f18904`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`fb7cae0`)
 - website: Blog: SEO-titel en -beschrijving automatisch invullen bij publiceren (`936f80f`)

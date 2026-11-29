@@ -6,6 +6,7 @@ import { CALLOUT_LETTERS, CALLOUT_STANDAARD, CALLOUT_STANDAARD_EN, PROFIELEN_STA
 import { voorbeeldPad, type Taal } from "@/lib/taal";
 import { LijstVeld, Tekstvak, Tekstveld } from "./Velden";
 import OpslaanBalk from "./OpslaanBalk";
+import NederlandsMee from "./NederlandsMee";
 import Voorbeeld, { type VoorbeeldBericht } from "./Voorbeeld";
 
 /**
@@ -119,6 +120,7 @@ export default function HomepageEditor({ waarde, websiteUrl, taal = "nl" }: { wa
             </section>
           ))}
         </div>
+        {taal === "en" && <NederlandsMee />}
         <OpslaanBalk staat={staat} formId="homepage" />
       </form>
 
