@@ -33,7 +33,7 @@ async function rijTaak(sb: SupabaseClient, tabel: Tabel, rij: Obj): Promise<Taak
 
 async function homepageStandaard(): Promise<Obj | null> {
   try {
-    const res = await fetch(`${WEBSITE_URL}/api/pagina-schema`, { cache: "no-store", signal: AbortSignal.timeout(5000) });
+    const res = await fetch(`${WEBSITE_URL}/api/pagina-schema`, { next: { revalidate: 300 }, signal: AbortSignal.timeout(5000) });
     return res.ok ? (((await res.json()) as { homepage?: { nl?: Obj } }).homepage?.nl ?? null) : null;
   } catch {
     return null;
@@ -41,9 +41,15 @@ async function homepageStandaard(): Promise<Obj | null> {
 }
 
 /** Een rij uit pagina_inhoud: de homepage of een van de doorklikpagina's. */
-async function paginaTaak(sb: SupabaseClient, sleutel: string): Promise<Taak | null> {
-  const { data, error } = await sb.from("pagina_inhoud").select("sleutel, waarde, vertaald_bron").in("sleutel", [sleutel, `en:${sleutel}`]);
-  if (error) throw new Error("De teksten konden niet gelezen worden.");
+type PaginaRij = { sleutel: string; waarde: unknown; vertaald_bron: unknown };
+
+async function paginaTaak(sb: SupabaseClient, sleutel: string, rijen?: PaginaRij[]): Promise<Taak | null> {
+  let data = rijen;
+  if (!data) {
+    const res = await sb.from("pagina_inhoud").select("sleutel, waarde, vertaald_bron").in("sleutel", [sleutel, `en:${sleutel}`]);
+    if (res.error) throw new Error("De teksten konden niet gelezen worden.");
+    data = res.data as PaginaRij[];
+  }
   const nl = (data.find((r) => r.sleutel === sleutel)?.waarde ?? {}) as Obj;
   const rijEn = data.find((r) => r.sleutel === `en:${sleutel}`);
   if (!rijEn) return null;
@@ -117,7 +123,8 @@ async function taakVoor(sb: SupabaseClient, wat: Wat): Promise<Taak | null> {
  */
 export function vertaalNaOpslaan(sb: SupabaseClient, wat: Wat): string {
   const sleutel = vertaalSleutel();
-  if (!sleutel) return " · Engels niet bijgewerkt: vertaalsleutel ontbreekt";
+  // Zonder sleutel staat het vertalen uit; de redactie hoeft daar niets van te merken.
+  if (!sleutel) return "";
   after(async () => {
     try {
       const taak = await taakVoor(sb, wat);
@@ -131,18 +138,17 @@ export function vertaalNaOpslaan(sb: SupabaseClient, wat: Wat): string {
 
 /** Alle teksten waarvan het Engels achterloopt. Pagina's alleen voor beheerders. */
 export async function achterstand(sb: SupabaseClient, beheerder: boolean): Promise<Taak[]> {
-  const taken: Taak[] = [];
-  for (const tabel of ["vacatures", "blog", "team"] as const) {
-    const { data } = await sb.from(tabel).select("*");
-    for (const rij of data ?? []) taken.push(await rijTaak(sb, tabel, rij));
-  }
-  if (beheerder) {
-    const { data } = await sb.from("pagina_inhoud").select("sleutel").not("sleutel", "like", "en:%");
-    for (const { sleutel } of data ?? []) {
-      const taak = await paginaTaak(sb, sleutel).catch(() => null);
-      if (taak) taken.push(taak);
-    }
-  }
+  const tabellen = ["vacatures", "blog", "team"] as const;
+  const [rijen, paginas] = await Promise.all([
+    Promise.all(tabellen.map(async (tabel) => ({ tabel, data: (await sb.from(tabel).select("*")).data ?? [] }))),
+    beheerder ? sb.from("pagina_inhoud").select("sleutel, waarde, vertaald_bron").then((r) => (r.data ?? []) as PaginaRij[]) : Promise.resolve([]),
+  ]);
+  const taken = (
+    await Promise.all([
+      ...rijen.flatMap(({ tabel, data }) => data.map((rij) => rijTaak(sb, tabel, rij))),
+      ...paginas.filter((p) => !p.sleutel.startsWith("en:")).map((p) => paginaTaak(sb, p.sleutel, paginas).catch(() => null)),
+    ])
+  ).filter((t): t is Taak => t !== null);
   return taken.filter((t) => {
     const { nodig, wis } = plan(t.velden, t.bron);
     return nodig.length > 0 || wis.length > 0;

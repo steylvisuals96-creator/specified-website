@@ -27,7 +27,7 @@ export default async function Overzicht() {
   const sinds = new Date(Date.now() - (DAGEN - 1) * 86400000);
   sinds.setUTCHours(0, 0, 0, 0);
 
-  const [vac, blog, rev, logRes, activiteitRes, profielenRes] = await Promise.all([
+  const [vac, blog, rev, logRes, activiteitRes, profielenRes, achter] = await Promise.all([
     vacatures(),
     artikels(),
     sb
@@ -43,6 +43,8 @@ export default async function Overzicht() {
       ? sb.from("wijzigingen").select("wanneer").not("door", "is", null).gte("wanneer", sinds.toISOString()).limit(5000)
       : Promise.resolve({ data: null }),
     beheerder ? sb.from("profielen").select("id, naam") : Promise.resolve({ data: null }),
+    // Alleen als het vertalen aanstaat.
+    vertaalSleutel() ? achterstand(sb, beheerder).catch(() => []) : Promise.resolve([]),
   ]);
 
   const open = vac.filter((v) => opDeSite(v) && v.status === "actief");
@@ -74,11 +76,10 @@ export default async function Overzicht() {
     ...concepten.map((a) => ({ soort: "Artikel", titel: a.titel || "Naamloos artikel", reden: "Concept, nog niet online", href: `/blog/${a.id}`, actie: "Afwerken" })),
   ];
 
-  const achter = await achterstand(sb, beheerder).catch(() => []);
 
   return (
     <>
-    <EngelsBijwerken aantal={achter.length} sleutel={Boolean(vertaalSleutel())} />
+    <EngelsBijwerken aantal={achter.length} />
     <OverzichtWeergave
       naam={s.naam}
       groet={groet()}

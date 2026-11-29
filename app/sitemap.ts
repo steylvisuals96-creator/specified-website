@@ -35,24 +35,29 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...inBeideTalen("/cookies", { changeFrequency: "yearly", priority: 0.2 }),
   ];
 
-  // Artikels en vacatures staan in één taal: alleen de Nederlandse pagina (de
-  // Engelse verwijst ernaar met canonical).
-  const artikels: MetadataRoute.Sitemap = posts.map((p) => ({
-    url: `${SITE_URL}/blog/${p.slug}`,
-    lastModified: p.publicatiedatum ? new Date(p.publicatiedatum) : undefined,
-    changeFrequency: "monthly",
-    priority: 0.7,
-  }));
+  // Met een Engelse vertaling beide talen; anders alleen de Nederlandse pagina
+  // (de Engelse verwijst er dan met canonical naar).
+  const item = (nlPad: string, heeftEngels: boolean | undefined, rest: Omit<MetadataRoute.Sitemap[number], "url" | "alternates">) =>
+    heeftEngels ? inBeideTalen(nlPad, rest) : [{ url: `${SITE_URL}${nlPad}`, ...rest }];
+
+  const artikels: MetadataRoute.Sitemap = posts.flatMap((p) =>
+    item(`/blog/${p.slug}`, p.heeftEngels, {
+      lastModified: p.publicatiedatum ? new Date(p.publicatiedatum) : undefined,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    }),
+  );
 
   // Ingevulde vacatures blijven bereikbaar, maar horen niet in de sitemap.
   const jobs: MetadataRoute.Sitemap = vacatures
     .filter((v) => !v.ingevuld)
-    .map((v) => ({
-      url: `${SITE_URL}/vacatures/${v.slug}`,
-      lastModified: v.geplaatst ? new Date(v.geplaatst) : undefined,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    }));
+    .flatMap((v) =>
+      item(`/vacatures/${v.slug}`, v.heeftEngels, {
+        lastModified: v.geplaatst ? new Date(v.geplaatst) : undefined,
+        changeFrequency: "weekly",
+        priority: 0.8,
+      }),
+    );
 
   return [...vaste, ...jobs, ...artikels];
 }

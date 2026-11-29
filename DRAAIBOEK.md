@@ -162,10 +162,10 @@ Op 2026-11-16 is de goedgekeurde SEO-migratie uitgevoerd op het Supabase-product
 
 Wens Sam: wat je in het Nederlands wijzigt, komt vanzelf in het Engels, voor alles (homepage, doorklikpagina's, menu, formulieren, vacatures, blog en teamteksten). Gebouwd en op productie klaargezet; **vertaalt nog niets zolang de vertaalsleutel ontbreekt** (`VERTAAL_OPENAI_API_KEY` of `SEO_OPENAI_API_KEY` in het Vercel-project van het beheer).
 
-- Opslaan in het Nederlands slaat eerst op; het Engels volgt na het antwoord (`after()`), zodat opslaan nooit wacht of mislukt door de vertaler. De opslaanbalk zegt "Engels volgt" of dat de sleutel ontbreekt.
+- Opslaan in het Nederlands slaat eerst op; het Engels volgt na het antwoord (`after()`), zodat opslaan nooit wacht of mislukt door de vertaler. Met sleutel zegt de opslaanbalk "Engels volgt"; zonder sleutel merkt de redactie niets.
 - Alleen gewijzigde velden worden opnieuw vertaald. Per veld wordt een vingerafdruk van de Nederlandse tekst bewaard; Engels dat met de hand verbeterd is, blijft tot het Nederlands van dat veld verandert. Nederlands terug leeg of standaard haalt de Engelse aanpassing weg.
 - Pagina's en homepage schrijven in de bestaande rijen `en:<sleutel>`. Vacatures, blog en team hebben een kolom `en` (migratie `20261129_02_automatisch_vertalen.sql`, toegepast); het opslaan van alleen een vertaling geeft geen logregel en verandert de datum "gewijzigd" niet. De website toont per veld het Engels en anders het Nederlands (`lib/engels.ts`).
-- Vacatures, artikels en teamleden hebben onderaan een blok **Engelse versie** om na te kijken en te verbeteren. Het overzicht toont hoeveel teksten achterlopen, met de knop "Engels bijwerken" (ook voor bestaande inhoud en na een mislukte vertaling).
+- Vacatures, artikels en teamleden hebben onderaan een blok **Engelse versie** om na te kijken en te verbeteren. Met sleutel toont het overzicht hoeveel teksten achterlopen, met de knop "Engels bijwerken" (ook voor bestaande inhoud en na een mislukte vertaling).
 - Huisregels in de opdracht aan de vertaler (`beheer/lib/vertaal/openai.ts`): Amerikaans Engels, Engelstalige slogans en namen blijven, het acrostichon SPECIFIED houdt zijn beginletters (anders blijft het bestaande Engels staan).
 - Een Engelse vacature of artikel met vertaling is voor zoekmachines een eigen pagina (canonical op `/en/...`); zonder vertaling blijft de Nederlandse de echte. Google for Jobs-gegevens staan alleen op de Nederlandse pagina.
 - Niet vertaald: juridische pagina's, SEO-titels van de SEO-bot en altteksten van beelden.
@@ -458,7 +458,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-11-29 10:48_
+_Bijgewerkt: 2026-11-29 10:52_
 
 ### Nog niet op main
 
@@ -470,6 +470,7 @@ _Bijgewerkt: 2026-11-29 10:48_
 
 **2026-11-29**
 
+- website: Automatisch vertalen van Nederlands naar Engels (pagina's, vacatures, blog, team) (`c0197c2`)
 - website: Supabase: tabel seizoensthema verwijderd (migratie toegepast) (`bfcdfe2`)
 - website: Website: seizoensthema volledig verwijderd (ornamenten, sneeuw, voorbeeldscherm, css, teksten) (`6509344`)
 - website: Beheer: smalle rail met hoofdgroepen; menukolom schuift open bij hover (`31bd577`)
