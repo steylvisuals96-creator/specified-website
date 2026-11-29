@@ -14,7 +14,8 @@ export default function Kruimel({ terug }: { terug?: { href: string; label: stri
     if (plek.link.href !== pad || terug) delen.push({ label: plek.link.label, href: plek.link.href });
     else delen.push({ label: plek.link.label });
   }
-  if (terug && terug.href !== plek?.link.href) delen.push({ label: terug.label, href: terug.href });
+  // Alleen een tussenstap die onder dit menu-item valt; "terug naar overzicht" hoort niet in het pad.
+  if (terug && plek && terug.href !== plek.link.href && terug.href.startsWith(`${plek.link.href}/`)) delen.push({ label: terug.label, href: terug.href });
   if (!delen.length) return null;
   return (
     <nav aria-label="Kruimelpad" className="flex flex-wrap items-center gap-1.5 text-[12.5px] text-[var(--zwak)] mb-2">

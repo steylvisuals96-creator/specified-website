@@ -302,7 +302,8 @@ Website: `NEXT_PUBLIC_CMS_URL` (optioneel), later `NEXT_PUBLIC_SITE_URL`; voor d
 ## 8. Open punten
 
 **Beheer in de nieuwe look (2026-11-28)**
-- Ingelogd nagelopen op 2026-11-29 (desktop, licht en donker): overzicht, homepage met live voorbeeld, vacatures en een vacaturefiche, media, revisies, gebruikers. Nog niet ingelogd bekeken: blog, team, pagina's, seizoensthema, SEO-bot, account en de telefoon.
+- Ingelogd nagelopen op 2026-11-29: alle pagina's op desktop (licht en donker), en op telefoonbreedte overzicht, homepage, vacatures, media, gebruikers, het Meer-menu en het zoekpalet (geen horizontale overflow). Het kruimelpad toonde bij Seizoensthema nog "Terug naar overzicht"; opgelost.
+- Bij Team staat als functie van Tom en Simon letterlijk `managing_partner` (ingevulde waarde, geen opmaakfout). Laten aanpassen naar bv. "Managing partner" als dat zo op de website hoort.
 
 **Revisies op de website (2026-11-28)**
 - Eén keer ingelogd testen, in het frame én in het revisietabblad: opmerking plaatsen, opslaan met de balk, speld terugzien. Daarna de testopmerkingen afronden.
@@ -436,7 +437,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-11-29 09:52_
+_Bijgewerkt: 2026-11-29 09:58_
 
 ### Nog niet op main
 
@@ -448,7 +449,8 @@ _Bijgewerkt: 2026-11-29 09:52_
 
 **2026-11-29**
 
-- website: Beheer: staafjes vullen het cijferpaneel, revisies in het logboek benoemd, vacaturefilter als segment (`35527c0`)
+- website: Beheer: kruimelpad zonder terug-naar-overzicht; telefoon en alle pagina's nagelopen (`42ce871`)
+- website: Beheer: staafjes vullen het cijferpaneel, revisies in het logboek benoemd, vacaturefilter als segment (`32a573d`)
 - website: Beheer: volledige UI van de dashboardkit met zoekpalet (`1ad79f3`)
 
 **2026-11-28**
