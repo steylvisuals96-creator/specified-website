@@ -354,6 +354,7 @@ Website: `NEXT_PUBLIC_CMS_URL` (optioneel), later `NEXT_PUBLIC_SITE_URL`; voor d
 - [x] Eerste vertaling op productie (2026-11-29): met "Engels bijwerken" alle 11 teksten (5 vacatures, 3 artikels, 2 teamleden, homepage) vertaald en online.
 - [x] SEO voor de 3 bestaande artikels automatisch ingevuld en vertaald (2026-11-29, door ze ongewijzigd op te slaan); nog nalezen.
 - [ ] Engels naar Nederlands nog niet op productie getest (alleen de logica en de build): in een tab English iets wijzigen, opslaan en het Nederlands nakijken; daarna de proefwijziging in het Nederlands terugdraaien.
+- [ ] Later (Sam, 2026-11-29): op een sterker model zetten. Dat vraagt AI Gateway-tegoed bij Vercel (het gratis maandtegoed vervalt dan). `claude-sonnet-5.5` staat al vooraan in `beheer/lib/vertaal/gateway.ts`; na het bijkopen opnieuw deployen, daarna de bestaande teksten opnieuw laten vertalen en nalezen.
 - [ ] De vertalingen nalezen, ook door Simon.
 - [ ] De Nederlandse homepage zegt "uit Antwerpen", de standaardtekst "uit Kontich": nakijken welke klopt (het Engels volgt het Nederlands).
 
@@ -493,7 +494,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-11-29 15:23_
+_Bijgewerkt: 2026-11-29 15:25_
 
 ### Nog niet op main
 
@@ -505,6 +506,7 @@ _Bijgewerkt: 2026-11-29 15:23_
 
 **2026-11-29**
 
+- website: Draaiboek: wijzigingslog bijgewerkt (`fe1f08d`)
 - website: Vertalen: Britse spelling automatisch naar Amerikaans (`ba993f7`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`fb51ac8`)
 - website: Draaiboek: bestaande teksten opnieuw vertaald met gpt-5-mini (`25eddaa`)
