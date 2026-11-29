@@ -5,7 +5,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { GROEPEN } from "@/lib/menu";
+import { groepenVoor } from "@/lib/menu";
 import Icoon from "./Iconen";
 
 export type ZoekItem = { soort: "Vacature" | "Artikel" | "Revisie"; titel: string; href: string; extra?: string };
@@ -58,7 +58,7 @@ export default function Zoekpalet({ beheerder, items }: { beheerder: boolean; it
   }, [open]);
 
   const regels = useMemo<Regel[]>(() => {
-    const paginas: Regel[] = GROEPEN.flatMap((g) => g.links.filter((l) => beheerder || !l.alleenBeheerder).map((l) => ({ groep: "Pagina's", titel: l.label, href: l.href, extra: g.naam, icoon: l.icoon })));
+    const paginas: Regel[] = groepenVoor(beheerder).flatMap((g) => g.links.map((l) => ({ groep: "Pagina's", titel: l.label, href: l.href, extra: g.naam === "Start" ? undefined : g.naam, icoon: l.icoon })));
     const acties: Regel[] = [
       { groep: "Nieuw", titel: "Nieuwe vacature", href: "/vacatures/nieuw", icoon: "plus" },
       { groep: "Nieuw", titel: "Nieuw artikel", href: "/blog/nieuw", icoon: "plus" },

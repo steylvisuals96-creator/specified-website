@@ -67,6 +67,13 @@ const PADEN: Record<Icoon | "meer" | "zoek" | "uit" | "plus", React.ReactNode> =
       <path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6" />
     </>
   ),
+  inhoud: (
+    <>
+      <rect x="4.5" y="3.5" width="11" height="14" rx="1.5" />
+      <path d="M8.5 20.5h9a2 2 0 0 0 2-2V7.5M7.5 7.5h5M7.5 10.5h5M7.5 13.5h3" />
+    </>
+  ),
+  beheer: <path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5" />,
   meer: (
     <>
       <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" />

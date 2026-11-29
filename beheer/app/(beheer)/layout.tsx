@@ -37,10 +37,10 @@ export default async function BeheerLayout({ children }: { children: React.React
   return (
     <div className="min-h-dvh md:p-3">
       {/* Het app-venster: rail, menukolom en werkvlak. Geen overflow of transform hier (zie .frame). */}
-      <div className="frame md:grid md:grid-cols-[62px_248px_minmax(0,1fr)] md:min-h-[calc(100dvh-24px)]">
+      <div className="frame md:grid md:grid-cols-[62px_minmax(0,1fr)] md:min-h-[calc(100dvh-24px)]">
         <Nav naam={s.naam} email={s.email} beheerder={beheerder} tellers={tellers} />
         <main className="werkvlak min-w-0 w-full px-4 md:px-[clamp(1.5rem,3vw,2.5rem)] py-6 md:py-7 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]">
-          <div className="max-w-[1240px]">
+          <div className="max-w-[1320px]">
             <Paginawissel>{children}</Paginawissel>
           </div>
         </main>

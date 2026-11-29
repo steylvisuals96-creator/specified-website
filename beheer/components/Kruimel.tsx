@@ -10,7 +10,7 @@ export default function Kruimel({ terug }: { terug?: { href: string; label: stri
   const plek = waar(pad);
   const delen: { label: string; href?: string }[] = [];
   if (plek) {
-    delen.push({ label: plek.groep });
+    if (plek.groep) delen.push({ label: plek.groep });
     if (plek.link.href !== pad || terug) delen.push({ label: plek.link.label, href: plek.link.href });
     else delen.push({ label: plek.link.label });
   }
