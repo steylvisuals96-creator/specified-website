@@ -485,6 +485,7 @@ _Bijgewerkt: 2026-11-29 14:54_
 
 **2026-11-29**
 
+- website: Draaiboek: automatisch vertalen werkt, eerste vertaling online (`475f0db`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`93e7835`)
 - website: Vertalen: model uit het gratis tegoed kiezen (`cce65e6`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`47c3871`)
