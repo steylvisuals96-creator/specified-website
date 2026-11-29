@@ -511,6 +511,7 @@ _Bijgewerkt: 2026-11-29 16:04_
 
 **2026-11-29**
 
+- website: Beheer: lijstwijzigingen tellen als niet opgeslagen (`a2a0c0d`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`7dffd76`)
 - website: Draaiboek: terugvertalen getest op productie; opslaanbalk mist verwijderde regels (`a3b6a14`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`6993aa4`)
