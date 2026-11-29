@@ -505,6 +505,7 @@ _Bijgewerkt: 2026-11-29 15:21_
 
 **2026-11-29**
 
+- website: Draaiboek: bestaande teksten opnieuw vertaald met gpt-5-mini (`25eddaa`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`d2593aa`)
 - website: Vertalen: Sonnet 5.5 eerst, woordenlijst en tonen welk model gebruikt is (`bb30ad8`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`b1d892b`)
