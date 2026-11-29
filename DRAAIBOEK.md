@@ -184,7 +184,7 @@ Wens Sam: wat je in het Nederlands wijzigt, komt vanzelf in het Engels, voor all
 - Alleen gewijzigde velden worden opnieuw vertaald. Per veld wordt een vingerafdruk van de Nederlandse tekst bewaard; Engels dat met de hand verbeterd is, blijft tot het Nederlands van dat veld verandert. Nederlands terug leeg of standaard haalt de Engelse aanpassing weg.
 - Pagina's en homepage schrijven in de bestaande rijen `en:<sleutel>`. Vacatures, blog en team hebben een kolom `en` (migratie `20261129_02_automatisch_vertalen.sql`, toegepast); het opslaan van alleen een vertaling geeft geen logregel en verandert de datum "gewijzigd" niet. De website toont per veld het Engels en anders het Nederlands (`lib/engels.ts`).
 - Vacatures, artikels en teamleden hebben bovenaan de tabbladen **Nederlands / English**, zoals de pagina's; in English kijk je na en verbeter je (wens Sam, 2026-11-29; eerst stond dit als uitklapblok onder het formulier). Wisselen met niet opgeslagen wijzigingen vraagt bevestiging. Het overzicht toont hoeveel teksten achterlopen, met de knop "Engels bijwerken" (ook voor bestaande inhoud en na een mislukte vertaling).
-- **Model (2026-11-29):** eerst `anthropic/claude-sonnet-5.5` (wens Sam), dan `gemini-3.8-flash`, `gpt-5.4` en de goedkopere; wat het gratis tegoed weigert, wordt overgeslagen. Het tabblad English en de melding na "Engels bijwerken" tonen welk model gebruikt is. Geprobeerd op 2026-11-29: `claude-sonnet-5.5`, `gemini-3.8-flash`, `gpt-5.4` en `gpt-5.4-mini` geven 403 op het gratis tegoed; de vertaling loopt met `openai/gpt-5-mini`. Alle bestaande teksten daarmee opnieuw vertaald; nog twee fouten: Britse spelling ("specialised") in het recruitmentartikel en "(burgerlijk ingenieur)" bij de vacature Civil Engineer. Woordenlijst na nalezen: resume, job opening, Belgische ingenieursdiploma's, volledige zinnen.
+- **Model (2026-11-29):** eerst `anthropic/claude-sonnet-5.5` (wens Sam), dan `gemini-3.8-flash`, `gpt-5.4` en de goedkopere; wat het gratis tegoed weigert, wordt overgeslagen. Het tabblad English en de melding na "Engels bijwerken" tonen welk model gebruikt is. Geprobeerd op 2026-11-29: `claude-sonnet-5.5`, `gemini-3.8-flash`, `gpt-5.4` en `gpt-5.4-mini` geven 403 op het gratis tegoed; de vertaling loopt met `openai/gpt-5-mini`. Alle bestaande teksten daarmee opnieuw vertaald; de twee fouten die overbleven ("specialised" in het recruitmentartikel en "(burgerlijk ingenieur)" bij Civil Engineer) zijn rechtgezet. Britse spelling wordt na het vertalen automatisch rechtgezet (`amerikaans()` in `beheer/lib/vertaal/kern.ts`). Woordenlijst na nalezen: resume, job opening, Belgische ingenieursdiploma's, volledige zinnen.
 - Huisregels in de opdracht aan de vertaler (`beheer/lib/vertaal/gateway.ts`): Amerikaans Engels, Engelstalige slogans en namen blijven, het acrostichon SPECIFIED houdt zijn beginletters (anders blijft het bestaande Engels staan).
 - Een Engelse vacature of artikel met vertaling is voor zoekmachines een eigen pagina (canonical op `/en/...`); zonder vertaling blijft de Nederlandse de echte. Google for Jobs-gegevens staan alleen op de Nederlandse pagina.
 - Niet vertaald: juridische pagina's, SEO-titels van de SEO-bot en altteksten van beelden.
@@ -493,7 +493,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-11-29 15:21_
+_Bijgewerkt: 2026-11-29 15:23_
 
 ### Nog niet op main
 
@@ -505,6 +505,7 @@ _Bijgewerkt: 2026-11-29 15:21_
 
 **2026-11-29**
 
+- website: Draaiboek: wijzigingslog bijgewerkt (`fb51ac8`)
 - website: Draaiboek: bestaande teksten opnieuw vertaald met gpt-5-mini (`25eddaa`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`d2593aa`)
 - website: Vertalen: Sonnet 5.5 eerst, woordenlijst en tonen welk model gebruikt is (`bb30ad8`)

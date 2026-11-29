@@ -89,6 +89,22 @@ export function engelsGewijzigd(oud: Veld[], nieuw: Veld[]): Veld[] {
   return nieuw.filter((v) => !isLeeg(v.nl) && vast(v.nl) !== vorig.get(v.id));
 }
 
+/* ── Amerikaans Engels ────────────────────────────────────────
+   De vertaler krijgt dat als instructie, maar een klein model houdt zich er
+   niet altijd aan. Daarom de gewone Britse vormen nog eens rechtzetten. */
+
+const AMERIKAANS: [RegExp, string][] = [
+  // specialise(d), organisation, optimising, ... (niet "analyses": dat is ook Amerikaans)
+  [/\b(speciali|organi|optimi|recogni|prioriti|reali|minimi|maximi|utili|customi|standardi|digiti|emphasi|moderni|summari)s(e|ed|es|er|ers|ing|ation|ations|ational)\b/gi, "$1z$2"],
+  [/\b(analy)s(e|ed|ing|er|ers)\b/gi, "$1z$2"],
+  [/\b(col|behavi|fav|lab|neighb|hon)our(s|ed|ing|able|ite|ful)?\b/gi, "$1or$2"],
+  [/\b(cent|met|fib)re(s?)\b/gi, "$1er$2"],
+  [/\b(program)me(s?)\b/gi, "$1$2"],
+  [/\b(model|travel)l(ed|ing|er|ers)\b/gi, "$1$2"],
+];
+
+export const amerikaans = (t: string) => AMERIKAANS.reduce((uit, [van, naar]) => uit.replace(van, naar), t);
+
 /* ── Opgemaakte tekst ─────────────────────────────────────────
    Eén alinea of kop gaat als één zin naar de vertaler, met korte tags voor
    vet, schuin, onderstreept en links. Zo blijft de zin heel. */

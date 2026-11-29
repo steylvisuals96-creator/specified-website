@@ -1,6 +1,6 @@
 import "server-only";
 import { headers } from "next/headers";
-import type { Stuk, Vertaler } from "./kern";
+import { amerikaans, type Stuk, type Vertaler } from "./kern";
 
 /**
  * Vertalen via Vercel AI Gateway, op het maandelijkse gratis tegoed van het
@@ -165,6 +165,6 @@ export function gatewayVertaler(sleutel: string, richting: "nl-en" | "en-nl" = "
       schema: SCHEMA,
       timeout: 90_000,
     });
-    return Object.fromEntries(vertalingen.map((v) => [v.id, v.tekst]));
+    return Object.fromEntries(vertalingen.map((v) => [v.id, richting === "nl-en" ? amerikaans(v.tekst) : v.tekst]));
   };
 }
