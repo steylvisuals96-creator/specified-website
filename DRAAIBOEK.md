@@ -504,6 +504,7 @@ _Bijgewerkt: 2026-11-29 15:09_
 
 **2026-11-29**
 
+- website: Draaiboek: beweging in het beheer beschreven (`87aa5e3`)
 - website: Beheer: ontbrekend onderdeel voor de rollende cijfers toegevoegd (`3d8b99f`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`6d7ba74`)
 - website: Draaiboek: blog-SEO online, terugvertalen nog te testen (`fe796c7`)
