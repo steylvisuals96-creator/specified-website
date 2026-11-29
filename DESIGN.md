@@ -165,7 +165,7 @@ Easing standaard exponentieel uit (`cubic-bezier(0.22,1,0.36,1)`); naast transfo
 | Knoppen indrukken (gebruiker) | Schaal 0,96; icoonknoppen 0,92. Primaire knop heeft een fijn lichtrandje | 120ms exponentieel uit |
 | Themaknop (gebruiker) | Zon en maan vervagen en schalen in elkaar | 220ms |
 | Formulier verstuurd (eenmalig) | Vinkje tekent zich, één puls | 420ms + 700ms |
-| Vacature openen (gebruiker) | De titel in de rij groeit door tot de paginakop (React ViewTransition) | 380ms |
+| Vacature openen (gebruiker) | De titel in de rij groeit door tot de paginakop (React ViewTransition) | 380ms; de rest van de pagina vloeit kort over. Terug in de browser: geen animatie |
 | Voetband | Zijkanten lopen zacht uit (mask) | statisch |
 
 Verboden: fade-in-up op elke sectie, parallax op tekstblokken, custom cursor (de huidige `CursorGlow`

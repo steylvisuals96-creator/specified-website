@@ -329,6 +329,7 @@ Website: `NEXT_PUBLIC_CMS_URL` (optioneel), later `NEXT_PUBLIC_SITE_URL`; voor d
 ## 8. Open punten
 
 **UI/UX-afwerking (2026-11-29)**
+- Nagekeken: terug in de browser geeft geen titelanimatie en houdt de scrollpositie; de scrollranden en de beheer-vacaturepagina gaven geen fouten.
 - [ ] Het vinkje na een verstuurd formulier en de puls na opslaan in het beheer zijn alleen op stijl getest; er is niets verstuurd of opgeslagen. Bij de eerstvolgende echte verzending en opslag even meekijken.
 
 **Automatisch vertalen (2026-11-29)**
@@ -471,7 +472,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-11-29 14:30_
+_Bijgewerkt: 2026-11-29 14:36_
 
 ### Nog niet op main
 
@@ -483,6 +484,7 @@ _Bijgewerkt: 2026-11-29 14:30_
 
 **2026-11-29**
 
+- website: Draaiboek: wijzigingslog bijgewerkt (`cea874e`)
 - website: UI/UX-afwerking op website en beheer (`1f66927`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`dc4cf15`)
 - website: Draaiboek: eerste proefvertaling via de gateway gaf nog geen Engels (`2dc6f9e`)

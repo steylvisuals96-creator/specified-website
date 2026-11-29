@@ -936,6 +936,10 @@ html.vizier-aan textarea, html.vizier-aan [contenteditable="true"] { cursor: tex
 h1, h2, h3, h4, .faq summary, .jobs__titel, .lijst__titel, .split__titel { text-wrap: balance; }
 table, .vacature__kaart dd { font-variant-numeric: tabular-nums; }
 /* Alles wat je indrukt, geeft mee. */
+.filter__knoppen button,
+.cookie-banner__keuzes button,
+.thema-knop,
+.taal-knop { transition: background-color 160ms ease-out, color 160ms ease-out, border-color 160ms ease-out, transform 120ms var(--ease-out); }
 .filter__knoppen button:active,
 .cookie-banner__keuzes button:active { transform: scale(0.96); }
 .thema-knop:active,
