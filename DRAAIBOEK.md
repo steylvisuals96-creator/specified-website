@@ -489,6 +489,7 @@ _Bijgewerkt: 2026-11-29 14:59_
 
 **2026-11-29**
 
+- website: Beheer: Engelse versie van vacatures, blog en team in een eigen tab (`4f18904`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`fb7cae0`)
 - website: Blog: SEO-titel en -beschrijving automatisch invullen bij publiceren (`936f80f`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`3ed12bd`)
