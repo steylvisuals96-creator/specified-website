@@ -483,6 +483,7 @@ _Bijgewerkt: 2026-11-29 14:30_
 
 **2026-11-29**
 
+- website: UI/UX-afwerking op website en beheer (`1f66927`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`dc4cf15`)
 - website: Draaiboek: eerste proefvertaling via de gateway gaf nog geen Engels (`2dc6f9e`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`403800e`)
