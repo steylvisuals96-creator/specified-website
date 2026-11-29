@@ -511,6 +511,7 @@ _Bijgewerkt: 2026-11-29 15:52_
 
 **2026-11-29**
 
+- website: Draaiboek: terugvertalen getest op productie; opslaanbalk mist verwijderde regels (`a3b6a14`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`6993aa4`)
 - website: Beheer: technische meldingen alleen voor de creator (SteylVisuals) (`88a00e7`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`90f1a0e`)
