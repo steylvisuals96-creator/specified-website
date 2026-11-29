@@ -49,7 +49,7 @@ export async function slaArtikelOp(_: Resultaat, fd: FormData): Promise<Resultaa
   }
 
   await verversWebsite(["/blog", `/blog/${data.slug}`, ...(vorige && vorige !== data.slug ? [`/blog/${vorige}`] : [])]);
-  const engels = vertaalNaOpslaan(sb, { tabel: "blog", id: data.id });
+  const engels = await vertaalNaOpslaan(sb, { tabel: "blog", id: data.id });
   revalidatePath("/blog");
   if (!id) redirect(`/blog/${data.id}?nieuw=1`);
   return { ok: true, melding: (status === "gepubliceerd" ? "Staat online" : "Concept bewaard") + engels, opgeslagen: new Date().toISOString(), id: data.id };

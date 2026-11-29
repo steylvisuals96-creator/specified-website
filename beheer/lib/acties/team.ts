@@ -39,7 +39,7 @@ export async function slaTeamlidOp(_: Resultaat, fd: FormData): Promise<Resultaa
   if (error || !data) return { ok: false, melding: dbFout(error) };
 
   await verversWebsite(["/"]);
-  const engels = vertaalNaOpslaan(sb, { tabel: "team", id: data.id });
+  const engels = await vertaalNaOpslaan(sb, { tabel: "team", id: data.id });
   revalidatePath("/team");
   if (!id) redirect(`/team/${data.id}?nieuw=1`);
   return { ok: true, melding: `Opgeslagen${engels}`, opgeslagen: new Date().toISOString(), id: data.id };

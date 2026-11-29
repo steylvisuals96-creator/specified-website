@@ -66,7 +66,7 @@ export async function slaVacatureOp(_: Resultaat, fd: FormData): Promise<Resulta
   if (internFout) return { ok: false, melding: "De vacature is opgeslagen, het interne salarisveld niet." };
 
   await verversWebsite(["/", "/vacatures", `/vacatures/${slug}`]);
-  const engels = vertaalNaOpslaan(sb, { tabel: "vacatures", id: vacatureId! });
+  const engels = await vertaalNaOpslaan(sb, { tabel: "vacatures", id: vacatureId! });
   revalidatePath("/vacatures");
   revalidatePath("/");
   if (!id) redirect(`/vacatures/${vacatureId}?nieuw=1`);

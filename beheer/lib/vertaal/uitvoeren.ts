@@ -5,7 +5,7 @@ import { paginaSchema } from "../paginas-server";
 import { verversWebsite, WEBSITE_URL } from "../website";
 import { homepageMet, homepageVelden, paginaVelden, rijVelden, type Engels, type Tabel } from "./bronnen";
 import { plan, vertaalVelden, type Bron, type Veld } from "./kern";
-import { openaiVertaler, vertaalSleutel } from "./openai";
+import { gatewayVertaler, VertaalFout, vertaalSleutel } from "./gateway";
 
 type Obj = Record<string, unknown>;
 type Taak = { velden: Veld[]; bron: Bron; bewaar: (waarden: Obj, wis: string[], bron: Bron) => Promise<void>; paden: string[]; naam: string };
@@ -101,7 +101,7 @@ async function paginaTaak(sb: SupabaseClient, sleutel: string, rijen?: PaginaRij
 /** Vertaalt wat veranderd is en bewaart het. Geeft terug hoeveel velden er nieuw Engels kregen. */
 async function voerUit(taak: Taak, sleutel: string): Promise<number> {
   const { nodig, wis, bron } = plan(taak.velden, taak.bron);
-  const { waarden, klaar } = nodig.length ? await vertaalVelden(nodig, openaiVertaler(sleutel)) : { waarden: {}, klaar: {} };
+  const { waarden, klaar } = nodig.length ? await vertaalVelden(nodig, gatewayVertaler(sleutel)) : { waarden: {}, klaar: {} };
   const nieuweBron = { ...bron, ...klaar };
   if (!wis.length && !Object.keys(waarden).length && JSON.stringify(nieuweBron) === JSON.stringify(taak.bron)) return 0;
   await taak.bewaar(waarden, wis, nieuweBron);
@@ -121,9 +121,9 @@ async function taakVoor(sb: SupabaseClient, wat: Wat): Promise<Taak | null> {
  * Na het opslaan, zonder het opslaan op te houden of te laten mislukken.
  * Geeft de toevoeging voor de melding in de opslaanbalk terug.
  */
-export function vertaalNaOpslaan(sb: SupabaseClient, wat: Wat): string {
-  const sleutel = vertaalSleutel();
-  // Zonder sleutel staat het vertalen uit; de redactie hoeft daar niets van te merken.
+export async function vertaalNaOpslaan(sb: SupabaseClient, wat: Wat): Promise<string> {
+  const sleutel = await vertaalSleutel();
+  // Zonder toegang (lokaal) staat het vertalen uit; de redactie hoeft daar niets van te merken.
   if (!sleutel) return "";
   after(async () => {
     try {
@@ -160,6 +160,7 @@ export async function werkAchterstandWeg(sb: SupabaseClient, beheerder: boolean,
   const start = Date.now();
   let gelukt = 0;
   let mislukt = 0;
+  let reden = "";
   const taken = await achterstand(sb, beheerder);
   for (const taak of taken) {
     if (Date.now() - start > 200_000) break;
@@ -168,8 +169,9 @@ export async function werkAchterstandWeg(sb: SupabaseClient, beheerder: boolean,
       gelukt++;
     } catch (fout) {
       console.error("Vertalen mislukt:", fout instanceof Error ? fout.message : "onbekende fout");
+      if (fout instanceof VertaalFout) reden = fout.message;
       if (++mislukt >= 3) break;
     }
   }
-  return { gelukt, mislukt, over: taken.length - gelukt };
+  return { gelukt, mislukt, reden, over: taken.length - gelukt };
 }

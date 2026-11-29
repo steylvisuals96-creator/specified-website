@@ -160,16 +160,16 @@ Op 2026-11-16 is de goedgekeurde SEO-migratie uitgevoerd op het Supabase-product
 
 ### Automatisch vertalen (2026-11-29)
 
-Wens Sam: wat je in het Nederlands wijzigt, komt vanzelf in het Engels, voor alles (homepage, doorklikpagina's, menu, formulieren, vacatures, blog en teamteksten). Gebouwd en op productie klaargezet; **vertaalt nog niets zolang de vertaalsleutel ontbreekt** (`VERTAAL_OPENAI_API_KEY` of `SEO_OPENAI_API_KEY` in het Vercel-project van het beheer).
+Wens Sam: wat je in het Nederlands wijzigt, komt vanzelf in het Engels, voor alles (homepage, doorklikpagina's, menu, formulieren, vacatures, blog en teamteksten). Loopt sinds 2026-11-29 via **Vercel AI Gateway** (`openai/gpt-6.1-terra`, `beheer/lib/vertaal/gateway.ts`) op het maandelijkse gratis tegoed van 5 dollar (wens Sam). Geen sleutel nodig: op Vercel meldt het beheer zich aan met het token van het project. **Koop geen AI Gateway-tegoed bij**, dan vervalt het gratis tegoed. Vercel kan een betaalmethode in het team vragen voor het gratis tegoed.
 
-- Opslaan in het Nederlands slaat eerst op; het Engels volgt na het antwoord (`after()`), zodat opslaan nooit wacht of mislukt door de vertaler. Met sleutel zegt de opslaanbalk "Engels volgt"; zonder sleutel merkt de redactie niets.
+- Opslaan in het Nederlands slaat eerst op; het Engels volgt na het antwoord (`after()`), zodat opslaan nooit wacht of mislukt door de vertaler. De opslaanbalk zegt "Engels volgt"; lokaal, zonder toegang tot de gateway, gebeurt er niets.
 - Alleen gewijzigde velden worden opnieuw vertaald. Per veld wordt een vingerafdruk van de Nederlandse tekst bewaard; Engels dat met de hand verbeterd is, blijft tot het Nederlands van dat veld verandert. Nederlands terug leeg of standaard haalt de Engelse aanpassing weg.
 - Pagina's en homepage schrijven in de bestaande rijen `en:<sleutel>`. Vacatures, blog en team hebben een kolom `en` (migratie `20261129_02_automatisch_vertalen.sql`, toegepast); het opslaan van alleen een vertaling geeft geen logregel en verandert de datum "gewijzigd" niet. De website toont per veld het Engels en anders het Nederlands (`lib/engels.ts`).
-- Vacatures, artikels en teamleden hebben onderaan een blok **Engelse versie** om na te kijken en te verbeteren. Met sleutel toont het overzicht hoeveel teksten achterlopen, met de knop "Engels bijwerken" (ook voor bestaande inhoud en na een mislukte vertaling).
-- Huisregels in de opdracht aan de vertaler (`beheer/lib/vertaal/openai.ts`): Amerikaans Engels, Engelstalige slogans en namen blijven, het acrostichon SPECIFIED houdt zijn beginletters (anders blijft het bestaande Engels staan).
+- Vacatures, artikels en teamleden hebben onderaan een blok **Engelse versie** om na te kijken en te verbeteren. Het overzicht toont hoeveel teksten achterlopen, met de knop "Engels bijwerken" (ook voor bestaande inhoud en na een mislukte vertaling).
+- Huisregels in de opdracht aan de vertaler (`beheer/lib/vertaal/gateway.ts`): Amerikaans Engels, Engelstalige slogans en namen blijven, het acrostichon SPECIFIED houdt zijn beginletters (anders blijft het bestaande Engels staan).
 - Een Engelse vacature of artikel met vertaling is voor zoekmachines een eigen pagina (canonical op `/en/...`); zonder vertaling blijft de Nederlandse de echte. Google for Jobs-gegevens staan alleen op de Nederlandse pagina.
 - Niet vertaald: juridische pagina's, SEO-titels van de SEO-bot en altteksten van beelden.
-- Getest met een nep-vertaler (velden herkennen, opgemaakte tekst, homepage en acrostichon), databasetriggers in een teruggedraaide transactie, typecheck en build van beide, en de schermen lokaal. Ook de hele weg na opslaan (ingelogd, lokaal, met een proefvertaler die de tekst ongewijzigd teruggeeft): velden bewaard onder de eigen sessie, geen logregel, daarna teruggezet. Nog niet getest: een echte vertaling door OpenAI.
+- Getest met een nep-vertaler (velden herkennen, opgemaakte tekst, homepage en acrostichon), databasetriggers in een teruggedraaide transactie, typecheck en build van beide, en de schermen lokaal. Ook de hele weg na opslaan (ingelogd, lokaal, met een proefvertaler die de tekst ongewijzigd teruggeeft): velden bewaard onder de eigen sessie, geen logregel, daarna teruggezet. Nog niet getest: een echte vertaling door de gateway.
 
 ### Doorklikpagina's bewerkbaar (2026-11-15)
 
@@ -250,7 +250,7 @@ Volledige handleiding: `cms/docs/MONITORING.md`.
 
 ### Omgevingsvariabelen
 
-Website: `NEXT_PUBLIC_CMS_URL` (optioneel), later `NEXT_PUBLIC_SITE_URL`; voor de formulieren `RESEND_API_KEY`, `FORMULIER_AAN`, `FORMULIER_VAN` en optioneel `FORMULIER_ANTWOORD`. Voor het nieuwe beheer: `NEXT_PUBLIC_DATABRON=supabase`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_BEHEER_URL` (zonder deze vertrouwt de site geen beheer als frame of beeldhost) en `VERVERS_GEHEIM`. CMS: `DATABASE_URI`, `PAYLOAD_SECRET`, `R2_*`, `EMAIL_WEBHOOK_SECRET`, `MAKE_SECRET`, Resend-sleutel. Beheer: zie `beheer/.env.example` (`SUPABASE_SECRET_KEY`, dezelfde `R2_*`, `WEBSITE_VERVERS_GEHEIM`, `MFA_VERPLICHT`, `VERTAAL_OPENAI_API_KEY` voor het automatisch vertalen). Waarden staan nooit in git of in dit document.
+Website: `NEXT_PUBLIC_CMS_URL` (optioneel), later `NEXT_PUBLIC_SITE_URL`; voor de formulieren `RESEND_API_KEY`, `FORMULIER_AAN`, `FORMULIER_VAN` en optioneel `FORMULIER_ANTWOORD`. Voor het nieuwe beheer: `NEXT_PUBLIC_DATABRON=supabase`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_BEHEER_URL` (zonder deze vertrouwt de site geen beheer als frame of beeldhost) en `VERVERS_GEHEIM`. CMS: `DATABASE_URI`, `PAYLOAD_SECRET`, `R2_*`, `EMAIL_WEBHOOK_SECRET`, `MAKE_SECRET`, Resend-sleutel. Beheer: zie `beheer/.env.example` (`SUPABASE_SECRET_KEY`, dezelfde `R2_*`, `WEBSITE_VERVERS_GEHEIM`, `MFA_VERPLICHT`). Waarden staan nooit in git of in dit document.
 
 - **SEO-bot**: Vercel Cron op `specified-beheer` (maandag om 07.00 UTC), een geheime Bearer-token en een unieke week in Supabase. Verbruik inschakelen en controleren zoals beschreven in `beheer/README.md`. Nieuwe tabellen en toegangsregels staan in migratie `20261115_06_seo_bot.sql`.
 
@@ -312,15 +312,14 @@ Website: `NEXT_PUBLIC_CMS_URL` (optioneel), later `NEXT_PUBLIC_SITE_URL`; voor d
 | Opmerkingen plaatsen in een eigen tabblad met een opslaanbalk; het frame in het beheer blijft als overzicht | Wens Sam (2026-11-28): site op ware grootte en een duidelijke opslaanbalk. Opslaan loopt via het beheer-tabblad, zodat de website geen login of schrijfrechten krijgt |
 | Revisies aanduiden door te klikken op de echte website in het beheer, niet in een schermafbeelding | Wens Sam (2026-11-28): opmerkingen zetten waar je klikt. De echte site toont de actuele stand op elke breedte; spelden hangen aan elementen zodat ze kloppen na wijzigingen |
 | Wekelijks SEO-onderzoek; AI-artikels eerst als concept | Teksten en bronnen blijven controleerbaar in het beheer; automatische metadata en betaalde covers zijn aparte opties |
-| Engels automatisch uit het Nederlands via OpenAI, meteen online, met een handmatige correctie die blijft staan | Wens Sam (2026-11-29, "alles meteen"); zelfde leverancier als de SEO-bot, en huisregels (slogans, acrostichon) zijn mee te geven. DeepL en een knop vóór publicatie afgewogen |
+| Engels automatisch uit het Nederlands via Vercel AI Gateway (gratis maandtegoed), meteen online, met een handmatige correctie die blijft staan | Wens Sam (2026-11-29, "alles meteen"); geen apart account of sleutel, en huisregels (slogans, acrostichon) zijn mee te geven. DeepL en een knop vóór publicatie afgewogen |
 
 ---
 
 ## 8. Open punten
 
 **Automatisch vertalen (2026-11-29)**
-- [ ] Sam: OpenAI-sleutel aanmaken en als `VERTAAL_OPENAI_API_KEY` in het Vercel-project van het beheer zetten, dan opnieuw deployen.
-- [ ] Daarna op het overzicht "Engels bijwerken" klikken (bestaande vacatures, artikels, teamteksten en homepage) en de eerste vertalingen nalezen, ook door Simon.
+- [ ] Na de deploy op het overzicht "Engels bijwerken" klikken (bestaande vacatures, artikels, teamteksten en homepage) en de eerste vertalingen nalezen, ook door Simon.
 
 **Beheer in de nieuwe look (2026-11-28)**
 - Ingelogd nagelopen op 2026-11-29: alle pagina's op desktop (licht en donker), en alle pagina's als telefoon (375 px, in het browserpaneel van de app, ingelogd): nergens horizontale overflow. Tabellen (vacatures, blog, logboek, SEO, overzicht) zijn op de telefoon gestapelde rijen in plaats van zijwaarts scrollen. Het kruimelpad toonde bij Seizoensthema nog "Terug naar overzicht"; opgelost.
@@ -458,7 +457,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-11-29 10:53_
+_Bijgewerkt: 2026-11-29 14:23_
 
 ### Nog niet op main
 
@@ -470,6 +469,7 @@ _Bijgewerkt: 2026-11-29 10:53_
 
 **2026-11-29**
 
+- website: Draaiboek: wijzigingslog bijgewerkt (`50e743a`)
 - website: Draaiboek: opslaan en vertalen getest met proefvertaler (`0b8b2cf`)
 - website: Vertalen: overzicht sneller, stil zonder sleutel, Engelse adressen in de sitemap (`d1c8b29`)
 - website: Automatisch vertalen van Nederlands naar Engels (pagina's, vacatures, blog, team) (`c0197c2`)

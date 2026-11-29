@@ -4,7 +4,7 @@ import { isBeheerder, vereisSessie } from "@/lib/sessie";
 import { artikels, ontbreekt, opDeSite, vacatures } from "@/lib/data";
 import { STATUS as REVISIESTATUS } from "@/lib/revisies";
 import { supabaseServer } from "@/lib/supabase/server";
-import { vertaalSleutel } from "@/lib/vertaal/openai";
+import { vertaalSleutel } from "@/lib/vertaal/gateway";
 import { achterstand } from "@/lib/vertaal/uitvoeren";
 
 const TZ = "Europe/Brussels";
@@ -44,7 +44,7 @@ export default async function Overzicht() {
       : Promise.resolve({ data: null }),
     beheerder ? sb.from("profielen").select("id, naam") : Promise.resolve({ data: null }),
     // Alleen als het vertalen aanstaat.
-    vertaalSleutel() ? achterstand(sb, beheerder).catch(() => []) : Promise.resolve([]),
+    vertaalSleutel().then((s) => (s ? achterstand(sb, beheerder).catch(() => []) : [])),
   ]);
 
   const open = vac.filter((v) => opDeSite(v) && v.status === "actief");

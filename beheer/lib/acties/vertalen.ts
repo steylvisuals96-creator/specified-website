@@ -8,17 +8,17 @@ import { schoonDocument } from "../richtekst";
 import { verversWebsite } from "../website";
 import { RIJ_VELDEN, type Engels, type Tabel } from "../vertaal/bronnen";
 import { isLeeg, vingerafdruk, type Waarde } from "../vertaal/kern";
-import { vertaalSleutel } from "../vertaal/openai";
+import { vertaalSleutel } from "../vertaal/gateway";
 import { werkAchterstandWeg } from "../vertaal/uitvoeren";
 
 /** Alles wat achterloopt in één keer in het Engels bijwerken (knop op het overzicht). */
 export async function werkEngelsBij(): Promise<Resultaat> {
   const s = await vereisSessie();
-  const sleutel = vertaalSleutel();
-  if (!sleutel) return { ok: false, melding: "De vertaalsleutel ontbreekt nog." };
-  const { gelukt, mislukt, over } = await werkAchterstandWeg(await supabaseServer(), isBeheerder(s), sleutel);
+  const sleutel = await vertaalSleutel();
+  if (!sleutel) return { ok: false, melding: "Vertalen kan hier niet: geen toegang tot de AI Gateway." };
+  const { gelukt, mislukt, reden, over } = await werkAchterstandWeg(await supabaseServer(), isBeheerder(s), sleutel);
   revalidatePath("/");
-  if (mislukt) return { ok: false, melding: `${gelukt} bijgewerkt, ${mislukt} mislukt. Probeer het straks opnieuw.` };
+  if (mislukt) return { ok: false, melding: `${gelukt} bijgewerkt, ${mislukt} mislukt. ${reden || "Probeer het straks opnieuw."}` };
   return { ok: true, melding: over ? `${gelukt} bijgewerkt, nog ${over} te gaan. Klik nog eens.` : "Het Engels is bij." };
 }
 

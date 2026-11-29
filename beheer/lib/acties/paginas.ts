@@ -31,7 +31,7 @@ export async function slaPaginaOp(_: Resultaat, fd: FormData): Promise<Resultaat
   // Gedeelde lijsten staan op meerdere pagina's: die allemaal verversen.
   const paden = overal ? ["layout"] : sleutel === "algemeen" ? schema.map((p) => p.pad).filter((p): p is string => Boolean(p)) : def.pad ? [def.pad] : [];
   await verversWebsite(paden);
-  const engels = taal === "nl" ? vertaalNaOpslaan(sb, { pagina: sleutel }) : "";
+  const engels = taal === "nl" ? await vertaalNaOpslaan(sb, { pagina: sleutel }) : "";
   revalidatePath(`/paginas/${sleutel}`);
   revalidatePath(metTaal("/paginas", taal));
   return { ok: true, melding: `Staat online${engels}`, opgeslagen: new Date().toISOString() };

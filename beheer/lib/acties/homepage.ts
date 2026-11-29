@@ -33,7 +33,7 @@ export async function slaHomepageOp(_: Resultaat, fd: FormData): Promise<Resulta
 
   // Contact en footer staan op elke pagina.
   await verversWebsite([taal === "nl" ? "/" : `/${taal}`, "layout"]);
-  const engels = taal === "nl" ? vertaalNaOpslaan(sb, { pagina: "homepage" }) : "";
+  const engels = taal === "nl" ? await vertaalNaOpslaan(sb, { pagina: "homepage" }) : "";
   revalidatePath("/homepage");
   // Sinds de overstap (2026-11-15) leest de website uit Supabase: opslaan is meteen online.
   return { ok: true, melding: `Staat online${engels}`, opgeslagen: new Date().toISOString() };
