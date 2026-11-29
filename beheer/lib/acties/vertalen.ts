@@ -8,20 +8,19 @@ import { schoonDocument } from "../richtekst";
 import { verversWebsite } from "../website";
 import { RIJ_VELDEN, type Engels, type Tabel } from "../vertaal/bronnen";
 import { engelsGewijzigd, isLeeg, vingerafdruk, type Veld, type Waarde } from "../vertaal/kern";
-import { gebruiktModel, vertaalSleutel } from "../vertaal/gateway";
+import { vertaalSleutel } from "../vertaal/gateway";
 import { terugNaOpslaan, werkAchterstandWeg } from "../vertaal/uitvoeren";
 
 /** Alles wat achterloopt in één keer in het Engels bijwerken (knop op het overzicht). */
 export async function werkEngelsBij(): Promise<Resultaat> {
   const s = await vereisSessie();
   const sleutel = await vertaalSleutel();
-  if (!sleutel) return { ok: false, melding: "Vertalen kan hier niet: geen toegang tot de AI Gateway." };
-  const { gelukt, mislukt, reden, over } = await werkAchterstandWeg(await supabaseServer(), isBeheerder(s), sleutel);
+  if (!sleutel) return { ok: false, melding: "Vertalen kan hier niet." };
+  // Geen technische details in de melding: de redactie hoeft die niet te zien (ze staan in de serverlog).
+  const { gelukt, mislukt, over } = await werkAchterstandWeg(await supabaseServer(), isBeheerder(s), sleutel);
   revalidatePath("/");
-  if (mislukt) return { ok: false, melding: `${gelukt} bijgewerkt, ${mislukt} mislukt. ${reden || "Probeer het straks opnieuw."}` };
-  const { model, geweigerd } = gebruiktModel();
-  const met = model ? ` Model: ${model}.${geweigerd ? ` Niet beschikbaar: ${geweigerd}.` : ""}` : "";
-  return { ok: true, melding: (over ? `${gelukt} bijgewerkt, nog ${over} te gaan. Klik nog eens.` : "Het Engels is bij.") + met };
+  if (mislukt) return { ok: false, melding: `${gelukt} bijgewerkt, ${mislukt} niet gelukt. Probeer het straks opnieuw.` };
+  return { ok: true, melding: over ? `${gelukt} bijgewerkt, nog ${over} te gaan. Klik nog eens.` : "Het Engels is bij." };
 }
 
 /** Met de hand verbeterd Engels van een vacature, artikel of teamlid. */

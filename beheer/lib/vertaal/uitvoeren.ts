@@ -5,7 +5,7 @@ import { paginaSchema } from "../paginas-server";
 import { verversWebsite, WEBSITE_URL } from "../website";
 import { homepageMet, homepageVelden, paginaVelden, rijVelden, type Engels, type Tabel } from "./bronnen";
 import { plan, vast, vertaalVelden, vingerafdruk, type Bron, type Veld } from "./kern";
-import { gatewayVertaler, gebruiktModel, VertaalFout, vertaalSleutel } from "./gateway";
+import { gatewayVertaler, gebruiktModel, vertaalSleutel } from "./gateway";
 
 type Obj = Record<string, unknown>;
 type Taak = { velden: Veld[]; bron: Bron; bewaar: (waarden: Obj, wis: string[], bron: Bron) => Promise<void>; paden: string[]; naam: string };
@@ -229,7 +229,6 @@ export async function werkAchterstandWeg(sb: SupabaseClient, beheerder: boolean,
   const start = Date.now();
   let gelukt = 0;
   let mislukt = 0;
-  let reden = "";
   const taken = await achterstand(sb, beheerder);
   for (const taak of taken) {
     if (Date.now() - start > 200_000) break;
@@ -238,9 +237,8 @@ export async function werkAchterstandWeg(sb: SupabaseClient, beheerder: boolean,
       gelukt++;
     } catch (fout) {
       console.error("Vertalen mislukt:", fout instanceof Error ? fout.message : "onbekende fout");
-      if (fout instanceof VertaalFout) reden = fout.message;
       if (++mislukt >= 3) break;
     }
   }
-  return { gelukt, mislukt, reden, over: taken.length - gelukt };
+  return { gelukt, mislukt, over: taken.length - gelukt };
 }

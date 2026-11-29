@@ -31,7 +31,7 @@ let werkend: string | undefined;
 /** Waarom sterkere modellen overgeslagen werden. */
 const geweigerd = new Map<string, string>();
 
-/** Welk model het laatst antwoordde, en wat ervoor geweigerd werd. */
+/** Welk model het laatst antwoordde, en wat ervoor geweigerd werd (voor de log en de kolom `en`, niet voor het scherm). */
 export const gebruiktModel = () => ({
   model: werkend,
   geweigerd: [...geweigerd].map(([model, reden]) => `${model} (${reden})`).join(", "),
@@ -42,7 +42,7 @@ export async function vertaalSleutel(): Promise<string | null> {
   return process.env.AI_GATEWAY_API_KEY?.trim() || (await headers()).get("x-vercel-oidc-token") || process.env.VERCEL_OIDC_TOKEN?.trim() || null;
 }
 
-/** Een fout met een uitleg die de redactie mag zien. */
+/** Een fout met uitleg voor de serverlog. */
 export class VertaalFout extends Error {}
 
 const uitleg = (status: number, soort: string) =>
@@ -120,7 +120,7 @@ async function vraag<T>(model: string, sleutel: string, v: Verzoek): Promise<T> 
   });
   if (!antwoord.ok) {
     const fout = (await antwoord.json().catch(() => null)) as { error?: { type?: string; message?: string } } | null;
-    // De uitleg van Vercel erbij: alleen zichtbaar voor ingelogde redactie.
+    // De uitleg van Vercel erbij, voor de log.
     const bericht = fout?.error?.message?.slice(0, 300);
     const soort = fout?.error?.type ?? "";
     // Dit model mag of kan niet; een ander misschien wel.
@@ -143,7 +143,7 @@ export async function gatewayJson<T>(sleutel: string, verzoek: Verzoek): Promise
   for (const model of werkend ? [werkend] : MODELLEN) {
     try {
       const uit = await vraag<T>(model, sleutel, verzoek);
-      if (werkend !== model) console.log("AI Gateway model:", model);
+      if (werkend !== model) console.log("AI Gateway model:", model, gebruiktModel().geweigerd ? `| geweigerd: ${gebruiktModel().geweigerd}` : "");
       werkend = model;
       return uit;
     } catch (fout) {
