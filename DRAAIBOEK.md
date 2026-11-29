@@ -469,6 +469,7 @@ _Bijgewerkt: 2026-11-29 14:23_
 
 **2026-11-29**
 
+- website: Vertalen via Vercel AI Gateway (gratis maandtegoed, geen sleutel nodig op Vercel) (`ba25b4b`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`50e743a`)
 - website: Draaiboek: opslaan en vertalen getest met proefvertaler (`0b8b2cf`)
 - website: Vertalen: overzicht sneller, stil zonder sleutel, Engelse adressen in de sitemap (`d1c8b29`)
