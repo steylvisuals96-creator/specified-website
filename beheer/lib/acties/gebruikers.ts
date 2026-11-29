@@ -18,7 +18,7 @@ const linkVan = (hash: string, type: "invite" | "recovery") => `${BEHEER_URL}/au
  */
 export async function uitnodigen(_: LinkResultaat, fd: FormData): Promise<LinkResultaat> {
   await vereisBeheerder();
-  if (!adminIngesteld()) return { ok: false, melding: "SUPABASE_SECRET_KEY ontbreekt in de instellingen van het beheer." };
+  if (!adminIngesteld()) return { ok: false, melding: "Dit is even niet mogelijk. Laat het SteylVisuals weten." };
 
   const naam = tekst(fd, "naam", 80);
   const email = tekst(fd, "email", 200).toLowerCase();
@@ -47,7 +47,7 @@ export async function uitnodigen(_: LinkResultaat, fd: FormData): Promise<LinkRe
 /** Nieuwe inloglink voor wie zijn wachtwoord kwijt is. */
 export async function nieuweLink(_: LinkResultaat, fd: FormData): Promise<LinkResultaat> {
   const ik = await vereisBeheerder();
-  if (!adminIngesteld()) return { ok: false, melding: "SUPABASE_SECRET_KEY ontbreekt in de instellingen van het beheer." };
+  if (!adminIngesteld()) return { ok: false, melding: "Dit is even niet mogelijk. Laat het SteylVisuals weten." };
   const id = uuidOfNull(tekst(fd, "id", 40));
   if (!id) return { ok: false, melding: "Onbekende gebruiker." };
 

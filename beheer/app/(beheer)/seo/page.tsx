@@ -4,7 +4,7 @@ import Paginakop from "@/components/Paginakop";
 import SeoBeslissen from "@/components/SeoBeslissen";
 import { wanneer } from "@/lib/data";
 import { seoConfig, type Rapport } from "@/lib/seo/config";
-import { vereisBeheerder } from "@/lib/sessie";
+import { vereisBeheerder, zietTechniek } from "@/lib/sessie";
 import { supabaseServer } from "@/lib/supabase/server";
 import { r2Ingesteld } from "@/lib/r2";
 
@@ -39,7 +39,7 @@ const decimaal = new Intl.NumberFormat("nl-BE", { maximumFractionDigits: 1 });
 const procent = new Intl.NumberFormat("nl-BE", { style: "percent", maximumFractionDigits: 1 });
 
 export default async function Seo({ searchParams }: { searchParams: Promise<{ melding?: string }> }) {
-  await vereisBeheerder();
+  const techniek = zietTechniek(await vereisBeheerder());
   const { melding } = await searchParams;
   const config = seoConfig();
   const sb = await supabaseServer();
@@ -58,15 +58,15 @@ export default async function Seo({ searchParams }: { searchParams: Promise<{ me
         <p className="stil mt-1 text-sm">
           {config.automatisch ? "De bot mag metadata automatisch toepassen." : "Een beheerder beoordeelt de metadata."}
           {" "}Blogartikels komen binnen als concept.
-          {" "}{config.beeld && r2Ingesteld() ? "AI-covers staan aan." : "AI-covers staan uit of de opslag is nog niet ingesteld."}
+          {techniek && <>{" "}{config.beeld && r2Ingesteld() ? "AI-covers staan aan." : "AI-covers staan uit of de opslag is nog niet ingesteld."}</>}
         </p>
-        {config.ontbreekt.length > 0 && <p className="stil mt-2 text-sm">Nog te koppelen: {config.ontbreekt.join(", ")}.</p>}
+        {techniek && config.ontbreekt.length > 0 && <p className="stil mt-2 text-sm">Nog te koppelen: {config.ontbreekt.join(", ")}.</p>}
       </section>
 
       <section aria-labelledby="seo-rondes">
         <h2 id="seo-rondes" className="text-3xl mb-3">SEO-rondes</h2>
         {error ? (
-          <p role="status" className="stil">De SEO-rondes zijn niet beschikbaar. Controleer of de SEO-migratie is uitgevoerd in Supabase.</p>
+          <p role="status" className="stil">De SEO-rondes zijn niet beschikbaar.{techniek && " Controleer of de SEO-migratie is uitgevoerd in Supabase."}</p>
         ) : !data.length ? (
           <p className="stil">Hier verschijnt het verslag van de eerste ronde met de gevonden bronnen en voorstellen.</p>
         ) : (
@@ -88,7 +88,7 @@ export default async function Seo({ searchParams }: { searchParams: Promise<{ me
                         {rapport.cover && <span className="stil text-sm">Met AI-cover</span>}
                       </div>
                     )}
-                    {!!rapport.meldingen?.length && <ul className="list-disc pl-5 space-y-1 stil text-sm">
+                    {techniek && !!rapport.meldingen?.length && <ul className="list-disc pl-5 space-y-1 stil text-sm">
                       {rapport.meldingen.map((tekst) => <li key={tekst}>{tekst}</li>)}
                     </ul>}
                     {!!rapport.signalen?.length && (

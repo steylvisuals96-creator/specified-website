@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { huidigeSessie } from "@/lib/sessie";
+import { huidigeSessie, zietTechniek } from "@/lib/sessie";
 import { supabaseServer } from "@/lib/supabase/server";
 import { r2Ingesteld, verwijderBestand, zetBestand } from "@/lib/r2";
 
@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
   }
   const s = await huidigeSessie();
   if (!s || s.tweestapNodig) return NextResponse.json({ fout: "Je bent niet (meer) ingelogd." }, { status: 401 });
-  if (!r2Ingesteld()) return NextResponse.json({ fout: "De mediaopslag (R2) is nog niet ingesteld." }, { status: 503 });
+  if (!r2Ingesteld()) return NextResponse.json({ fout: zietTechniek(s) ? "De mediaopslag (R2) is nog niet ingesteld." : "Uploaden is even niet mogelijk. Laat het SteylVisuals weten." }, { status: 503 });
 
   const fd = await req.formData().catch(() => null);
   const bestand = fd?.get("bestand");

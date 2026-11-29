@@ -13,7 +13,7 @@ import type { Engels, Tabel, VeldVanRij } from "@/lib/vertaal/bronnen";
  * verbeteren. Wat je hier aanpast blijft staan zolang het Nederlands van dat
  * veld niet verandert.
  */
-export default function EngelsPaneel({ tabel, id, velden, en }: { tabel: Tabel; id: string; velden: VeldVanRij[]; en?: Engels }) {
+export default function EngelsPaneel({ tabel, id, velden, en, model }: { tabel: Tabel; id: string; velden: VeldVanRij[]; en?: Engels; /** Alleen meegegeven voor SteylVisuals. */ model?: string }) {
   const [staat, actie] = useActionState(slaEngelsOp, LEEG);
   const waarden = en?.velden ?? {};
   const heeft = Object.keys(waarden).length > 0;
@@ -26,6 +26,7 @@ export default function EngelsPaneel({ tabel, id, velden, en }: { tabel: Tabel; 
         <span className="label" data-toon={heeft ? "goed" : "let-op"}>
           {heeft ? "Vertaald" : "Nog niet vertaald"}
         </span>
+        {model && <span className="etiket">Model: {model}</span>}
         <p className="veld-hint !mt-0">
           Wordt automatisch ingevuld als je het Nederlands opslaat. Wat je hier verbetert, blijft staan tot het Nederlands van dat veld verandert. Maak een veld leeg om het opnieuw te laten vertalen.
         </p>

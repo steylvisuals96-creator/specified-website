@@ -2,25 +2,29 @@
 
 import { revalidatePath } from "next/cache";
 import { supabaseServer } from "../supabase/server";
-import { isBeheerder, vereisSessie } from "../sessie";
+import { isBeheerder, vereisSessie, zietTechniek } from "../sessie";
 import { dbFout, tekst, uuidOfNull, type Resultaat } from "../formulier";
 import { schoonDocument } from "../richtekst";
 import { verversWebsite } from "../website";
 import { RIJ_VELDEN, type Engels, type Tabel } from "../vertaal/bronnen";
 import { engelsGewijzigd, isLeeg, vingerafdruk, type Veld, type Waarde } from "../vertaal/kern";
-import { vertaalSleutel } from "../vertaal/gateway";
+import { gebruiktModel, vertaalSleutel } from "../vertaal/gateway";
 import { terugNaOpslaan, werkAchterstandWeg } from "../vertaal/uitvoeren";
 
 /** Alles wat achterloopt in één keer in het Engels bijwerken (knop op het overzicht). */
 export async function werkEngelsBij(): Promise<Resultaat> {
   const s = await vereisSessie();
   const sleutel = await vertaalSleutel();
-  if (!sleutel) return { ok: false, melding: "Vertalen kan hier niet." };
-  // Geen technische details in de melding: de redactie hoeft die niet te zien (ze staan in de serverlog).
-  const { gelukt, mislukt, over } = await werkAchterstandWeg(await supabaseServer(), isBeheerder(s), sleutel);
+  if (!sleutel) return { ok: false, melding: zietTechniek(s) ? "Vertalen kan hier niet: geen toegang tot de AI Gateway." : "Vertalen kan hier niet." };
+  const { gelukt, mislukt, reden, over } = await werkAchterstandWeg(await supabaseServer(), isBeheerder(s), sleutel);
   revalidatePath("/");
-  if (mislukt) return { ok: false, melding: `${gelukt} bijgewerkt, ${mislukt} niet gelukt. Probeer het straks opnieuw.` };
-  return { ok: true, melding: over ? `${gelukt} bijgewerkt, nog ${over} te gaan. Klik nog eens.` : "Het Engels is bij." };
+  const { model, geweigerd } = gebruiktModel();
+  // Model en foutcodes alleen voor SteylVisuals.
+  const techniek = zietTechniek(s)
+    ? [model && `Model: ${model}.`, geweigerd && `Niet beschikbaar: ${geweigerd}.`, reden].filter(Boolean).map((t) => ` ${t}`).join("")
+    : "";
+  if (mislukt) return { ok: false, melding: `${gelukt} bijgewerkt, ${mislukt} niet gelukt. Probeer het straks opnieuw.${techniek}` };
+  return { ok: true, melding: (over ? `${gelukt} bijgewerkt, nog ${over} te gaan. Klik nog eens.` : "Het Engels is bij.") + techniek };
 }
 
 /** Met de hand verbeterd Engels van een vacature, artikel of teamlid. */

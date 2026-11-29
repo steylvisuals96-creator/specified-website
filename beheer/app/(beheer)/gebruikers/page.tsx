@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Paginakop from "@/components/Paginakop";
 import { GebruikerRij, Uitnodigen } from "@/components/Gebruikers";
-import { vereisBeheerder } from "@/lib/sessie";
+import { vereisBeheerder, zietTechniek } from "@/lib/sessie";
 import { adminIngesteld, supabaseServer } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Gebruikers" };
@@ -16,7 +16,9 @@ export default async function Gebruikers() {
     <>
       <Paginakop titel="Gebruikers" accent={`${lijst.length} met toegang`} vul={20} uitleg="Wie in dit beheer mag. Elk account kan tweestapslogin aanzetten bij Account." />
       {!adminIngesteld() && (
-        <p className="glas px-5 py-4 mb-5 stil">Accounts aanmaken kan pas als SUPABASE_SECRET_KEY in de instellingen van het beheer staat.</p>
+        <p className="glas px-5 py-4 mb-5 stil">
+          {zietTechniek(s) ? "Accounts aanmaken kan pas als SUPABASE_SECRET_KEY in de instellingen van het beheer staat." : "Accounts aanmaken is even niet mogelijk. Laat het SteylVisuals weten."}
+        </p>
       )}
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] items-start">
         <section className="paneel">

@@ -18,6 +18,12 @@ export type Sessie = {
 
 export const isBeheerder = (s: Pick<Sessie, "rol">) => s.rol === "creator" || s.rol === "beheerder";
 
+/**
+ * Technische details (modelnamen, foutcodes, ontbrekende instellingen) zijn
+ * alleen voor SteylVisuals (rol creator). De klant krijgt een gewone zin.
+ */
+export const zietTechniek = (s: Pick<Sessie, "rol">) => s.rol === "creator";
+
 type Stand =
   | { soort: "uit" }
   | { soort: "code" } // wachtwoord klopt, code uit de app ontbreekt nog

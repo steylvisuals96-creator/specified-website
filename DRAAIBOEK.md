@@ -184,7 +184,7 @@ Wens Sam: wat je in het Nederlands wijzigt, komt vanzelf in het Engels, voor all
 - Alleen gewijzigde velden worden opnieuw vertaald. Per veld wordt een vingerafdruk van de Nederlandse tekst bewaard; Engels dat met de hand verbeterd is, blijft tot het Nederlands van dat veld verandert. Nederlands terug leeg of standaard haalt de Engelse aanpassing weg.
 - Pagina's en homepage schrijven in de bestaande rijen `en:<sleutel>`. Vacatures, blog en team hebben een kolom `en` (migratie `20261129_02_automatisch_vertalen.sql`, toegepast); het opslaan van alleen een vertaling geeft geen logregel en verandert de datum "gewijzigd" niet. De website toont per veld het Engels en anders het Nederlands (`lib/engels.ts`).
 - Vacatures, artikels en teamleden hebben bovenaan de tabbladen **Nederlands / English**, zoals de pagina's; in English kijk je na en verbeter je (wens Sam, 2026-11-29; eerst stond dit als uitklapblok onder het formulier). Wisselen met niet opgeslagen wijzigingen vraagt bevestiging. Het overzicht toont hoeveel teksten achterlopen, met de knop "Engels bijwerken" (ook voor bestaande inhoud en na een mislukte vertaling).
-- **Model (2026-11-29):** eerst `anthropic/claude-sonnet-5.5` (wens Sam), dan `gemini-3.8-flash`, `gpt-5.4` en de goedkopere; wat het gratis tegoed weigert, wordt overgeslagen. Het gebruikte model staat in de kolom `en` en in de serverlog, niet op het scherm (wens Sam, 2026-11-29: Tom en Simon hoeven geen modellen of foutcodes te zien). Geprobeerd op 2026-11-29: `claude-sonnet-5.5`, `gemini-3.8-flash`, `gpt-5.4` en `gpt-5.4-mini` geven 403 op het gratis tegoed; de vertaling loopt met `openai/gpt-5-mini`. Alle bestaande teksten daarmee opnieuw vertaald; de twee fouten die overbleven ("specialised" in het recruitmentartikel en "(burgerlijk ingenieur)" bij Civil Engineer) zijn rechtgezet. Britse spelling wordt na het vertalen automatisch rechtgezet (`amerikaans()` in `beheer/lib/vertaal/kern.ts`). Woordenlijst na nalezen: resume, job opening, Belgische ingenieursdiploma's, volledige zinnen.
+- **Model (2026-11-29):** eerst `anthropic/claude-sonnet-5.5` (wens Sam), dan `gemini-3.8-flash`, `gpt-5.4` en de goedkopere; wat het gratis tegoed weigert, wordt overgeslagen. Modelnaam en geweigerde modellen zijn alleen zichtbaar voor de rol creator. Geprobeerd op 2026-11-29: `claude-sonnet-5.5`, `gemini-3.8-flash`, `gpt-5.4` en `gpt-5.4-mini` geven 403 op het gratis tegoed; de vertaling loopt met `openai/gpt-5-mini`. Alle bestaande teksten daarmee opnieuw vertaald; de twee fouten die overbleven ("specialised" in het recruitmentartikel en "(burgerlijk ingenieur)" bij Civil Engineer) zijn rechtgezet. Britse spelling wordt na het vertalen automatisch rechtgezet (`amerikaans()` in `beheer/lib/vertaal/kern.ts`). Woordenlijst na nalezen: resume, job opening, Belgische ingenieursdiploma's, volledige zinnen.
 - Huisregels in de opdracht aan de vertaler (`beheer/lib/vertaal/gateway.ts`): Amerikaans Engels, Engelstalige slogans en namen blijven, het acrostichon SPECIFIED houdt zijn beginletters (anders blijft het bestaande Engels staan).
 - Een Engelse vacature of artikel met vertaling is voor zoekmachines een eigen pagina (canonical op `/en/...`); zonder vertaling blijft de Nederlandse de echte. Google for Jobs-gegevens staan alleen op de Nederlandse pagina.
 - Niet vertaald: juridische pagina's, SEO-titels van de SEO-bot en altteksten van beelden.
@@ -204,6 +204,10 @@ Wens Sam: alle pagina's waar je naartoe klikt moeten bewerkbaar zijn. Eén syste
 - Nog niet bewerkbaar: privacy, cookies, disclaimer, toegankelijkheid en algemene voorwaarden (lange teksten, vragen een tekstverwerker). Een klik erop in het voorbeeld zegt dat.
 - **Vacatures met live voorbeeld** (2026-11-16): de vacaturepagina is een weergave (`components/paginas/VacatureWeergave.tsx`) die ook in `/voorbeeld/vacature` draait. Vanaf 1280 px staat de pagina naast het vacatureformulier en scrollt ze mee naar het veld (ook de tekstverwerker, titel, lijsten en kenmerken). Het salaris komt nooit in het voorbeeld. Live getest op 1440 px: klik in "Wat we bieden" scrolt het voorbeeld naar dat blok.
 - **Live getest** (2026-11-15, ingelogd als Sam): overzicht Pagina's, editor Voor bedrijven (typen in "Sectoren": voorbeeld scrolt mee en toont de tekst, niet opgeslagen), en een klik op "Neem contact op" in het voorbeeld opent de editor van Contact. Het voorbeeld schaalt niet meer als het op ware grootte past (scherper).
+
+### Technische meldingen alleen voor SteylVisuals (2026-11-29)
+
+Wens Sam: modelnamen, foutcodes en ontbrekende instellingen zijn alleen zichtbaar voor de rol **creator** (`zietTechniek` in `beheer/lib/sessie.ts`). Beheerders en redacteurs (Tom en Simon) krijgen een gewone zin. Geldt voor het vertalen, de SEO-bot (ontbrekende koppelingen, meldingen van een ronde), media en gebruikers. Nieuwe technische meldingen volgen dezelfde regel.
 
 ### Seizoensthema voor de website
 
@@ -494,7 +498,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-11-29 15:29_
+_Bijgewerkt: 2026-11-29 15:31_
 
 ### Nog niet op main
 
@@ -506,6 +510,7 @@ _Bijgewerkt: 2026-11-29 15:29_
 
 **2026-11-29**
 
+- website: Draaiboek: wijzigingslog bijgewerkt (`90f1a0e`)
 - website: Beheer: geen modelnamen of foutcodes van de vertaler op het scherm (`4b0ab12`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`ea44eed`)
 - website: Draaiboek: sterker vertaalmodel als open punt (`c6aa7ae`)
