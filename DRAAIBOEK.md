@@ -490,6 +490,7 @@ _Bijgewerkt: 2026-11-29 15:03_
 
 **2026-11-29**
 
+- website: Vertalen in beide richtingen: gewijzigd Engels ook naar het Nederlands (`fa2a021`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`2f51fc4`)
 - website: Beheer: Engelse versie van vacatures, blog en team in een eigen tab (`4f18904`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`fb7cae0`)
