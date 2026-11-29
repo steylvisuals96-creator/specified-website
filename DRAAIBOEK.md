@@ -102,6 +102,14 @@ Twintig punten uit twee reels (wens Sam), standaard voor al zijn projecten (`~/.
 - **Stond al goed:** exponentiële ease-out, doorzichtige randen, onthullen met maskers, menu dat uit de balk groeit, gedimde achtergrond bij dialogen.
 - **Bewust niet:** concentrische hoeken en schaduwen op de website (radius 0, vlak ontwerp), eigen elastisch scrollen (native gedrag), menu-items schrappen (wet van Hick) zonder overleg.
 
+### Beweging in het beheer (2026-11-29)
+
+Wens Sam: het beheer meer als een duur dashboard laten aanvoelen. Ontwerp door Opus, alles met CSS, zonder nieuwe bibliotheek (onderaan `beheer/app/globals.css`).
+
+- **Bij het openen van een pagina:** panelen, lijsten en kaarten komen na elkaar op; tabelrijen vervagen in; het grote cijfer en de kerncijfers rollen op; de grafiek veegt open; de invulbalkjes lopen vol; de kop en het laadskelet doen mee.
+- **Bij een handeling:** meldingen onthullen zich van links naar rechts; de bevestigingsdialoog komt naar voren; het menu "Meer" op de telefoon komt per groep op; teamkaarten tillen op en beelden zoomen licht bij aanwijzen; het nieuwe thema groeit als cirkel uit de themaknop.
+- **Regels:** entrees spelen niet opnieuw na opslaan of verversen; zonder JavaScript of met "beweging beperken" staat alles er meteen; het zoekpalet en typen blijven direct.
+
 ### Inhoud: waar komt tekst vandaan
 
 | Wat | Bron |
@@ -337,6 +345,10 @@ Website: `NEXT_PUBLIC_CMS_URL` (optioneel), later `NEXT_PUBLIC_SITE_URL`; voor d
 - Nagekeken: terug in de browser geeft geen titelanimatie en houdt de scrollpositie; de scrollranden en de beheer-vacaturepagina gaven geen fouten.
 - [ ] Het vinkje na een verstuurd formulier en de puls na opslaan in het beheer zijn alleen op stijl getest; er is niets verstuurd of opgeslagen. Bij de eerstvolgende echte verzending en opslag even meekijken.
 
+**Beweging in het beheer (2026-11-29)**
+- Nagekeken lokaal: overzicht (donker en licht, desktop en 375px), vacatures, team, media, verwijderdialoog (niets verwijderd), themawissel en menu "Meer"; geen consolefouten.
+- [ ] Het vloeiende verloop zelf nakijken in een zichtbare browser, ook in Safari (het testvenster stond verborgen), en met "beweging beperken" aan.
+
 **Automatisch vertalen (2026-11-29)**
 - [x] Eerste vertaling op productie (2026-11-29): met "Engels bijwerken" alle 11 teksten (5 vacatures, 3 artikels, 2 teamleden, homepage) vertaald en online.
 - [x] SEO voor de 3 bestaande artikels automatisch ingevuld en vertaald (2026-11-29, door ze ongewijzigd op te slaan); nog nalezen.
@@ -492,6 +504,7 @@ _Bijgewerkt: 2026-11-29 15:09_
 
 **2026-11-29**
 
+- website: Beheer: ontbrekend onderdeel voor de rollende cijfers toegevoegd (`3d8b99f`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`6d7ba74`)
 - website: Draaiboek: blog-SEO online, terugvertalen nog te testen (`fe796c7`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`b7acbf5`)
