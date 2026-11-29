@@ -470,6 +470,7 @@ _Bijgewerkt: 2026-11-29 10:53_
 
 **2026-11-29**
 
+- website: Draaiboek: opslaan en vertalen getest met proefvertaler (`0b8b2cf`)
 - website: Vertalen: overzicht sneller, stil zonder sleutel, Engelse adressen in de sitemap (`d1c8b29`)
 - website: Automatisch vertalen van Nederlands naar Engels (pagina's, vacatures, blog, team) (`c0197c2`)
 - website: Supabase: tabel seizoensthema verwijderd (migratie toegepast) (`bfcdfe2`)
