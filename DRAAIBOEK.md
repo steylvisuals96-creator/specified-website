@@ -472,7 +472,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-11-29 14:47_
+_Bijgewerkt: 2026-11-29 14:50_
 
 ### Nog niet op main
 
@@ -484,6 +484,7 @@ _Bijgewerkt: 2026-11-29 14:47_
 
 **2026-11-29**
 
+- website: Draaiboek: wijzigingslog bijgewerkt (`47c3871`)
 - website: Vertalen: reden van de gateway tonen bij een fout (`4a2dced`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`f4e952a`)
 - website: UI/UX-afwerking: ingedrukte staat loopt vloeiend, vacatureovergang beschreven (`6b98cbf`)

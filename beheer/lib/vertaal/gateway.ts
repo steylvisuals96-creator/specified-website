@@ -4,12 +4,26 @@ import type { Stuk, Vertaler } from "./kern";
 
 /**
  * Vertalen via Vercel AI Gateway, op het maandelijkse gratis tegoed van het
- * team (het model staat in de gratis lijst; koop geen tegoed bij, dan vervalt
- * het gratis deel). Op Vercel is geen sleutel nodig: elke aanroep krijgt een
+ * team (koop geen tegoed bij, dan vervalt het gratis deel). Op Vercel is geen sleutel nodig: elke aanroep krijgt een
  * eigen token van het project. Lokaal kan AI_GATEWAY_API_KEY.
  */
 const ADRES = "https://ai-gateway.vercel.sh/v1/responses";
-const MODEL = process.env.VERTAAL_MODEL?.trim() || "openai/gpt-6.1-terra";
+/**
+ * Het gratis tegoed geldt maar voor een deel van de modellen, en welke dat zijn
+ * is nergens betrouwbaar op te vragen. Daarom in volgorde van voorkeur: weigert
+ * de gateway er een, dan de volgende.
+ */
+const MODELLEN = [
+  process.env.VERTAAL_MODEL?.trim(),
+  "openai/gpt-5.4-mini",
+  "openai/gpt-5-mini",
+  "google/gemini-3-flash",
+  "google/gemini-2.5-flash",
+  "openai/gpt-4o-mini",
+].filter((m): m is string => Boolean(m));
+
+/** Het eerste model dat werkte, zodat de volgende aanroep niet opnieuw zoekt. */
+let werkend: string | undefined;
 
 /** De toegang tot de gateway, of null als het vertalen hier niet kan. */
 export async function vertaalSleutel(): Promise<string | null> {
@@ -55,36 +69,56 @@ const SCHEMA = {
   },
 };
 
+async function vraag(model: string, sleutel: string, stukken: Stuk[]) {
+  const antwoord = await fetch(ADRES, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${sleutel}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model,
+      store: false,
+      ...(model.startsWith("openai/gpt-5") ? { reasoning: { effort: "low" } } : {}),
+      max_output_tokens: 12000,
+      instructions: OPDRACHT,
+      input: JSON.stringify({ teksten: stukken }),
+      text: { format: { type: "json_schema", name: "vertaling", strict: true, schema: SCHEMA } },
+    }),
+    cache: "no-store",
+    redirect: "error",
+    signal: AbortSignal.timeout(90_000),
+  }).catch(() => {
+    throw new VertaalFout("Vercel AI Gateway was niet bereikbaar of antwoordde te laat.");
+  });
+  if (!antwoord.ok) {
+    const fout = (await antwoord.json().catch(() => null)) as { error?: { type?: string; message?: string } } | null;
+    // De uitleg van Vercel erbij: alleen zichtbaar voor ingelogde redactie.
+    const bericht = fout?.error?.message?.slice(0, 300);
+    const soort = fout?.error?.type ?? "";
+    // Dit model mag of kan niet; een ander misschien wel.
+    const anderModel = soort !== "customer_verification_required" && [400, 403, 404].includes(antwoord.status);
+    throw Object.assign(new VertaalFout(uitleg(antwoord.status, soort) + (bericht ? ` Vercel: ${bericht}` : "")), { anderModel });
+  }
+  const res = (await antwoord.json()) as { status?: string; output?: { type: string; content?: { type: string; text?: string }[] }[] };
+  const tekst = res.output?.find((b) => b.type === "message")?.content?.find((b) => b.type === "output_text")?.text;
+  if (res.status !== "completed" || !tekst) throw new VertaalFout("De vertaler gaf geen volledig antwoord.");
+  const { vertalingen } = JSON.parse(tekst) as { vertalingen: { id: string; tekst: string }[] };
+  return Object.fromEntries(vertalingen.map((v) => [v.id, v.tekst]));
+}
+
 export function gatewayVertaler(sleutel: string): Vertaler {
   return async (stukken: Stuk[]) => {
-    const antwoord = await fetch(ADRES, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${sleutel}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: MODEL,
-        store: false,
-        reasoning: { effort: "low" },
-        max_output_tokens: 12000,
-        instructions: OPDRACHT,
-        input: JSON.stringify({ teksten: stukken }),
-        text: { format: { type: "json_schema", name: "vertaling", strict: true, schema: SCHEMA } },
-      }),
-      cache: "no-store",
-      redirect: "error",
-      signal: AbortSignal.timeout(90_000),
-    }).catch(() => {
-      throw new VertaalFout("Vercel AI Gateway was niet bereikbaar of antwoordde te laat.");
-    });
-    if (!antwoord.ok) {
-      const fout = (await antwoord.json().catch(() => null)) as { error?: { type?: string; message?: string } } | null;
-      // De uitleg van Vercel erbij: alleen zichtbaar voor ingelogde redactie.
-      const bericht = fout?.error?.message?.slice(0, 300);
-      throw new VertaalFout(uitleg(antwoord.status, fout?.error?.type ?? "") + (bericht ? ` Vercel: ${bericht}` : ""));
+    let laatste: unknown;
+    for (const model of werkend ? [werkend] : MODELLEN) {
+      try {
+        const uit = await vraag(model, sleutel, stukken);
+        if (werkend !== model) console.log("Vertalen met", model);
+        werkend = model;
+        return uit;
+      } catch (fout) {
+        laatste = fout;
+        if (!(fout as { anderModel?: boolean }).anderModel) break;
+      }
     }
-    const res = (await antwoord.json()) as { status?: string; output?: { type: string; content?: { type: string; text?: string }[] }[] };
-    const tekst = res.output?.find((b) => b.type === "message")?.content?.find((b) => b.type === "output_text")?.text;
-    if (res.status !== "completed" || !tekst) throw new VertaalFout("De vertaler gaf geen volledig antwoord.");
-    const { vertalingen } = JSON.parse(tekst) as { vertalingen: { id: string; tekst: string }[] };
-    return Object.fromEntries(vertalingen.map((v) => [v.id, v.tekst]));
+    werkend = undefined;
+    throw laatste;
   };
 }
