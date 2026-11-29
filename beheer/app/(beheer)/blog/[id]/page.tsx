@@ -4,6 +4,8 @@ import Paginakop from "@/components/Paginakop";
 import ArtikelFormulier from "@/components/ArtikelFormulier";
 import VerwijderKnop from "@/components/VerwijderKnop";
 import EngelsPaneel from "@/components/EngelsPaneel";
+import TaalTabs from "@/components/TaalTabs";
+import { leesTaal } from "@/lib/taal";
 import { vereisSessie } from "@/lib/sessie";
 import { RIJ_VELDEN } from "@/lib/vertaal/bronnen";
 import { artikel, media, team } from "@/lib/data";
@@ -13,20 +15,25 @@ import { BEHEER_URL, WEBSITE_URL } from "@/lib/website";
 
 export const metadata: Metadata = { title: "Artikel" };
 
-export default async function ArtikelPagina({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ nieuw?: string }> }) {
+export default async function ArtikelPagina({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ nieuw?: string; taal?: string }> }) {
   await vereisSessie();
   const { id } = await params;
-  const { nieuw } = await searchParams;
+  const { nieuw, taal: gekozen } = await searchParams;
+  const taal = leesTaal(gekozen);
   const [a, leden, beelden] = await Promise.all([uuidOfNull(id) ? artikel(id) : null, team(), media()]);
   if (!a) notFound();
 
   return (
     <>
       <Paginakop titel={a.titel} terug={{ href: "/blog", label: "Alle artikels" }} vul={45}>
+        <TaalTabs taal={taal} href={`/blog/${a.id}`} />
         <VerwijderKnop actie={verwijderArtikel} id={a.id} wat={`het artikel ${a.titel}`} />
       </Paginakop>
-      <ArtikelFormulier artikel={a} team={leden} media={beelden} websiteUrl={WEBSITE_URL} beheerUrl={BEHEER_URL} nieuwOpgeslagen={Boolean(nieuw)} />
-      <EngelsPaneel tabel="blog" id={a.id} velden={RIJ_VELDEN.blog} en={a.en} />
+      {taal === "en" ? (
+        <EngelsPaneel tabel="blog" id={a.id} velden={RIJ_VELDEN.blog} en={a.en} />
+      ) : (
+        <ArtikelFormulier artikel={a} team={leden} media={beelden} websiteUrl={WEBSITE_URL} beheerUrl={BEHEER_URL} nieuwOpgeslagen={Boolean(nieuw)} />
+      )}
     </>
   );
 }

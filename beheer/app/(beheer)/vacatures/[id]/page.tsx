@@ -4,6 +4,8 @@ import Paginakop from "@/components/Paginakop";
 import VacatureFormulier from "@/components/VacatureFormulier";
 import VerwijderKnop from "@/components/VerwijderKnop";
 import EngelsPaneel from "@/components/EngelsPaneel";
+import TaalTabs from "@/components/TaalTabs";
+import { leesTaal } from "@/lib/taal";
 import { vereisSessie } from "@/lib/sessie";
 import { RIJ_VELDEN } from "@/lib/vertaal/bronnen";
 import { vacature } from "@/lib/data";
@@ -13,20 +15,25 @@ import { WEBSITE_URL } from "@/lib/website";
 
 export const metadata: Metadata = { title: "Vacature" };
 
-export default async function VacaturePagina({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ nieuw?: string }> }) {
+export default async function VacaturePagina({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ nieuw?: string; taal?: string }> }) {
   await vereisSessie();
   const { id } = await params;
-  const { nieuw } = await searchParams;
+  const { nieuw, taal: gekozen } = await searchParams;
+  const taal = leesTaal(gekozen);
   const v = uuidOfNull(id) ? await vacature(id) : null;
   if (!v) notFound();
 
   return (
     <>
       <Paginakop titel={v.titel} terug={{ href: "/vacatures", label: "Alle vacatures" }} vul={40}>
+        <TaalTabs taal={taal} href={`/vacatures/${v.id}`} />
         <VerwijderKnop actie={verwijderVacature} id={v.id} wat={`de vacature ${v.titel}`} />
       </Paginakop>
-      <VacatureFormulier vacature={v} websiteUrl={WEBSITE_URL} nieuwOpgeslagen={Boolean(nieuw)} />
-      <EngelsPaneel tabel="vacatures" id={v.id} velden={RIJ_VELDEN.vacatures} en={v.en} />
+      {taal === "en" ? (
+        <EngelsPaneel tabel="vacatures" id={v.id} velden={RIJ_VELDEN.vacatures} en={v.en} />
+      ) : (
+        <VacatureFormulier vacature={v} websiteUrl={WEBSITE_URL} nieuwOpgeslagen={Boolean(nieuw)} />
+      )}
     </>
   );
 }

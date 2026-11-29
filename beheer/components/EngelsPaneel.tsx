@@ -2,35 +2,35 @@
 
 import { useActionState } from "react";
 import RichTekst from "./RichTekst";
+import OpslaanBalk from "./OpslaanBalk";
 import { slaEngelsOp } from "@/lib/acties/vertalen";
 import { LEEG } from "@/lib/formulier";
 import type { Engels, Tabel, VeldVanRij } from "@/lib/vertaal/bronnen";
 
 /**
- * Het Engels van een vacature, artikel of teamlid: nakijken en zelf
+ * Het tabblad English van een vacature, artikel of teamlid: nakijken en zelf
  * verbeteren. Wat je hier aanpast blijft staan zolang het Nederlands van dat
  * veld niet verandert.
  */
 export default function EngelsPaneel({ tabel, id, velden, en }: { tabel: Tabel; id: string; velden: VeldVanRij[]; en?: Engels }) {
-  const [staat, actie, bezig] = useActionState(slaEngelsOp, LEEG);
+  const [staat, actie] = useActionState(slaEngelsOp, LEEG);
   const waarden = en?.velden ?? {};
   const heeft = Object.keys(waarden).length > 0;
   // Nieuwe vertaling binnen: de velden opnieuw opbouwen.
   const versie = JSON.stringify(waarden);
 
   return (
-    <details className="paneel blad mt-8">
-      <summary className="cursor-pointer flex flex-wrap items-center gap-3">
-        <span className="sectienaam">Engelse versie</span>
+    <section aria-label="Engelse versie" className="max-w-[760px]">
+      <div className="flex flex-wrap items-center gap-3">
         <span className="label" data-toon={heeft ? "goed" : "let-op"}>
           {heeft ? "Vertaald" : "Nog niet vertaald"}
         </span>
-      </summary>
-      <p className="veld-hint mt-3">
-        Wordt automatisch ingevuld als je het Nederlands opslaat. Wat je hier verbetert, blijft staan tot het Nederlands van dat veld verandert. Maak een veld leeg om het
-        opnieuw te laten vertalen.
-      </p>
-      <form key={versie} action={actie} className="mt-5 grid gap-5">
+        <p className="veld-hint !mt-0">
+          Wordt automatisch ingevuld als je het Nederlands opslaat. Wat je hier verbetert, blijft staan tot het Nederlands van dat veld verandert. Maak een veld leeg om het opnieuw te laten vertalen.
+        </p>
+      </div>
+      <form id="engels" key={versie} action={actie} className="mt-5">
+        <div className="paneel blad grid gap-5">
         <input type="hidden" name="__tabel" value={tabel} />
         <input type="hidden" name="__id" value={id} />
         {velden.map((v) => {
@@ -50,15 +50,9 @@ export default function EngelsPaneel({ tabel, id, velden, en }: { tabel: Tabel; 
             </label>
           );
         })}
-        <div className="flex flex-wrap items-center gap-3">
-          <button className="knop knop-stil" disabled={bezig}>
-            {bezig ? "Opslaan" : "Engels opslaan"}
-          </button>
-          <p role="status" aria-live="polite" className="text-[13px] text-[var(--stil)]">
-            {staat.melding}
-          </p>
         </div>
+        <OpslaanBalk staat={staat} formId="engels" label="Engels opslaan" />
       </form>
-    </details>
+    </section>
   );
 }
