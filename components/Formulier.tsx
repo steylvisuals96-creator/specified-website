@@ -75,6 +75,11 @@ export default function Formulier({ soort, vacature }: { soort: Soort; vacature?
   if (klaar) {
     return (
       <div className="form__dank" role="status" tabIndex={-1} ref={dankRef}>
+        <svg className="form__vink" viewBox="0 0 56 56" aria-hidden="true">
+          <circle className="form__puls" cx="28" cy="28" r="26" />
+          <circle cx="28" cy="28" r="26" />
+          <path d="M17 29l7.5 7.5L40 21" pathLength={1} />
+        </svg>
         <p className="form__dank-kop display display-m">{t.verstuurd}</p>
         <p className="lead">{bedankt}</p>
         <p className="meta">{t.bevestiging}</p>

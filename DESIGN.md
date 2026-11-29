@@ -136,7 +136,7 @@ Geen AI-hertekende gezichten, geen uitgeknipte foto's.
 - CMS onbereikbaar: sectie valt terug op de laatst gebouwde versie (ISR); nooit een foutmelding
   aan de bezoeker, wel een log.
 - Ontbrekende teamfoto: portret wordt een ink-800 vlak met de naam in Bebas, geen kapot beeld.
-- Knoppen: hover, focus, active (1px omlaag), disabled (40% dekking, geen cursor-pointer).
+- Knoppen: hover, focus, active (schaal 0,96; sinds 2026-11-29), disabled (40% dekking, geen cursor-pointer).
 
 ## Motion
 
@@ -162,6 +162,11 @@ Easing standaard exponentieel uit (`cubic-bezier(0.22,1,0.36,1)`); naast transfo
 | Vloeiend scrollen | Lenis (lerp 0,1) op desktop met muis/trackpad, gekoppeld aan gsap.ticker; nooit op touch of bij reduced motion | doorlopend |
 | Vacaturerij (gebruiker) | Limoen balk schuift van links in | 220ms `cubic-bezier(0.2,0,0,1)` |
 | Knoppen (gebruiker) | Kleurwissel | 160ms ease-out |
+| Knoppen indrukken (gebruiker) | Schaal 0,96; icoonknoppen 0,92. Primaire knop heeft een fijn lichtrandje | 120ms exponentieel uit |
+| Themaknop (gebruiker) | Zon en maan vervagen en schalen in elkaar | 220ms |
+| Formulier verstuurd (eenmalig) | Vinkje tekent zich, één puls | 420ms + 700ms |
+| Vacature openen (gebruiker) | De titel in de rij groeit door tot de paginakop (React ViewTransition) | 380ms |
+| Voetband | Zijkanten lopen zacht uit (mask) | statisch |
 
 Verboden: fade-in-up op elke sectie, parallax op tekstblokken, custom cursor (de huidige `CursorGlow`
 verdwijnt), animaties die blijven lopen zonder reden. Uitzondering: de SPECIFIED-marquee in de footer
@@ -182,3 +187,9 @@ getekend), disciplines statisch als lijst, marquee stil.
 
 Geen stip-labels, geen pill-knoppen, geen →/↗-pijltjes, geen fontWeight 300, geen identieke
 fade-animaties, geen middle-dot-reeksen als opmaak (`A · B · C`) in de UI.
+
+## UI/UX-standaard (2026-11-29)
+
+De twintig punten uit `~/.claude/design/ui-ux-tips.md` gelden ook hier. Op de website niet van
+toepassing: concentrische hoeken en gelaagde schaduwen (radius 0, geen schaduwen); elastisch
+scrollen blijft het native gedrag.

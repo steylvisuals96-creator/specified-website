@@ -1,3 +1,5 @@
+/// <reference types="react/canary" />
+import { ViewTransition } from "react";
 import Link from "next/link";
 import { metAccent } from "@/lib/accent";
 import { lokaalPad, type Taal } from "@/lib/taal";
@@ -66,7 +68,9 @@ export default function Jobs({
                         </>
                       )}
                     </span>
-                    <span className="jobs__titel">{job.title}</span>
+                    <ViewTransition name={`vacature-${job.slug}`} share="titel-groei" default="none">
+                      <span className="jobs__titel">{job.title}</span>
+                    </ViewTransition>
                     <span className="jobs__meta">{job.location}</span>
                     <span className="jobs__meta">{job.sector}</span>
                     <span className="jobs__meta">{job.ervaring}</span>

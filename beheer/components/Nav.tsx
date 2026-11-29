@@ -133,7 +133,7 @@ export default function Nav({ naam, email, beheerder, tellers }: { naam: string;
         aria-hidden={!meer}
         inert={!meer}
         className={`md:hidden fixed inset-x-0 bottom-0 z-35 max-h-[82dvh] overflow-y-auto overscroll-contain rounded-t-[22px] bg-[var(--zwevend)] backdrop-blur-2xl border-t border-[var(--glasrand)]
-          pb-[calc(env(safe-area-inset-bottom)+5.5rem)] transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] ${meer ? "translate-y-0" : "translate-y-full"}`}
+          pb-[calc(env(safe-area-inset-bottom)+5.5rem)] transition-transform duration-300 ease-[var(--ease-uit)] ${meer ? "translate-y-0" : "translate-y-full"}`}
       >
         <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-[var(--streep)]" aria-hidden="true" />
         <div className="px-5 pt-4 grid grid-cols-2 gap-x-4 gap-y-6">

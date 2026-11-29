@@ -89,7 +89,7 @@ export default function Zoekpalet({ beheerder, items }: { beheerder: boolean; it
   return createPortal(
     <div className="fixed inset-0 z-[60] flex items-start justify-center px-4 pt-[12vh]" role="presentation">
       <div className="absolute inset-0 bg-[var(--overlay)] backdrop-blur-[2px]" onClick={() => setOpen(false)} aria-hidden="true" />
-      <div role="dialog" aria-modal="true" aria-label="Zoeken" className="melding-in relative w-full max-w-[580px] rounded-[16px] bg-[var(--zwevend)] border border-[var(--glasrand)] shadow-[var(--schaduw-frame),var(--schaduw)] overflow-hidden">
+      <div role="dialog" aria-modal="true" aria-label="Zoeken" className="relative w-full max-w-[580px] rounded-[16px] bg-[var(--zwevend)] border border-[var(--glasrand)] shadow-[var(--schaduw-frame),var(--schaduw)] overflow-hidden">
         <div className="flex items-center gap-2.5 px-4 border-b border-[var(--lijn)]">
           <Icoon naam="zoek" className="w-[18px] h-[18px] text-[var(--zwak)]" />
           <input
@@ -134,7 +134,7 @@ export default function Zoekpalet({ beheerder, items }: { beheerder: boolean; it
                   data-index={i}
                   onMouseMove={() => setKeuze(i)}
                   onClick={() => ga(r)}
-                  className={`w-full flex items-center gap-3 px-3 py-2 rounded-[9px] text-left text-[13.5px] ${i === keuze ? "bg-[var(--vlak)] text-[var(--tekst)]" : "text-[var(--stil)]"}`}
+                  className={`w-full flex items-center gap-3 px-3 py-2 rounded-[8px] text-left text-[13.5px] ${i === keuze ? "bg-[var(--vlak)] text-[var(--tekst)]" : "text-[var(--stil)]"}`}
                 >
                   <Icoon naam={r.icoon} className="w-4 h-4 text-[var(--zwak)]" />
                   <span className="flex-1 min-w-0 truncate">{r.titel}</span>

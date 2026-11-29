@@ -4,7 +4,7 @@ Dit is de ene plek waar staat wat de website van Specified is, hoe die in elkaar
 
 **Bijhouden:** de delen 1 tot en met 8 schrijft Claude bij zodra iets verandert (regel staat in `CLAUDE.md`). Deel 9 (wijzigingslog) wordt automatisch uit git gebouwd bij elke commit, via `scripts/draaiboek-bijwerken.sh`. Buiten de markeringen in deel 9 niets met de hand wijzigen in dat deel.
 
-Laatst handmatig nagekeken: 2026-11-29 (automatisch vertalen gebouwd, wacht op de sleutel; seizoensthema uit het beheer; beheer in de UI van een dashboardkit met zoekpalet, licht en donker; revisietabblad met opslaanbalk, revisies aanduiden op de website; 2026-11-26 revisietool toegevoegd, offerte getekend, opkuis, animaties, Engelse versie getest).
+Laatst handmatig nagekeken: 2026-11-29 (UI/UX-standaard van twintig punten toegepast op website en beheer; automatisch vertalen gebouwd, wacht op de sleutel; seizoensthema uit het beheer; beheer in de UI van een dashboardkit met zoekpalet, licht en donker; revisietabblad met opslaanbalk, revisies aanduiden op de website; 2026-11-26 revisietool toegevoegd, offerte getekend, opkuis, animaties, Engelse versie getest).
 
 De ingevulde invullijst van de klant (2026-11-12) staat uitgewerkt in `BRIEFING.md`: wensen per pagina en functie, tegenstrijdigheden en gevolgen voor wat er nu staat.
 
@@ -92,6 +92,15 @@ SPECIFIED getekend als blad met titelblok. Elke letter heeft een callout (acrost
 ### Bouwstenen
 
 `Nav` (met `ThemaKnop`), `Pagina` (raamwerk met `Blok`, `Lijst`, `Stappen`, `Kenmerken`), `Formulier`, `HeroTekening`, `Disciplines` (scroll-scrub), `ScrollMomenten`, `Split`, `Jobs`, `VacaturesClient`, `Team`, `CTA`, `Footer`, `Logo` (hover als keyframes, vastgelegd), `Vizier` (CAD-muiswijzer, alleen desktop), `VloeiendScrollen` (Lenis, alleen desktop), `HashScroll`, `CookieBanner` en `AnalyticsGate`.
+
+### UI/UX-afwerking (2026-11-29)
+
+Twintig punten uit twee reels (wens Sam), standaard voor al zijn projecten (`~/.claude/design/ui-ux-tips.md`).
+
+- **Website:** knoppen krimpen bij indrukken (0,96) met een lichtrandje op de primaire knop; zon en maan vervagen in elkaar; na een verstuurd formulier tekent een vinkje zich met één puls; de vacaturetitel groeit door van de rij naar de paginakop (React `ViewTransition`); gebalanceerde koppen; tabelcijfers in het vacaturekaartje; zachte zijkanten op de voetband.
+- **Beheer:** vinkje en puls na opslaan; zoekpalet zonder intrede; paginawissel korter (0,18 s); knop "Ja, verwijderen" toont meteen dat het bezig is; klikdoelen minstens 44 px op aanraakschermen; schaduw in drie lagen; brede tabellen vervagen aan de kant waar nog inhoud wacht; themaknop met overvloeiende iconen.
+- **Stond al goed:** exponentiële ease-out, doorzichtige randen, onthullen met maskers, menu dat uit de balk groeit, gedimde achtergrond bij dialogen.
+- **Bewust niet:** concentrische hoeken en schaduwen op de website (radius 0, vlak ontwerp), eigen elastisch scrollen (native gedrag), menu-items schrappen (wet van Hick) zonder overleg.
 
 ### Inhoud: waar komt tekst vandaan
 
@@ -282,6 +291,7 @@ Website: `NEXT_PUBLIC_CMS_URL` (optioneel), later `NEXT_PUBLIC_SITE_URL`; voor d
 | Na inloggen naar Overzicht, Ruwe gegevens verborgen | `/admin` stuurt door naar `/dashboard`; collecties hebben `group: false` en zijn voor de creator alleen nog per URL bereikbaar, menu-item Geavanceerd beheer weg (2026-10-28) |
 | IBM Plex Sans voor tekst en UI | Technischer dan Instrument Sans, past bij de tekening; keuze Sam uit vier opties (2026-10-29, `design/lettertype-vergelijking.png`) |
 | Live editor in plaats van losse formulieren | Klant ziet direct wat verandert |
+| Knoppen indrukken is schaal 0,96 in plaats van 1 px omlaag (2026-11-29) | UI/UX-standaard die Sam wil op alle projecten; `DESIGN.md` bijgewerkt |
 | Constante hero-beweging teruggedraaid | Rustiger, past bij DESIGN.md; variant bewaard op `preview/hero-ambient` |
 | Domeinverhuis pas in november, na akkoord klant | Klant heeft de nieuwe site nog niet gezien |
 | Rechtstreeks naar `main` | Werkafspraak met Sam |
@@ -317,6 +327,9 @@ Website: `NEXT_PUBLIC_CMS_URL` (optioneel), later `NEXT_PUBLIC_SITE_URL`; voor d
 ---
 
 ## 8. Open punten
+
+**UI/UX-afwerking (2026-11-29)**
+- [ ] Het vinkje na een verstuurd formulier en de puls na opslaan in het beheer zijn alleen op stijl getest; er is niets verstuurd of opgeslagen. Bij de eerstvolgende echte verzending en opslag even meekijken.
 
 **Automatisch vertalen (2026-11-29)**
 - [ ] Vertalen via de gateway werkt nog niet: bij de eerste proef op productie (2026-11-29, één vacature opgeslagen) kwam er geen Engels. Oorzaak nog onbekend; de knop "Engels bijwerken" toont de reden.
@@ -458,7 +471,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-11-29 14:26_
+_Bijgewerkt: 2026-11-29 14:30_
 
 ### Nog niet op main
 
@@ -470,6 +483,7 @@ _Bijgewerkt: 2026-11-29 14:26_
 
 **2026-11-29**
 
+- website: Draaiboek: wijzigingslog bijgewerkt (`dc4cf15`)
 - website: Draaiboek: eerste proefvertaling via de gateway gaf nog geen Engels (`2dc6f9e`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`403800e`)
 - website: Vertalen via Vercel AI Gateway (gratis maandtegoed, geen sleutel nodig op Vercel) (`ba25b4b`)

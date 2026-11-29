@@ -69,16 +69,25 @@ export default function OpslaanBalk({
         ? `${staat.melding ?? "Opgeslagen"} om ${tijd(staat.opgeslagen)}`
         : "Alles is opgeslagen";
 
+  const bevestigd = !gewijzigd && staat.ok && Boolean(staat.opgeslagen);
+
   return (
     <div className="sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] md:bottom-4 z-20 mt-8">
       <div className="glas !bg-[var(--zwevend)] flex items-center justify-between gap-3 px-3 sm:px-4 py-2.5 sm:py-3">
-        <p
-          role="status"
-          aria-live="polite"
-          className={`label min-w-0 !whitespace-normal leading-snug`}
+        <p role="status" aria-live="polite" className="min-w-0">
+        <span
+          // Nieuwe sleutel na elke geslaagde opslag, zodat de puls opnieuw speelt.
+          key={bevestigd ? staat.opgeslagen : "status"}
+          className={`label min-w-0 !whitespace-normal leading-snug ${bevestigd ? "bevestigd" : ""}`}
           data-toon={!staat.ok && staat.melding ? "fout" : gewijzigd ? "let-op" : "goed"}
         >
+          {bevestigd && (
+            <svg viewBox="0 0 16 16" className="w-3 h-3 flex-none fill-none stroke-current stroke-2" aria-hidden="true">
+              <path d="M3 8.5l3.2 3.2L13 5" pathLength={1} />
+            </svg>
+          )}
           {tekstStatus}
+        </span>
         </p>
         <div className="flex items-center gap-3 shrink-0">
           {extra}

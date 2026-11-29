@@ -54,12 +54,13 @@
   --balk: rgba(244, 243, 238, 0.86);
   --zwevend: rgba(252, 251, 247, 0.97);
   --overlay: rgba(20, 20, 14, 0.24);
-  --schaduw: 0 1px 1px rgba(20, 20, 14, 0.03), 0 10px 28px -14px rgba(20, 20, 14, 0.16);
+  --schaduw: 0 1px 1px rgba(20, 20, 14, 0.03), 0 4px 8px -4px rgba(20, 20, 14, 0.06), 0 16px 32px -16px rgba(20, 20, 14, 0.14);
   --schaduw-klein: 0 1px 2px rgba(20, 20, 14, 0.07), 0 2px 6px -2px rgba(20, 20, 14, 0.06);
   --schaduw-frame: 0 30px 80px -40px rgba(20, 20, 14, 0.28);
   --r-paneel: 14px;
   --r-veld: 9px;
   --r: 9px;
+  --ease-uit: cubic-bezier(0.22, 1, 0.36, 1);
   color-scheme: light;
 }
 
@@ -92,7 +93,7 @@
   --balk: rgba(22, 22, 25, 0.86);
   --zwevend: rgba(30, 30, 33, 0.97);
   --overlay: rgba(0, 0, 0, 0.5);
-  --schaduw: 0 1px 0 rgba(255, 255, 250, 0.03) inset, 0 12px 32px -18px rgba(0, 0, 0, 0.6);
+  --schaduw: 0 1px 0 rgba(255, 255, 250, 0.03) inset, 0 4px 8px -4px rgba(0, 0, 0, 0.35), 0 16px 32px -18px rgba(0, 0, 0, 0.55);
   --schaduw-klein: 0 1px 2px rgba(0, 0, 0, 0.4);
   --schaduw-frame: 0 30px 80px -40px rgba(0, 0, 0, 0.8);
   color-scheme: dark;
@@ -295,7 +296,7 @@ h3,
   opacity: 0.86;
 }
 .knop:active {
-  transform: scale(0.98);
+  transform: scale(0.96);
 }
 .knop:disabled {
   opacity: 0.45;
@@ -524,7 +525,7 @@ select.invoer option {
   border-radius: 999px;
   background: var(--paneel-sterk);
   box-shadow: var(--schaduw-klein);
-  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform 0.25s var(--ease-uit);
 }
 .schakel input:checked + .schakel-baan {
   background: var(--limoen);
@@ -726,7 +727,7 @@ input:focus-visible + .chip {
   }
 }
 .paginawissel {
-  animation: scherpstellen 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: scherpstellen 0.18s var(--ease-uit);
 }
 
 .laden {
@@ -760,7 +761,7 @@ input:focus-visible + .chip {
   }
 }
 .melding-in {
-  animation: meldingIn 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: meldingIn 0.3s var(--ease-uit);
 }
 
 /* Maatlijn (inlogschermen): een maataanduiding zoals op een tekening. */
@@ -871,4 +872,103 @@ label,
     font-size: 14px;
     color: var(--tekst);
   }
+}
+
+/* ── Afwerking: koppen, cijfers, indrukken ── */
+h1,
+h2,
+h3,
+.kop {
+  text-wrap: balance;
+}
+.tabel {
+  font-variant-numeric: tabular-nums;
+}
+/* Alles wat je indrukt, geeft mee; primaire knoppen krijgen een fijn lichtrandje. */
+.knop {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+.knop-stil {
+  box-shadow: var(--schaduw-klein);
+}
+.knop-gevaar {
+  box-shadow: none;
+}
+.segment > *,
+.chip {
+  transition:
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s,
+    transform 0.12s var(--ease-uit);
+}
+.segment > *:active,
+.chip:active {
+  transform: scale(0.96);
+}
+/* Ruime klikdoelen op aanraakschermen (wet van Fitts). */
+@media (pointer: coarse) {
+  .knop,
+  .knop-klein,
+  .segment > *,
+  .chip {
+    min-height: 44px;
+  }
+}
+
+/* Opgeslagen: het vinkje tekent zich en het etiket pulseert één keer. */
+.bevestigd {
+  animation: bevestigdPuls 0.7s var(--ease-uit);
+}
+.bevestigd path {
+  stroke-dasharray: 1;
+  animation: bevestigdTeken 0.4s var(--ease-uit) backwards;
+}
+@keyframes bevestigdPuls {
+  from {
+    box-shadow: 0 0 0 0 var(--accent);
+  }
+  to {
+    box-shadow: 0 0 0 8px transparent;
+  }
+}
+@keyframes bevestigdTeken {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bevestigd,
+  .bevestigd path {
+    animation: none;
+  }
+}
+
+/* ─── Vervagende scrollranden ──────────────────────────────
+   Alleen aan de kant waar nog inhoud wacht: zonder overloop is de scroll-tijdlijn
+   inactief en blijft de breedte 0. Browsers zonder scroll-tijdlijn zien niets. */
+@property --vaag-l { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --vaag-r { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@supports (animation-timeline: scroll()) {
+  @media (min-width: 640px) {
+    .tabel-schuif {
+      mask-image: linear-gradient(90deg, #0000, #000 var(--vaag-l), #000 calc(100% - var(--vaag-r)), #0000);
+      animation: vaag-randen linear both;
+      animation-timeline: scroll(self inline);
+    }
+  }
+}
+@keyframes vaag-randen {
+  0% { --vaag-l: 0px; --vaag-r: 40px; }
+  8%, 92% { --vaag-l: 40px; --vaag-r: 40px; }
+  100% { --vaag-l: 40px; --vaag-r: 0px; }
+}
+
+/* ─── Icoonwissel: vervagen en schalen in plaats van hard omwisselen ── */
+.icoonwissel { display: inline-grid; place-items: center; }
+.icoonwissel > * { grid-area: 1 / 1; transition: opacity 220ms var(--ease-uit), transform 220ms var(--ease-uit), filter 220ms var(--ease-uit); }
+.icoonwissel > [data-uit] { opacity: 0; transform: scale(0.6); filter: blur(4px); }
+@media (prefers-reduced-motion: reduce) {
+  .icoonwissel > * { transition: opacity 100ms linear; }
+  .icoonwissel > [data-uit] { transform: none; filter: none; }
 }

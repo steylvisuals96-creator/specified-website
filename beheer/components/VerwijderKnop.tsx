@@ -1,6 +1,16 @@
 "use client";
 
 import { useRef } from "react";
+import { useFormStatus } from "react-dom";
+
+function Bevestig() {
+  const { pending } = useFormStatus();
+  return (
+    <button className="knop knop-gevaar" disabled={pending}>
+      {pending ? "Bezig met verwijderen" : "Ja, verwijderen"}
+    </button>
+  );
+}
 
 /** Verwijderen met een bevestiging in een eigen dialoog (geen browser-confirm). */
 export default function VerwijderKnop({ actie, id, wat, label = "Verwijderen" }: { actie: (fd: FormData) => Promise<void>; id: string; wat: string; label?: string }) {
@@ -20,7 +30,7 @@ export default function VerwijderKnop({ actie, id, wat, label = "Verwijderen" }:
           <h2 className="text-[34px]">Zeker weten?</h2>
           <p className="stil mt-3">Je verwijdert {wat}. Dit kan niet ongedaan gemaakt worden.</p>
           <div className="flex flex-wrap gap-3 mt-7">
-            <button className="knop knop-gevaar">Ja, verwijderen</button>
+            <Bevestig />
             <button type="button" className="knop knop-stil" onClick={() => dialoog.current?.close()} autoFocus>
               Annuleren
             </button>

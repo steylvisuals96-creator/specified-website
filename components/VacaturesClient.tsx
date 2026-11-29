@@ -1,5 +1,8 @@
 "use client";
 
+/// <reference types="react/canary" />
+import { ViewTransition } from "react";
+
 import Link from "next/link";
 import { useState } from "react";
 import { useTaal } from "@/components/TaalContext";
@@ -80,7 +83,9 @@ export default function VacaturesClient({ vacatures }: { vacatures: VacatureRij[
                       )
                     )}
                   </span>
-                  <span className="jobs__titel">{v.titel}</span>
+                  <ViewTransition name={`vacature-${v.slug}`} share="titel-groei" default="none">
+                    <span className="jobs__titel">{v.titel}</span>
+                  </ViewTransition>
                   <span className="jobs__meta">{v.locatie}</span>
                   <span className="jobs__meta">{v.vakgebied}</span>
                   <span className="jobs__meta">{v.ervaring}</span>

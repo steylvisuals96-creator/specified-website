@@ -1,3 +1,5 @@
+/// <reference types="react/canary" />
+import { ViewTransition } from "react";
 import Link from "next/link";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
@@ -58,9 +60,11 @@ export default function VacatureWeergave({ v, footer, voorKop, taal = "nl" }: { 
                 <UiTekst k="vacature.isIngevuld" />
               </p>
             )}
-            <h1 className="display display-l" data-bewerk="titel">
-              {v.titel}
-            </h1>
+            <ViewTransition name={`vacature-${v.slug}`} share="titel-groei" default="none">
+              <h1 className="display display-l" data-bewerk="titel">
+                {v.titel}
+              </h1>
+            </ViewTransition>
           </header>
 
           <div className="vacature__grid">
