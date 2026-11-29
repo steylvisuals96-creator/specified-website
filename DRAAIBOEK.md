@@ -484,6 +484,7 @@ _Bijgewerkt: 2026-11-29 14:36_
 
 **2026-11-29**
 
+- website: UI/UX-afwerking: ingedrukte staat loopt vloeiend, vacatureovergang beschreven (`6b98cbf`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`cea874e`)
 - website: UI/UX-afwerking op website en beheer (`1f66927`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`dc4cf15`)
