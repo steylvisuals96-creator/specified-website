@@ -87,6 +87,8 @@ Alle teksten op de nieuwe pagina's zijn voorlopig (bron: invullijst, `lib/inhoud
 
 ### De hero (technische tekening)
 
+Sinds 2026-11-29 staat de scrollinstructie op een eigen regel onder de introductie, met grotere, vettere accenttekst en een duidelijke neerwaartse pijl. Op staande schermen blijft ze naast de letterkolom. De instructie verdwijnt mee zodra de tekening bij het scrollen opent. Er is geen doorlopende animatie toegevoegd; de stilstaande versie bij beperkte beweging of zonder JavaScript blijft behouden. De tekst blijft bewerkbaar in het beheer en volgt de gekozen taal en het lichte of donkere thema.
+
 SPECIFIED getekend als blad met titelblok. Elke letter heeft een callout (acrostichon: Studies, Projecten, Elektromechanica, Consultants, Industrie, Focus, Integratie, Extra mile, Drive). De tekening wordt natekend, callouts poppen op (`back.out`, bewust), en de hele hero is gekoppeld aan scroll. Op mobiel draait SPECIFIED op het einde naar horizontaal. Component: `components/HeroTekening.tsx`. Teksten: `lib/inhoud.ts` (`TEKENING_CALLOUTS`, `TEKENING`). Sinds 2026-11-26 staat bij de S "Studies, en procesoptimalisatie" (was "tijdelijke ondersteuning"). De andere regels komen van de huidige specified.be; Elektromechanica als specialisatie nog laten bevestigen door Simon.
 
 ### Bouwstenen
@@ -499,7 +501,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-11-29 16:04_
+_Bijgewerkt: 2026-11-29 18:02_
 
 ### Nog niet op main
 
@@ -511,6 +513,7 @@ _Bijgewerkt: 2026-11-29 16:04_
 
 **2026-11-29**
 
+- website: Draaiboek: wijzigingslog bijgewerkt (`0230685`)
 - website: Beheer: lijstwijzigingen tellen als niet opgeslagen (`a2a0c0d`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`7dffd76`)
 - website: Draaiboek: terugvertalen getest op productie; opslaanbalk mist verwijderde regels (`a3b6a14`)

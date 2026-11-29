@@ -588,9 +588,15 @@ export default function HeroTekening({ inhoud = STANDAARD }: { inhoud?: Pick<Web
             <span key={i}>{c}</span>
           ))}
         </p>
-        <p className="tekening__intro">
-          <b data-bewerk="tekening.intro">{T.tekening.intro}</b> <span data-bewerk="tekening.scrollHint">{T.tekening.scrollHint}</span>
-        </p>
+        <div className="tekening__intro">
+          <p><b data-bewerk="tekening.intro">{T.tekening.intro}</b></p>
+          <p className="tekening__scroll">
+            <svg viewBox="0 0 32 40" aria-hidden="true" focusable="false">
+              <path d="M16 3v32M4 23l12 12 12-12" />
+            </svg>
+            <span data-bewerk="tekening.scrollHint">{T.tekening.scrollHint}</span>
+          </p>
+        </div>
         <div className="tekening__slot">
           <div className="wrap">
             <h1 id="hero-titel" className="display tekening__titel">

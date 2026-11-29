@@ -396,6 +396,15 @@ body::after {
   width: min(40rem, 100% - 40px); text-align: center; color: var(--bone-400); font-size: 1.0625rem; line-height: 1.5;
 }
 .tekening__intro b { color: var(--bone-100); font-weight: 500; }
+.tekening__intro p { margin: 0; }
+.tekening__intro .tekening__scroll {
+  display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 20px;
+  color: var(--lime-300); font-size: 1.1875rem; font-weight: 600; line-height: 1.35;
+}
+.tekening__scroll svg {
+  flex: 0 0 32px; width: 32px; height: 40px;
+  fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: square; stroke-linejoin: miter;
+}
 @media (orientation: portrait) {
   /* De intro staat rechts van de letterkolom, in de lege ruimte waar later
      de callouts komen, en niet onderaan onder een eventuele cookiebanner. */
@@ -403,7 +412,8 @@ body::after {
     left: calc(50% - 40 * var(--s)); right: 20px; top: calc(38px + 50%); bottom: auto;
     width: auto; transform: translateY(-50%); text-align: left; font-size: 1rem;
   }
-  .tekening__intro span { display: block; margin-top: 0.75rem; }
+  .tekening__intro .tekening__scroll { justify-content: flex-start; gap: 12px; font-size: 1.0625rem; }
+  .tekening__scroll svg { flex-basis: 24px; width: 24px; height: 32px; }
 }
 
 .tekening__slot { position: absolute; z-index: 3; left: 0; right: 0; bottom: 9svh; }
