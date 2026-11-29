@@ -506,6 +506,7 @@ _Bijgewerkt: 2026-11-29 15:25_
 
 **2026-11-29**
 
+- website: Draaiboek: sterker vertaalmodel als open punt (`c6aa7ae`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`fe1f08d`)
 - website: Vertalen: Britse spelling automatisch naar Amerikaans (`ba993f7`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`fb51ac8`)
