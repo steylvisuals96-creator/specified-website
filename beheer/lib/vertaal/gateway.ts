@@ -76,8 +76,10 @@ export function gatewayVertaler(sleutel: string): Vertaler {
       throw new VertaalFout("Vercel AI Gateway was niet bereikbaar of antwoordde te laat.");
     });
     if (!antwoord.ok) {
-      const fout = (await antwoord.json().catch(() => null)) as { error?: { type?: string } } | null;
-      throw new VertaalFout(uitleg(antwoord.status, fout?.error?.type ?? ""));
+      const fout = (await antwoord.json().catch(() => null)) as { error?: { type?: string; message?: string } } | null;
+      // De uitleg van Vercel erbij: alleen zichtbaar voor ingelogde redactie.
+      const bericht = fout?.error?.message?.slice(0, 300);
+      throw new VertaalFout(uitleg(antwoord.status, fout?.error?.type ?? "") + (bericht ? ` Vercel: ${bericht}` : ""));
     }
     const res = (await antwoord.json()) as { status?: string; output?: { type: string; content?: { type: string; text?: string }[] }[] };
     const tekst = res.output?.find((b) => b.type === "message")?.content?.find((b) => b.type === "output_text")?.text;

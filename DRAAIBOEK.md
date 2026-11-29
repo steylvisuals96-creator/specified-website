@@ -472,7 +472,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-11-29 14:36_
+_Bijgewerkt: 2026-11-29 14:47_
 
 ### Nog niet op main
 
@@ -484,6 +484,7 @@ _Bijgewerkt: 2026-11-29 14:36_
 
 **2026-11-29**
 
+- website: Draaiboek: wijzigingslog bijgewerkt (`f4e952a`)
 - website: UI/UX-afwerking: ingedrukte staat loopt vloeiend, vacatureovergang beschreven (`6b98cbf`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`cea874e`)
 - website: UI/UX-afwerking op website en beheer (`1f66927`)
