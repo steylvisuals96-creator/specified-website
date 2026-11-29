@@ -470,6 +470,7 @@ _Bijgewerkt: 2026-11-29 14:26_
 
 **2026-11-29**
 
+- website: Draaiboek: eerste proefvertaling via de gateway gaf nog geen Engels (`2dc6f9e`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`403800e`)
 - website: Vertalen via Vercel AI Gateway (gratis maandtegoed, geen sleutel nodig op Vercel) (`ba25b4b`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`50e743a`)
