@@ -510,6 +510,7 @@ _Bijgewerkt: 2026-11-29 15:31_
 
 **2026-11-29**
 
+- website: Beheer: technische meldingen alleen voor de creator (SteylVisuals) (`88a00e7`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`90f1a0e`)
 - website: Beheer: geen modelnamen of foutcodes van de vertaler op het scherm (`4b0ab12`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`ea44eed`)
