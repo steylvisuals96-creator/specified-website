@@ -38,7 +38,7 @@ Richting **Signatuurmerk**. Alles staat in `DESIGN.md`; hier de kern.
 - Lettertypen: Bebas Neue voor koppen, Instrument Serif Italic als accent en IBM Plex Sans voor tekst en UI (via `next/font`, sinds 2026-10-29; ook in de CMS).
 - Radius 0 op de site, 2px in de back-office. Geen pill-knoppen, geen pijltjes, geen kapitalen-labels, geen middenpunten of streepjes in teksten (komma of koppelteken).
 - **Licht thema** (2026-11-12): de bezoeker kiest via de knop in de navigatie (`components/ThemaKnop.tsx`, `lib/thema.ts`), donker blijft de standaard. Dezelfde tokens, omgekeerd, onder `:root[data-thema="licht"]` in `globals.css`. Limoen als vlak is `--lime-vlak` met tekst `--on-lime`; `--lime-300` is het accent als tekst en lijn en wordt in licht een donker olijfgroen.
-- Motion is stil en bewust. Geen constante beweging in de hero (dat is teruggedraaid, de variant leeft op de branch `preview/hero-ambient`).
+- Motion is stil en bewust. De hero blijft rustig; alleen de scrollpijl krijgt op Sams vraag een herhaalde neerwaartse beweging (2026-11-29). De vroegere ambient-variant blijft teruggedraaid en leeft op de branch `preview/hero-ambient`.
 - `prefers-reduced-motion` en geen-JS tonen een stilstaande hero met het logo als eindbeeld.
 
 ---
@@ -87,7 +87,7 @@ Alle teksten op de nieuwe pagina's zijn voorlopig (bron: invullijst, `lib/inhoud
 
 ### De hero (technische tekening)
 
-Sinds 2026-11-29 staat de scrollinstructie op een eigen regel onder de introductie, met grotere, vettere accenttekst en een duidelijke neerwaartse pijl. Op staande schermen blijft ze naast de letterkolom. De instructie verdwijnt mee zodra de tekening bij het scrollen opent. Er is geen doorlopende animatie toegevoegd; de stilstaande versie bij beperkte beweging of zonder JavaScript blijft behouden. De tekst blijft bewerkbaar in het beheer en volgt de gekozen taal en het lichte of donkere thema.
+Sinds 2026-11-29 staat de scrollinstructie op een eigen regel onder de introductie, met grotere, vettere accenttekst en een duidelijke neerwaartse pijl. Op staande schermen blijft ze naast de letterkolom. Op Sams vraag beweegt de pijl na 0,8 seconde rustig 8 px naar beneden en terug, met een rustmoment binnen elke cyclus van 2,2 seconden. Alleen de pijl beweegt, via CSS-transform en de bestaande ease-out; de tekst blijft stil. De instructie verdwijnt mee zodra de tekening bij het scrollen opent. De stilstaande versie bij beperkte beweging of zonder JavaScript blijft behouden. De tekst blijft bewerkbaar in het beheer en volgt de gekozen taal en het lichte of donkere thema.
 
 SPECIFIED getekend als blad met titelblok. Elke letter heeft een callout (acrostichon: Studies, Projecten, Elektromechanica, Consultants, Industrie, Focus, Integratie, Extra mile, Drive). De tekening wordt natekend, callouts poppen op (`back.out`, bewust), en de hele hero is gekoppeld aan scroll. Op mobiel draait SPECIFIED op het einde naar horizontaal. Component: `components/HeroTekening.tsx`. Teksten: `lib/inhoud.ts` (`TEKENING_CALLOUTS`, `TEKENING`). Sinds 2026-11-26 staat bij de S "Studies, en procesoptimalisatie" (was "tijdelijke ondersteuning"). De andere regels komen van de huidige specified.be; Elektromechanica als specialisatie nog laten bevestigen door Simon.
 
@@ -501,7 +501,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-11-29 18:02_
+_Bijgewerkt: 2026-11-29 18:06_
 
 ### Nog niet op main
 
