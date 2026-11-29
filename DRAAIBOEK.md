@@ -480,7 +480,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-11-29 15:07_
+_Bijgewerkt: 2026-11-29 15:09_
 
 ### Nog niet op main
 
@@ -492,6 +492,7 @@ _Bijgewerkt: 2026-11-29 15:07_
 
 **2026-11-29**
 
+- website: Draaiboek: wijzigingslog bijgewerkt (`6d7ba74`)
 - website: Draaiboek: blog-SEO online, terugvertalen nog te testen (`fe796c7`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`b7acbf5`)
 - website: Vertalen in beide richtingen: gewijzigd Engels ook naar het Nederlands (`fa2a021`)
