@@ -182,5 +182,7 @@ getekend), disciplines statisch als lijst, marquee stil.
 
 ## Huisregels (niet onderhandelbaar)
 
+> Deze regels gelden voor de website. Het beheer (`beheer/`) heeft sinds 2026-11-29 een eigen UI-systeem naar een dashboardkit (pills, afgeronde panelen, mono-etiketten), op vraag van Sam; zie DRAAIBOEK.md deel 4.
+
 Geen stip-labels, geen pill-knoppen, geen →/↗-pijltjes, geen fontWeight 300, geen identieke
 fade-animaties, geen middle-dot-reeksen als opmaak (`A · B · C`) in de UI.

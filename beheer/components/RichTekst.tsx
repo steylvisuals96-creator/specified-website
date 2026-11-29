@@ -80,8 +80,8 @@ export default function RichTekst({
       onClick={doe}
       aria-pressed={Boolean(aan)}
       title={uitleg}
-      className={`min-h-[32px] px-2.5 text-[13px] border transition-colors rounded-[2px] ${
-        aan ? "border-[var(--limoen)] text-[var(--tekst)] bg-[var(--limoen-zacht)]" : "border-transparent text-[var(--stil)] hover:text-[var(--tekst)] hover:border-[var(--glasrand)]"
+      className={`min-h-[32px] px-2.5 text-[13px] border transition-colors rounded-[7px] ${
+        aan ? "border-transparent text-[var(--tekst)] bg-[var(--vlak)]" : "border-transparent text-[var(--stil)] hover:text-[var(--tekst)] hover:border-[var(--glasrand)]"
       }`}
     >
       {tekst}
@@ -100,8 +100,8 @@ export default function RichTekst({
   return (
     <div>
       <p className="veld-label">{label}</p>
-      <div className="border-b border-[var(--streep)] focus-within:border-[var(--limoen)] focus-within:shadow-[0_1px_0_0_var(--limoen)] transition-colors">
-        <div role="toolbar" aria-label="Opmaak" className="flex flex-wrap gap-1 py-2 border-b border-[var(--lijn)] sticky top-0 md:top-0 bg-[var(--balk)] backdrop-blur-md z-[2]">
+      <div className="rounded-[var(--r-veld)] border border-[var(--glasrand)] bg-[var(--veld)] px-3 focus-within:border-[var(--accent)] focus-within:shadow-[0_0_0_3px_var(--limoen-zacht)] transition-[border-color,box-shadow]">
+        <div role="toolbar" aria-label="Opmaak" className="flex flex-wrap gap-1 py-2 -mx-3 px-2 border-b border-[var(--lijn)] sticky top-0 md:top-0 rounded-t-[var(--r-veld)] bg-[var(--veld)] z-[2]">
           {knop("Kop", actief?.h2, () => editor?.chain().focus().toggleHeading({ level: 2 }).run(), "Tussenkop")}
           {knop("Subkop", actief?.h3, () => editor?.chain().focus().toggleHeading({ level: 3 }).run(), "Kleinere tussenkop")}
           {knop("Vet", actief?.vet, () => editor?.chain().focus().toggleBold().run(), "Vet (Cmd+B)")}

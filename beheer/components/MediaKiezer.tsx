@@ -82,7 +82,7 @@ export default function MediaKiezer({
                     type="button"
                     onClick={() => kies(m.id)}
                     aria-pressed={m.id === id}
-                    className={`block w-full aspect-[4/3] overflow-hidden border transition-colors ${m.id === id ? "border-[var(--limoen)]" : "border-[var(--glasrand)] hover:border-[var(--streep)]"}`}
+                    className={`block w-full aspect-[4/3] overflow-hidden border transition-colors ${m.id === id ? "border-[var(--accent)]" : "border-[var(--glasrand)] hover:border-[var(--streep)]"}`}
                     title={m.alt || m.bestandsnaam}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -53,7 +53,7 @@ export default function ItemsVeld({
         {rijen.map((r, i) => (
           <li key={r.id} className="border border-[var(--lijn)] p-4 flex flex-col gap-4 bg-[var(--vlak)]">
             <div className="flex items-center justify-between gap-3">
-              <span className="kop text-[20px] text-[var(--limoen)]">{String(i + 1).padStart(2, "0")}</span>
+              <span className="cijfer-groot text-[20px] text-[var(--accent)]">{String(i + 1).padStart(2, "0")}</span>
               <span className="flex gap-1">
                 <button type="button" className="knop knop-stil knop-klein !px-2.5" onClick={() => (verplaats(i, -1), meld(lijst.current))} disabled={i === 0} aria-label={`Rij ${i + 1} omhoog`}>
                   Op

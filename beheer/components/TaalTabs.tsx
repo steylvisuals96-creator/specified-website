@@ -11,13 +11,12 @@ export default function TaalTabs({ taal, href }: { taal: Taal; href: string }) {
     ["en", "English"],
   ];
   return (
-    <nav aria-label="Taal van de teksten" className="flex gap-1 rounded-full border border-[var(--lijn)] p-1">
+    <nav aria-label="Taal van de teksten" className="segment">
       {tabs.map(([t, label]) => (
         <Link
           key={t}
           href={metTaal(href, t)}
           aria-current={t === taal ? "page" : undefined}
-          className={`rounded-full px-4 py-1.5 text-[13.5px] font-medium ${t === taal ? "bg-[var(--limoen)] text-[var(--op-limoen)]" : "zwak hover:text-[var(--tekst)]"}`}
         >
           {label}
         </Link>

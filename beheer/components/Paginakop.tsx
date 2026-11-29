@@ -1,40 +1,38 @@
-import Link from "next/link";
+import Kruimel from "./Kruimel";
 
 /**
- * Kop van elke pagina: titel in Bebas met een accentwoord in Instrument Serif,
- * een maatlijn eronder zoals op een technische tekening, en rechts de acties.
+ * Kop van elke pagina zoals in de dashboardkit: kruimelpad, compacte titel met
+ * een korte uitleg eronder, en rechts de acties.
  */
 export default function Paginakop({
   titel,
   accent,
   uitleg,
   terug,
-  vul = 18,
   children,
 }: {
   titel: string;
+  /** Tweede deel van de titel, rustig getoond na een schuine streep. */
   accent?: string;
   uitleg?: React.ReactNode;
   terug?: { href: string; label: string };
-  /** Hoeveel van de maatlijn limoen kleurt, in procent. */
+  /** Niet meer gebruikt (was de maatlijn); blijft voor bestaande pagina's. */
   vul?: number;
   children?: React.ReactNode;
 }) {
   return (
-    <header className="mb-8 md:mb-10">
-      {terug && (
-        <Link href={terug.href} className="tekstknop inline-block mb-4">
-          {terug.label}
-        </Link>
-      )}
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <h1 className="text-[clamp(2.75rem,6vw,4.5rem)] min-w-0 break-words">
-          {titel} {accent && <span className="accent text-[0.6em] align-[0.1em]">{accent}</span>}
-        </h1>
-        {children && <div className="flex flex-wrap items-center gap-3 pb-1.5">{children}</div>}
+    <header className="mb-6 md:mb-7">
+      <Kruimel terug={terug} />
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+        <div className="min-w-0">
+          <h1 className="break-words">
+            {titel}
+            {accent && <span className="accent"> {accent}</span>}
+          </h1>
+          {uitleg && <p className="stil text-[13.5px] mt-1.5 max-w-[72ch]">{uitleg}</p>}
+        </div>
+        {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
       </div>
-      <div className="maatlijn" style={{ ["--vul" as string]: `${vul}%` }} aria-hidden="true" />
-      {uitleg && <p className="stil mt-4 max-w-[64ch]">{uitleg}</p>}
     </header>
   );
 }

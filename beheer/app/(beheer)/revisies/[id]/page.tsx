@@ -29,7 +29,7 @@ export default async function Revisie({ params }: { params: Promise<{ id: string
       <div className="min-w-0 space-y-7">
         <section className="paneel"><p className="label mb-4" data-toon={r.status === "afgerond" ? "goed" : "uit"}>{STATUS[r.status as keyof typeof STATUS]}</p><h2 className="text-[clamp(1.75rem,4vw,2.75rem)] break-words mb-4">{r.titel}</h2>
           <p className="text-sm mb-2">Gemeld door <strong>{r.auteur_naam}</strong> op {revisieDatum(r.aangemaakt)}</p><p className="stil text-sm break-all">{r.pagina}</p><p className="stil text-sm mb-6">{APPARAAT[r.apparaat as keyof typeof APPARAAT]}. Prioriteit: {PRIORITEIT[r.prioriteit as keyof typeof PRIORITEIT]}.</p>
-          {r.doel_tekst && <p className="stil text-sm border-l-2 border-[var(--limoen)] pl-3 mb-5 break-words max-w-[70ch]">Aangeklikt op de website{r.breedte ? ` (${r.breedte} px breed)` : ""}: “{r.doel_tekst}”</p>}
+          {r.doel_tekst && <p className="stil text-sm border-l-2 border-[var(--accent)] pl-3 mb-5 break-words max-w-[70ch]">Aangeklikt op de website{r.breedte ? ` (${r.breedte} px breed)` : ""}: “{r.doel_tekst}”</p>}
           <p className="whitespace-pre-wrap break-words max-w-[70ch]">{r.beschrijving}</p>
         </section>
         <section className="paneel"><h2 className="text-3xl mb-5">Reacties</h2>

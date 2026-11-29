@@ -79,7 +79,7 @@ export default function OverzichtWeergave({ naam, groet, beheerder, dagenTerug: 
               <p id="activiteit-kop" className="sectienaam">
                 {beheerder ? `Wijzigingen in het beheer, laatste ${DAGEN} dagen` : "Open vacatures op de website"}
               </p>
-              <p className="kop cijfer text-[clamp(4rem,8vw,6.5rem)] mt-3">{beheerder ? totaal : open.length}</p>
+              <p className="cijfer-groot text-[clamp(4rem,8vw,6rem)] mt-3">{beheerder ? totaal : open.length}</p>
               <p className="mt-2 flex flex-wrap items-center gap-2 text-[13px] text-[var(--stil)]">
                 {beheerder ? (
                   <>

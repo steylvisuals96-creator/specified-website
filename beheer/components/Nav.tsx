@@ -1,111 +1,37 @@
 "use client";
 
-// Navigatie, opgebouwd zoals de dashboardkit: links een smalle inktzwarte rail met het beeldmerk, de
-// hoofdonderdelen als iconen en onderaan thema en account; ernaast een lichte matglazen menukolom met
-// alle pagina's, tellers en één glijdend blokje achter de actieve pagina.
-// Telefoon: smalle balk bovenaan en een vaste tabbalk onderaan, met "Meer" voor de rest.
+// Navigatie in de UI van de dashboardkit. Desktop: twee kolommen in het app-venster, een inktzwarte
+// pill-rail (beeldmerk, hoofdonderdelen, thema, account) en een menukolom met werkruimte, zoekveld,
+// alle pagina's met icoon en teller, een glijdend blokje achter de actieve pagina en een gebruikerskaart.
+// Telefoon: balk bovenaan en een vaste tabbalk onderaan, met "Meer" voor de rest.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { uitloggen } from "@/lib/auth-acties";
+import { GROEPEN, isActief } from "@/lib/menu";
+import Icoon from "./Iconen";
 import { Teken } from "./Merk";
 import ThemaKnop from "./ThemaKnop";
+import { openZoekpalet } from "./Zoekpalet";
 
 /** Aantallen naast menu-items, per href. */
 export type Tellers = Partial<Record<string, number>>;
-/** Welke tellers om aandacht vragen (getinte badge). */
+/** Welke tellers om aandacht vragen (limoen badge). */
 const AANDACHT = new Set(["/revisies"]);
 
-type NavLink = { href: string; label: string; alleenBeheerder?: boolean };
-
-const GROEPEN: { naam: string; links: NavLink[] }[] = [
-  {
-    naam: "Website",
-    links: [
-      { href: "/", label: "Overzicht" },
-      { href: "/vacatures", label: "Vacatures" },
-      { href: "/blog", label: "Blog" },
-      { href: "/homepage", label: "Homepage", alleenBeheerder: true },
-      { href: "/paginas", label: "Pagina's", alleenBeheerder: true },
-      { href: "/seizoensthema", label: "Seizoensthema", alleenBeheerder: true },
-      { href: "/seo", label: "SEO-bot", alleenBeheerder: true },
-      { href: "/team", label: "Team" },
-      { href: "/media", label: "Media" },
-    ],
-  },
-  {
-    naam: "Beheer",
-    links: [
-      { href: "/revisies", label: "Revisies" },
-      { href: "/gebruikers", label: "Gebruikers", alleenBeheerder: true },
-      { href: "/logboek", label: "Logboek", alleenBeheerder: true },
-      { href: "/account", label: "Account" },
-    ],
-  },
-];
-
-const isActief = (pad: string, href: string) => (href === "/" ? pad === "/" : pad === href || pad.startsWith(`${href}/`));
-
-const ICOON = {
-  overzicht: (
-    <>
-      <rect x="4" y="4" width="7" height="7" />
-      <rect x="13" y="4" width="7" height="4" />
-      <rect x="13" y="10" width="7" height="10" />
-      <rect x="4" y="13" width="7" height="7" />
-    </>
-  ),
-  vacatures: (
-    <>
-      <rect x="3.5" y="7" width="17" height="12.5" />
-      <path d="M9 7V4.5h6V7M3.5 12.5h17" />
-    </>
-  ),
-  blog: <path d="M5 4h10l4 4v12H5zM15 4v4h4M8.5 12h7M8.5 15.5h7" />,
-  homepage: (
-    <>
-      <rect x="3.5" y="4.5" width="17" height="15" />
-      <path d="M3.5 8.5h17M7 12.5h6M7 15.5h10" />
-    </>
-  ),
-  media: (
-    <>
-      <rect x="3.5" y="5" width="17" height="14" />
-      <path d="m3.5 16 5-5 4 4 2.5-2.5 5.5 5.5" />
-      <circle cx="15.5" cy="9" r="1.4" />
-    </>
-  ),
-  revisies: <path d="M4 5h16v11H11l-4.5 3.5V16H4z M8 9.5h8M8 12.5h5" />,
-  meer: (
-    <>
-      <rect x="4" y="4" width="6.5" height="6.5" />
-      <rect x="13.5" y="4" width="6.5" height="6.5" />
-      <rect x="4" y="13.5" width="6.5" height="6.5" />
-      <rect x="13.5" y="13.5" width="6.5" height="6.5" />
-    </>
-  ),
-};
+const RAIL = ["/", "/vacatures", "/blog", "/homepage", "/media", "/revisies"];
 
 const TABS = [
-  { href: "/", label: "Overzicht", icoon: ICOON.overzicht },
-  { href: "/vacatures", label: "Vacatures", icoon: ICOON.vacatures },
-  { href: "/blog", label: "Blog", icoon: ICOON.blog },
-  { href: "/homepage", label: "Homepage", icoon: ICOON.homepage },
+  { href: "/", label: "Overzicht", icoon: "overzicht" as const },
+  { href: "/vacatures", label: "Vacatures", icoon: "vacatures" as const },
+  { href: "/blog", label: "Blog", icoon: "blog" as const },
+  { href: "/homepage", label: "Homepage", icoon: "homepage" as const },
 ];
 
 // De rand in de richting van de beweging vertrekt eerst en sneller, de achterste komt erachteraan:
-// zo rekt het blokje even uit (zelfde beweging als in de studio).
+// zo rekt het blokje even uit.
 const SNEL = "0.34s cubic-bezier(.215,.61,.355,1)";
 const TRAAG = "0.52s cubic-bezier(.645,.045,.355,1)";
-
-const RAIL = [
-  { href: "/", label: "Overzicht", icoon: ICOON.overzicht },
-  { href: "/vacatures", label: "Vacatures", icoon: ICOON.vacatures },
-  { href: "/blog", label: "Blog", icoon: ICOON.blog },
-  { href: "/homepage", label: "Homepage", icoon: ICOON.homepage, alleenBeheerder: true },
-  { href: "/media", label: "Media", icoon: ICOON.media },
-  { href: "/revisies", label: "Revisies", icoon: ICOON.revisies },
-];
 
 function initialen(naam: string) {
   const d = naam.trim().split(/\s+/);
@@ -135,10 +61,10 @@ function ZijLijst({ pad, groepen, tellers }: { pad: string; groepen: typeof GROE
   }, [pad]);
 
   return (
-    <div ref={doos} className="relative flex flex-col gap-7">
+    <div ref={doos} className="relative flex flex-col gap-5">
       <span
         aria-hidden="true"
-        className="absolute inset-x-0 rounded-[2px] bg-[var(--paneel-sterk)] border border-[var(--glasrand)] motion-reduce:!transition-none"
+        className="absolute inset-x-0 rounded-[9px] bg-[var(--actief)] shadow-[var(--schaduw-klein)] border border-[var(--glasrand)] motion-reduce:!transition-none"
         style={{
           top: blok.boven,
           bottom: blok.onder,
@@ -148,8 +74,8 @@ function ZijLijst({ pad, groepen, tellers }: { pad: string; groepen: typeof GROE
       />
       {groepen.map((g) => (
         <div key={g.naam} className="relative z-[1]">
-          <p className="px-3 mb-1.5 text-[18px] text-[var(--zwak)] kop">{g.naam}</p>
-          <ul className="flex flex-col">
+          <p className="etiket px-2.5 mb-1.5">{g.naam}</p>
+          <ul className="flex flex-col gap-px">
             {g.links.map((l) => {
               const actief = isActief(pad, l.href);
               const n = tellers[l.href];
@@ -158,11 +84,11 @@ function ZijLijst({ pad, groepen, tellers }: { pad: string; groepen: typeof GROE
                   <Link
                     href={l.href}
                     aria-current={actief ? "page" : undefined}
-                    className={`relative flex items-center gap-2.5 px-3 py-[7px] text-[14px] transition-colors ${
-                      actief ? "text-[var(--tekst)] font-medium" : "text-[var(--stil)] hover:text-[var(--tekst)]"
+                    className={`flex items-center gap-2.5 px-2.5 py-[7px] rounded-[9px] text-[13.5px] transition-colors ${
+                      actief ? "text-[var(--tekst)] font-medium" : "text-[var(--stil)] hover:text-[var(--tekst)] hover:bg-[var(--vlak)]"
                     }`}
                   >
-                    <span className={`h-3.5 w-[2px] transition-colors ${actief ? "bg-[var(--accent)]" : "bg-transparent"}`} aria-hidden="true" />
+                    <Icoon naam={l.icoon} className={`w-4 h-4 ${actief ? "text-[var(--tekst)]" : "text-[var(--zwak)]"}`} />
                     <span className="flex-1 min-w-0 truncate">{l.label}</span>
                     {n ? (
                       <span className="teller" data-toon={AANDACHT.has(l.href) ? "let-op" : undefined}>
@@ -184,6 +110,8 @@ export default function Nav({ naam, email, beheerder, tellers }: { naam: string;
   const pad = usePathname();
   const [meer, setMeer] = useState(false);
   const groepen = GROEPEN.map((g) => ({ ...g, links: g.links.filter((l) => beheerder || !l.alleenBeheerder) })).filter((g) => g.links.length);
+  const alle = groepen.flatMap((g) => g.links);
+  const rail = RAIL.map((h) => alle.find((l) => l.href === h)).filter((l) => l !== undefined);
   const tabs = TABS.filter((t) => beheerder || t.href !== "/homepage");
 
   useEffect(() => setMeer(false), [pad]);
@@ -207,15 +135,17 @@ export default function Nav({ naam, email, beheerder, tellers }: { naam: string;
     vorigeTab.current = tabIndex;
   }, [tabIndex]);
 
+  const railKnop = "grid place-items-center w-9 h-9 rounded-full transition-colors";
+
   return (
     <>
-      {/* Desktop: rail + menukolom */}
-      <nav aria-label="Hoofdmenu" className="hidden md:flex md:sticky md:top-0 md:h-dvh md:p-3 gap-2">
-        <div className="flex flex-col items-center gap-1.5 w-[56px] flex-none rounded-[var(--r)] bg-[var(--rail)] py-4 text-[var(--rail-stil)]">
-          <Link href="/" className="grid place-items-center w-10 h-10 mb-3" aria-label="Overzicht">
-            <Teken grootte={24} />
+      {/* Desktop: pill-rail */}
+      <div className="hidden md:block md:sticky md:top-3 md:h-[calc(100dvh-24px)] py-2.5 pl-2.5">
+        <nav aria-label="Snelmenu" className="h-full w-[50px] rounded-full bg-[var(--rail)] text-[var(--rail-stil)] flex flex-col items-center gap-1 py-3 shadow-[0_8px_24px_-10px_rgba(0,0,0,.45)]">
+          <Link href="/" className="grid place-items-center w-9 h-9 mb-3" aria-label="Overzicht">
+            <Teken grootte={22} />
           </Link>
-          {RAIL.filter((r) => beheerder || !r.alleenBeheerder).map((r) => {
+          {rail.map((r) => {
             const actief = isActief(pad, r.href);
             return (
               <Link
@@ -224,53 +154,74 @@ export default function Nav({ naam, email, beheerder, tellers }: { naam: string;
                 title={r.label}
                 aria-label={r.label}
                 aria-current={actief ? "page" : undefined}
-                className={`grid place-items-center w-10 h-10 rounded-[var(--r)] transition-colors ${
-                  actief ? "bg-[rgba(233,231,221,.12)] text-limoen" : "hover:text-[var(--rail-tekst)] hover:bg-[rgba(233,231,221,.06)]"
-                }`}
+                className={`${railKnop} ${actief ? "bg-[rgba(233,231,221,.14)] text-limoen" : "hover:text-[var(--rail-tekst)] hover:bg-[rgba(233,231,221,.07)]"}`}
               >
-                <svg viewBox="0 0 24 24" className="w-5 h-5 fill-none stroke-current stroke-[1.5]" strokeLinejoin="round" aria-hidden="true">
-                  {r.icoon}
-                </svg>
+                <Icoon naam={r.icoon} className="w-[18px] h-[18px]" />
               </Link>
             );
           })}
-          <div className="mt-auto flex flex-col items-center gap-2">
-            <ThemaKnop className="grid place-items-center w-10 h-10 rounded-[var(--r)] transition-colors hover:text-[var(--rail-tekst)] hover:bg-[rgba(233,231,221,.06)]" />
+          <div className="mt-auto flex flex-col items-center gap-1.5">
+            <ThemaKnop className={`${railKnop} hover:text-[var(--rail-tekst)] hover:bg-[rgba(233,231,221,.07)]`} />
             <Link
               href="/account"
               title="Account"
               aria-label={`Account van ${naam}`}
-              className="grid place-items-center w-9 h-9 rounded-[var(--r)] border border-[rgba(233,231,221,.2)] text-[12px] font-semibold text-[var(--rail-tekst)] hover:border-limoen transition-colors"
+              className="grid place-items-center w-9 h-9 rounded-full bg-[rgba(233,231,221,.12)] text-[11.5px] font-semibold text-[var(--rail-tekst)] hover:bg-limoen hover:text-[#14140e] transition-colors"
             >
               {initialen(naam)}
             </Link>
           </div>
-        </div>
-        <div className="glas flex flex-col gap-8 flex-1 min-w-0 overflow-y-auto px-3 py-6">
-          <Link href="/" className="px-3 block" aria-label="Overzicht">
-            <span className="kop text-[28px] block">Specified</span>
-            <span className="block text-[13px] text-[var(--stil)] -mt-0.5">Beheer van de website</span>
-          </Link>
-          <ZijLijst pad={pad} groepen={groepen} tellers={tellers} />
-          <div className="mt-auto px-3 pt-4 border-t border-[var(--lijn)] flex flex-col gap-0.5">
-            <p className="text-[13.5px] font-medium truncate">{naam}</p>
-            <p className="text-[12.5px] text-[var(--zwak)] truncate">{email}</p>
-            <form action={uitloggen} className="mt-2">
-              <button type="submit" className="tekstknop">
-                Uitloggen
-              </button>
-            </form>
-          </div>
+        </nav>
+      </div>
+
+      {/* Desktop: menukolom */}
+      <nav aria-label="Hoofdmenu" className="hidden md:flex md:sticky md:top-3 md:h-[calc(100dvh-24px)] flex-col gap-5 overflow-y-auto px-3 py-2.5 border-r border-[var(--lijn)]">
+        <Link href="/" className="flex items-center gap-2.5 p-2 rounded-[12px] bg-[var(--paneel-sterk)] border border-[var(--glasrand)] shadow-[var(--schaduw-klein)]" aria-label="Overzicht">
+          <span className="grid place-items-center w-8 h-8 rounded-[8px] bg-[var(--rail)] flex-none">
+            <Teken grootte={17} />
+          </span>
+          <span className="min-w-0 leading-tight">
+            <span className="block text-[13.5px] font-semibold">Specified</span>
+            <span className="block text-[11.5px] text-[var(--zwak)] truncate">Beheer van de website</span>
+          </span>
+        </Link>
+
+        <button
+          type="button"
+          onClick={openZoekpalet}
+          className="flex items-center gap-2 h-9 px-2.5 rounded-[9px] bg-[var(--veld)] border border-[var(--glasrand)] text-[13px] text-[var(--zwak)] hover:border-[var(--streep)] transition-colors"
+        >
+          <Icoon naam="zoek" className="w-4 h-4" />
+          <span className="flex-1 text-left">Zoeken</span>
+          <kbd className="font-mono text-[10.5px] px-1.5 py-0.5 rounded-[5px] bg-[var(--vlak)] border border-[var(--lijn)]">⌘K</kbd>
+        </button>
+
+        <ZijLijst pad={pad} groepen={groepen} tellers={tellers} />
+
+        <div className="mt-auto flex items-center gap-2.5 p-2 rounded-[12px] border border-[var(--lijn)]">
+          <span className="grid place-items-center w-8 h-8 rounded-full bg-[var(--rail)] text-[var(--rail-tekst)] text-[11px] font-semibold flex-none">{initialen(naam)}</span>
+          <span className="min-w-0 flex-1 leading-tight">
+            <span className="block text-[13px] font-medium truncate">{naam}</span>
+            <span className="block text-[11.5px] text-[var(--zwak)] truncate">{email}</span>
+          </span>
+          <form action={uitloggen}>
+            <button type="submit" title="Uitloggen" aria-label="Uitloggen" className="grid place-items-center w-8 h-8 rounded-full text-[var(--zwak)] hover:text-[var(--tekst)] hover:bg-[var(--vlak)] transition-colors">
+              <Icoon naam="uit" className="w-4 h-4" />
+            </button>
+          </form>
         </div>
       </nav>
 
       {/* Telefoon: balk bovenaan */}
       <header className="md:hidden sticky top-0 z-30 flex items-center gap-3 bg-[var(--balk)] backdrop-blur-xl border-b border-[var(--lijn)] px-4 pt-[calc(env(safe-area-inset-top)+10px)] pb-2.5">
-        <span className="grid place-items-center w-8 h-8 rounded-[var(--r)] bg-[var(--rail)]">
-          <Teken grootte={18} />
+        <span className="grid place-items-center w-8 h-8 rounded-[8px] bg-[var(--rail)]">
+          <Teken grootte={17} />
         </span>
-        <span className="kop text-[22px] pt-[3px]">Beheer</span>
-        <ThemaKnop className="ml-auto grid place-items-center w-10 h-10 -mr-2 text-[var(--stil)]" />
+        <span className="text-[15px] font-semibold">Beheer</span>
+        <button type="button" onClick={openZoekpalet} aria-label="Zoeken" className="ml-auto grid place-items-center w-10 h-10 text-[var(--stil)]">
+          <Icoon naam="zoek" className="w-[18px] h-[18px]" />
+        </button>
+        <ThemaKnop className="grid place-items-center w-10 h-10 -mr-2 text-[var(--stil)]" />
       </header>
 
       {/* Telefoon: tabbalk onderaan */}
@@ -280,7 +231,7 @@ export default function Nav({ naam, email, beheerder, tellers }: { naam: string;
       >
         <span
           aria-hidden="true"
-          className="absolute bottom-[calc(env(safe-area-inset-bottom)+4px)] h-[2px] bg-[var(--accent)] motion-reduce:!transition-none"
+          className="absolute top-0 h-[2px] rounded-full bg-[var(--accent)] motion-reduce:!transition-none"
           style={{
             left: `calc(${(tabIndex * 100) / kolommen}% + 6%)`,
             right: `calc(${((kolommen - 1 - tabIndex) * 100) / kolommen}% + 6%)`,
@@ -296,12 +247,10 @@ export default function Nav({ naam, email, beheerder, tellers }: { naam: string;
                   href={t.href}
                   aria-current={actief ? "page" : undefined}
                   className={`flex flex-col items-center gap-1 pt-2.5 pb-2.5 text-[11px] font-medium active:opacity-60 transition-opacity ${
-                    actief ? "text-[var(--tekst)]" : "text-[var(--stil)]"
+                    actief ? "text-[var(--tekst)]" : "text-[var(--zwak)]"
                   }`}
                 >
-                  <svg viewBox="0 0 24 24" className={`w-6 h-6 fill-none stroke-current ${actief ? "stroke-[1.8]" : "stroke-[1.4]"}`} strokeLinejoin="round" aria-hidden="true">
-                    {t.icoon}
-                  </svg>
+                  <Icoon naam={t.icoon} className="w-6 h-6" dik={actief ? 1.8 : 1.4} />
                   {t.label}
                 </Link>
               </li>
@@ -314,12 +263,10 @@ export default function Nav({ naam, email, beheerder, tellers }: { naam: string;
               aria-expanded={meer}
               aria-controls="meer-paneel"
               className={`w-full flex flex-col items-center gap-1 pt-2.5 pb-2.5 text-[11px] font-medium active:opacity-60 ${
-                meer || !inTabs ? "text-[var(--tekst)]" : "text-[var(--stil)]"
+                meer || !inTabs ? "text-[var(--tekst)]" : "text-[var(--zwak)]"
               }`}
             >
-              <svg viewBox="0 0 24 24" className="w-6 h-6 fill-none stroke-current stroke-[1.4]" strokeLinejoin="round" aria-hidden="true">
-                {ICOON.meer}
-              </svg>
+              <Icoon naam="meer" className="w-6 h-6" dik={1.4} />
               Meer
             </button>
           </li>
@@ -339,14 +286,14 @@ export default function Nav({ naam, email, beheerder, tellers }: { naam: string;
         aria-label="Alle pagina's"
         aria-hidden={!meer}
         inert={!meer}
-        className={`md:hidden fixed inset-x-0 bottom-0 z-35 max-h-[82dvh] overflow-y-auto overscroll-contain bg-[var(--zwevend)] backdrop-blur-2xl border-t border-[var(--glasrand)]
+        className={`md:hidden fixed inset-x-0 bottom-0 z-35 max-h-[82dvh] overflow-y-auto overscroll-contain rounded-t-[22px] bg-[var(--zwevend)] backdrop-blur-2xl border-t border-[var(--glasrand)]
           pb-[calc(env(safe-area-inset-bottom)+5.5rem)] transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] ${meer ? "translate-y-0" : "translate-y-full"}`}
       >
-        <div className="mx-auto mt-2.5 h-[3px] w-10 bg-[var(--lijn)]" aria-hidden="true" />
-        <div className="px-6 pt-4 grid grid-cols-2 gap-x-6 gap-y-7">
+        <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-[var(--streep)]" aria-hidden="true" />
+        <div className="px-5 pt-4 grid grid-cols-2 gap-x-4 gap-y-6">
           {groepen.map((g) => (
             <div key={g.naam}>
-              <p className="kop text-[20px] mb-1.5">{g.naam}</p>
+              <p className="etiket mb-2">{g.naam}</p>
               <ul>
                 {g.links.map((l) => {
                   const actief = isActief(pad, l.href);
@@ -355,8 +302,9 @@ export default function Nav({ naam, email, beheerder, tellers }: { naam: string;
                       <Link
                         href={l.href}
                         aria-current={actief ? "page" : undefined}
-                        className={`block py-2 text-[15px] active:opacity-60 ${actief ? "text-[var(--tekst)] font-medium underline decoration-[var(--accent)] decoration-2 underline-offset-[5px]" : "text-[var(--stil)]"}`}
+                        className={`flex items-center gap-2.5 py-2 text-[15px] active:opacity-60 ${actief ? "text-[var(--tekst)] font-medium" : "text-[var(--stil)]"}`}
                       >
+                        <Icoon naam={l.icoon} className="w-[18px] h-[18px]" />
                         {l.label}
                       </Link>
                     </li>
@@ -366,7 +314,7 @@ export default function Nav({ naam, email, beheerder, tellers }: { naam: string;
             </div>
           ))}
         </div>
-        <form action={uitloggen} className="px-6 mt-8">
+        <form action={uitloggen} className="px-5 mt-8">
           <button type="submit" className="tekstknop">
             Uitloggen ({naam})
           </button>

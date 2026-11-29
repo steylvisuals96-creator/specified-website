@@ -268,7 +268,7 @@ export default function RevisieWebsite({
                 type="button"
                 onClick={() => setModus(m)}
                 aria-pressed={modus === m}
-                className={`chip !min-h-[34px] !text-[13px] ${modus === m ? "!border-[var(--limoen)] !text-[var(--tekst)] !bg-[var(--limoen-zacht)]" : ""}`}
+                className={`chip !min-h-[34px] !text-[13px] ${modus === m ? "!border-[var(--accent)] !text-[var(--tekst)] !bg-[var(--limoen-zacht)]" : ""}`}
               >
                 {m === "opmerken" ? "Opmerking plaatsen" : "Bladeren"}
               </button>
@@ -283,7 +283,7 @@ export default function RevisieWebsite({
               type="button"
               onClick={() => setBreedte(b.px)}
               aria-pressed={breedte === b.px}
-              className={`chip !min-h-[30px] !text-[12.5px] ${breedte === b.px ? "!border-[var(--limoen)] !text-[var(--tekst)] !bg-[var(--limoen-zacht)]" : ""}`}
+              className={`chip !min-h-[30px] !text-[12.5px] ${breedte === b.px ? "!border-[var(--accent)] !text-[var(--tekst)] !bg-[var(--limoen-zacht)]" : ""}`}
             >
               {b.naam}
             </button>
@@ -455,7 +455,7 @@ function NieuweOpmerking({ concept, naam, onAnnuleer, onGeplaatst }: { concept: 
       {(["breedte", "punt_x", "punt_y", "anker", "anker_x", "anker_y", "doel_tekst"] as const).map((k) => (
         <input key={k} type="hidden" name={k} value={p[k] ?? ""} />
       ))}
-      {p.doel_tekst && <p className="stil text-sm border-l-2 border-[var(--limoen)] pl-3 break-words line-clamp-3">“{p.doel_tekst}”</p>}
+      {p.doel_tekst && <p className="stil text-sm border-l-2 border-[var(--accent)] pl-3 break-words line-clamp-3">“{p.doel_tekst}”</p>}
       <div>
         <label htmlFor="opmerking" className="veld-label">
           Wat moet hier veranderen?

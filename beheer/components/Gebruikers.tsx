@@ -9,7 +9,7 @@ import VerwijderKnop from "./VerwijderKnop";
 function LinkKaart({ link, melding }: { link: string; melding?: string }) {
   const [gekopieerd, setGekopieerd] = useState(false);
   return (
-    <div className="glas melding-in p-4 border-[var(--limoen)] flex flex-col gap-3">
+    <div className="glas melding-in p-4 border-[var(--accent)] flex flex-col gap-3">
       <p className="label" data-toon="goed">
         {melding}
       </p>

@@ -96,7 +96,7 @@ export default function HomepageEditor({ waarde, websiteUrl, taal = "nl" }: { wa
                   <legend className="veld-label mb-2">Letters van SPECIFIED, elk met een korte toelichting</legend>
                   {calloutStandaard.map(([label, uitleg], i) => (
                     <div key={i} className="grid grid-cols-[22px_minmax(0,1fr)_minmax(0,1.4fr)] gap-3 items-end">
-                      <span className="kop text-[24px] text-[var(--limoen)] pb-1.5" aria-hidden="true">
+                      <span className="cijfer-groot text-[24px] text-[var(--accent)] pb-1.5" aria-hidden="true">
                         {CALLOUT_LETTERS[i]}
                       </span>
                       <Tekstveld naam={`callouts.${i}.label`} veld={`callouts.${i}.label`} label={`Woord ${i + 1}`} waarde={callouts[i]?.label} max={24} placeholder={label} fout={f[`callouts.${i}.label`]} />

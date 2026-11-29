@@ -198,20 +198,21 @@ export default function Voorbeeld({ websiteUrl, pad, bericht }: { websiteUrl: st
   return (
     <div className="flex flex-col h-full">
       <div className="flex items-center gap-2 mb-3">
-        <p className="kop text-[22px] mr-auto pt-[3px]">
-          Voorbeeld <span className="accent text-[0.72em]">live</span>
+        <p className="kop mr-auto flex items-center gap-2">
+          Voorbeeld <span className="label" data-toon="goed">live</span>
         </p>
+        <div className="segment">
         {BREEDTES.map((b) => (
           <button
             key={b.naam}
             type="button"
             onClick={() => setBreedte(b.px)}
             aria-pressed={breedte === b.px}
-            className={`chip !min-h-[30px] !text-[12.5px] ${breedte === b.px ? "!border-[var(--limoen)] !text-[var(--tekst)] !bg-[var(--limoen-zacht)]" : ""}`}
           >
             {b.naam}
           </button>
         ))}
+        </div>
       </div>
       <div ref={doos} className="glas relative flex-1 min-h-[420px] overflow-hidden">
         {!klaar && (

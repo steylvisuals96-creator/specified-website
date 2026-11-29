@@ -18,7 +18,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
     <>
       <Paginakop titel="Account" accent={s.naam} vul={50} uitleg={`${s.email}, ${ROL[s.rol] ?? s.rol}.`} />
       {tweestap === "verplicht" && s.tweestapNodig && (
-        <p role="alert" className="glas px-5 py-4 mb-5 border-[var(--limoen)]">
+        <p role="alert" className="glas px-5 py-4 mb-5 border-[var(--accent)]">
           Stel eerst tweestapslogin in. Daarna kan je verder in het beheer.
         </p>
       )}

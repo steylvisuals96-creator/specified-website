@@ -45,7 +45,7 @@ export default async function Naar({ searchParams }: { searchParams: Promise<{ p
       <Paginakop titel="Nog niet" accent="bewerkbaar" vul={20} />
       <section className="paneel blad max-w-[640px] flex flex-col gap-4">
         <p>
-          De pagina <code className="text-[var(--limoen)]">{volledig}</code> kan je nog niet in het beheer aanpassen.
+          De pagina <code className="text-[var(--accent)]">{volledig}</code> kan je nog niet in het beheer aanpassen.
         </p>
         <p className="stil text-[14px]">De juridische pagina&apos;s (privacy, cookies, disclaimer, toegankelijkheid, algemene voorwaarden) volgen nog. Wil je daar nu iets veranderd zien, laat het dan weten aan SteylVisuals.</p>
         <Link href="/paginas" className="knop self-start">

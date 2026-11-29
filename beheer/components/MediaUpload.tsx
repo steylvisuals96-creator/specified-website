@@ -67,7 +67,7 @@ export default function MediaUpload({ onKlaar }: { onKlaar?: (id: string) => voi
         setErboven(false);
         verwerk(e.dataTransfer.files);
       }}
-      className={`glas flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-5 py-5 border-dashed transition-colors ${erboven ? "!border-[var(--limoen)] bg-[var(--limoen-zacht)]" : ""}`}
+      className={`glas flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-5 py-5 border-dashed transition-colors ${erboven ? "!border-[var(--accent)] bg-[var(--limoen-zacht)]" : ""}`}
     >
       <div>
         <p className="font-medium">{bezig ?? "Sleep foto's hierheen"}</p>

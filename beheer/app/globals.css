@@ -1,89 +1,100 @@
 @import "tailwindcss";
 
 /*
- * Beheer van Specified. Sinds 2026-11-28 een licht, rustig dashboard (opbouw
- * zoals de "Mullion"-dashboardkit die Sam aanwees): papier als grond, matglazen
- * witte panelen, links een smalle inktzwarte rail met het beeldmerk en ernaast
- * een lichte menukolom, één groot cijfer met staafjes op het overzicht en een
- * lijst "Vraagt aandacht". Donker (grafiet) blijft beschikbaar via de themaknop.
- * De huisstijl van Specified blijft de wet: limoen als enige accent (als vlak;
- * als tekst of lijn op papier het donkere olijf #47590A), Bebas Neue voor koppen,
- * Instrument Serif Italic als accentwoord, IBM Plex Sans voor de rest. Radius
- * 2px, geen pill-knoppen, geen pijltjes, geen kapitalen-labels, geen
- * monospace. Een fijn tekenraster verwijst naar de technische tekening.
- * Alle kleuren lopen via de tokens hieronder: nooit een vaste kleur in een component.
+ * Beheer van Specified, sinds 2026-11-28 in de UI van een dashboardkit (Sams keuze:
+ * "de UI volledig zo"): één app-venster op een zachte grond, links een inktzwarte
+ * pill-rail met iconen, daarnaast een lichte menukolom met zoekveld, tellers en een
+ * gebruikerskaart; compacte typografie, kruimelpad boven de titel, afgeronde
+ * panelen, invulvakken, pill-knoppen, segmentknoppen en kleine mono-etiketten.
+ * Van Specified blijven de kleuren (papier, inkt, limoen), het beeldmerk, IBM Plex
+ * (Sans voor de tekst, Mono voor de etiketten) en Bebas Neue voor grote cijfers.
+ * Voor het beheer gelden dus niet de huisregels van de website (geen pills,
+ * radius 0, geen kapitalen-labels); voor de website wel.
+ * Licht is de standaard, donker via de themaknop. Alle kleuren via de tokens.
  */
 
 @theme {
   --color-limoen: #dffd7b;
   --color-grafiet: #1e1e21;
-  --color-grafiet-licht: #323236;
   --font-kop: var(--font-bebas), "Arial Narrow", sans-serif;
   --font-accent: var(--font-serif), Georgia, serif;
   --font-sans: var(--font-plex), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 }
 
-/* Licht (standaard): warm papier, inkt, matglas in wit. */
+/* Licht (standaard) */
 :root {
-  --grond: #f1efe6;
-  --paneel: rgba(255, 255, 252, 0.62);
-  --paneel-sterk: rgba(255, 255, 252, 0.92);
-  --glasrand: rgba(20, 20, 14, 0.09);
+  --grond: #e8e6df;
+  --frame: rgba(248, 247, 242, 0.78);
+  --framerand: rgba(255, 255, 255, 0.7);
+  --paneel: rgba(255, 255, 253, 0.82);
+  --paneel-sterk: #fffffd;
+  --glasrand: rgba(20, 20, 14, 0.08);
   --tekst: #14140e;
   --stil: #55554a;
-  --zwak: #6c6b5f;
-  --lijn: rgba(20, 20, 14, 0.1);
-  --streep: rgba(20, 20, 14, 0.26);
+  --zwak: #75746a;
+  --lijn: rgba(20, 20, 14, 0.08);
+  --streep: rgba(20, 20, 14, 0.18);
   --vlak: rgba(20, 20, 14, 0.045);
-  --limoen: #dffd7b; /* alleen als vlak */
-  --accent: #47590a; /* limoen als tekst of lijn */
-  --limoen-zacht: rgba(160, 200, 30, 0.2);
+  --veld: #fffffd;
+  --actief: #fffffd;
+  --limoen: #dffd7b;
+  --accent: #47590a;
+  --limoen-zacht: rgba(190, 230, 60, 0.26);
   --op-limoen: #14140e;
+  --knop: #14140e;
+  --op-knop: #f6f5ef;
   --alarm: #a3240f;
-  --alarm-zacht: rgba(163, 36, 15, 0.08);
+  --alarm-zacht: rgba(163, 36, 15, 0.09);
   --let-op: #7a4f00;
   --let-op-zacht: rgba(214, 150, 20, 0.16);
   --rail: #14140e;
   --rail-tekst: #e9e7dd;
-  --rail-stil: rgba(233, 231, 221, 0.55);
-  --balk: rgba(241, 239, 230, 0.82);
-  --zwevend: rgba(250, 249, 244, 0.97);
-  --overlay: rgba(20, 20, 14, 0.28);
-  --schaduw: 0 1px 2px rgba(20, 20, 14, 0.04), 0 14px 36px -20px rgba(20, 20, 14, 0.22);
-  --glans-vlek: rgba(255, 255, 255, 0.55);
-  --glans-rand: rgba(71, 89, 10, 0.45);
-  --raster: rgba(20, 20, 14, 0.045);
-  --r: 2px;
+  --rail-stil: rgba(233, 231, 221, 0.5);
+  --balk: rgba(244, 243, 238, 0.86);
+  --zwevend: rgba(252, 251, 247, 0.97);
+  --overlay: rgba(20, 20, 14, 0.24);
+  --schaduw: 0 1px 1px rgba(20, 20, 14, 0.03), 0 10px 28px -14px rgba(20, 20, 14, 0.16);
+  --schaduw-klein: 0 1px 2px rgba(20, 20, 14, 0.07), 0 2px 6px -2px rgba(20, 20, 14, 0.06);
+  --schaduw-frame: 0 30px 80px -40px rgba(20, 20, 14, 0.28);
+  --r-paneel: 14px;
+  --r-veld: 9px;
+  --r: 9px;
   color-scheme: light;
 }
 
-/* Donker (grafiet): de vorige look, via de themaknop. */
+/* Donker (grafiet) */
 :root[data-thema="donker"] {
-  --grond: #141416;
-  --paneel: rgba(233, 231, 221, 0.04);
-  --paneel-sterk: rgba(233, 231, 221, 0.075);
-  --glasrand: rgba(233, 231, 221, 0.085);
+  --grond: #0f0f11;
+  --frame: rgba(26, 26, 29, 0.82);
+  --framerand: rgba(233, 231, 221, 0.06);
+  --paneel: rgba(233, 231, 221, 0.035);
+  --paneel-sterk: #26262a;
+  --glasrand: rgba(233, 231, 221, 0.08);
   --tekst: #e9e7dd;
-  --stil: rgba(233, 231, 221, 0.62);
-  --zwak: rgba(233, 231, 221, 0.5);
-  --lijn: rgba(233, 231, 221, 0.1);
-  --streep: rgba(233, 231, 221, 0.28);
+  --stil: rgba(233, 231, 221, 0.64);
+  --zwak: rgba(233, 231, 221, 0.48);
+  --lijn: rgba(233, 231, 221, 0.08);
+  --streep: rgba(233, 231, 221, 0.2);
   --vlak: rgba(233, 231, 221, 0.05);
+  --veld: rgba(233, 231, 221, 0.04);
+  --actief: rgba(233, 231, 221, 0.08);
   --accent: #dffd7b;
   --limoen-zacht: rgba(223, 253, 123, 0.14);
-  --op-limoen: #1e1e21;
+  --op-limoen: #14140e;
+  --knop: #dffd7b;
+  --op-knop: #14140e;
   --alarm: #ff9b85;
   --alarm-zacht: rgba(255, 155, 133, 0.1);
   --let-op: #f2c66d;
   --let-op-zacht: rgba(242, 198, 109, 0.12);
-  --rail: #0c0c0e;
-  --balk: rgba(20, 20, 22, 0.78);
-  --zwevend: rgba(28, 28, 31, 0.96);
+  --rail: #050506;
+  --balk: rgba(22, 22, 25, 0.86);
+  --zwevend: rgba(30, 30, 33, 0.97);
   --overlay: rgba(0, 0, 0, 0.5);
-  --schaduw: inset 0 1px 0 rgba(255, 255, 250, 0.05), 0 18px 50px -24px rgba(0, 0, 0, 0.65);
-  --glans-vlek: rgba(223, 253, 123, 0.06);
-  --glans-rand: rgba(223, 253, 123, 0.7);
-  --raster: rgba(233, 231, 221, 0.028);
+  --schaduw: 0 1px 0 rgba(255, 255, 250, 0.03) inset, 0 12px 32px -18px rgba(0, 0, 0, 0.6);
+  --schaduw-klein: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --schaduw-frame: 0 30px 80px -40px rgba(0, 0, 0, 0.8);
   color-scheme: dark;
 }
 
@@ -116,13 +127,33 @@ body {
   min-height: 100%;
   color: var(--tekst);
   font-family: var(--font-sans);
-  font-size: 15px;
-  line-height: 1.6;
+  font-size: 14px;
+  line-height: 1.55;
 }
 body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Grond: zachte lichtvlek, zoals de kit. Geen raster meer. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(70vmax 50vmax at 30% -10%, rgba(255, 255, 255, 0.75), transparent 70%),
+    radial-gradient(50vmax 40vmax at 100% 110%, rgba(20, 20, 14, 0.05), transparent 70%),
+    var(--grond);
+}
+:root[data-thema="donker"] body::before {
+  background:
+    radial-gradient(60vmax 40vmax at 20% -10%, rgba(223, 253, 123, 0.05), transparent 70%),
+    radial-gradient(50vmax 40vmax at 100% 110%, rgba(60, 60, 66, 0.35), transparent 70%),
+    var(--grond);
+}
+
+/* Koppen buiten het werkvlak (inlogschermen, 404): Bebas met serifaccent. */
 h1,
 h2,
 h3,
@@ -139,7 +170,48 @@ h3,
   letter-spacing: 0;
   color: var(--accent);
 }
-/* Cijfers altijd even breed, zoals in de infokaarten op de website. */
+
+/* ── Werkvlak: de compacte UI-schaal van de kit. Deze regels staan buiten een
+   laag en winnen dus van losse tekstgroottes in de pagina's. ── */
+.werkvlak h1 {
+  font-family: var(--font-sans);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.werkvlak h2,
+.werkvlak legend:not(.veld-label),
+.werkvlak .kop {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+.werkvlak h3 {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  line-height: 1.3;
+}
+.werkvlak .accent {
+  font-family: var(--font-sans);
+  font-style: normal;
+  font-size: inherit;
+  font-weight: 500;
+  color: var(--zwak);
+}
+/* Groot cijfer in Bebas, het merk van Specified in de cijfers. */
+.cijfer-groot,
+.werkvlak .cijfer-groot {
+  font-family: var(--font-kop);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 0.85;
+  font-variant-numeric: tabular-nums;
+}
 .cijfer {
   font-variant-numeric: tabular-nums;
 }
@@ -151,164 +223,98 @@ h3,
   color: var(--zwak);
 }
 
-/* ── Achtergrond: in licht een effen papier met een zachte lichtvlek bovenaan (matglas),
-   in donker een trage gloed. Overal een fijn tekenraster. ── */
-body::before {
-  content: "";
-  position: fixed;
-  inset: -10vmax;
-  z-index: -2;
-  pointer-events: none;
-  background:
-    radial-gradient(60vmax 40vmax at 50% 0%, rgba(255, 255, 255, 0.7), transparent 70%),
-    radial-gradient(40vmax 30vmax at 100% 100%, rgba(20, 20, 14, 0.035), transparent 70%),
-    var(--grond);
+/* Klein mono-etiket in kapitalen (zoals "WORKFLOWS" in de kit). */
+.etiket,
+.sectienaam {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--zwak);
+  line-height: 1.4;
 }
-:root[data-thema="donker"] body::before {
-  background:
-    radial-gradient(36vmax 28vmax at 16% 10%, rgba(223, 253, 123, 0.085), transparent 70%),
-    radial-gradient(46vmax 36vmax at 88% 26%, rgba(70, 70, 76, 0.55), transparent 72%),
-    radial-gradient(44vmax 34vmax at 62% 98%, rgba(160, 190, 70, 0.07), transparent 70%),
-    radial-gradient(30vmax 26vmax at 6% 80%, rgba(50, 50, 54, 0.85), transparent 70%),
-    linear-gradient(160deg, #1e1e21 0%, #141416 55%, #0f0f11 100%);
-  filter: blur(40px) saturate(110%);
-  animation: gloed 40s ease-in-out infinite alternate;
-}
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    linear-gradient(var(--raster) 1px, transparent 1px),
-    linear-gradient(90deg, var(--raster) 1px, transparent 1px);
-  background-size: 32px 32px;
-  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 30%, transparent 85%);
-  mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 30%, transparent 85%);
-}
-@keyframes gloed {
-  0% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(3vmax, -2vmax, 0) scale(1.05) rotate(1.5deg);
-  }
-  100% {
-    transform: translate3d(-2vmax, 2.5vmax, 0) scale(1.03) rotate(-1deg);
+
+/* ── App-venster (desktop). Alleen achtergrond, rand en schaduw: geen overflow, filter of
+   transform, anders werken sticky en fixed in de pagina's niet meer. ── */
+@media (min-width: 768px) {
+  .frame {
+    background: var(--frame);
+    border: 1px solid var(--framerand);
+    border-radius: 22px;
+    box-shadow: var(--schaduw-frame);
   }
 }
 
-/* ── Matglas ── */
+/* ── Panelen ── */
 .glas,
 .paneel {
   position: relative;
   background: var(--paneel);
   border: 1px solid var(--glasrand);
-  border-radius: var(--r);
-  -webkit-backdrop-filter: blur(22px) saturate(135%);
-  backdrop-filter: blur(22px) saturate(135%);
+  border-radius: var(--r-paneel);
   box-shadow: var(--schaduw);
-  transition: border-color 0.3s;
+  transition: border-color 0.2s;
 }
 .paneel {
-  padding: 24px;
+  padding: 20px;
 }
 @media (min-width: 768px) {
   .paneel {
-    padding: 28px;
+    padding: 22px;
   }
 }
-
-/* Glans onder de muis: een zachte limoenvlek en een oplichtende rand (components/Glans.tsx). */
-.glas::before,
-.glas::after,
-.paneel::before,
-.paneel::after {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.45s;
-}
-.glas::before,
-.paneel::before {
-  background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%), var(--glans-vlek), transparent 70%);
-}
-.glas::after,
-.paneel::after {
-  padding: 1px;
-  background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), var(--glans-rand), transparent 70%);
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
-}
-[data-glans]::before,
-[data-glans]::after {
-  opacity: 1;
-}
-
-/* Hoekmarkeringen zoals op een tekenblad, voor het belangrijkste paneel van een pagina. */
+/* Vroeger hoekmarkeringen; in de kit-UI een gewoon paneel. */
 .blad {
-  --hoek: 10px;
-  background:
-    linear-gradient(var(--accent), var(--accent)) top left / var(--hoek) 1px no-repeat,
-    linear-gradient(var(--accent), var(--accent)) top left / 1px var(--hoek) no-repeat,
-    linear-gradient(var(--accent), var(--accent)) bottom right / var(--hoek) 1px no-repeat,
-    linear-gradient(var(--accent), var(--accent)) bottom right / 1px var(--hoek) no-repeat,
-    var(--paneel);
 }
 
-/* ── Knoppen ── */
+/* ── Knoppen: pills ── */
 .knop {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 42px;
-  padding: 0 20px;
-  background: var(--limoen);
-  color: var(--op-limoen);
-  border: 1px solid var(--limoen);
-  border-radius: var(--r);
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.005em;
+  min-height: 38px;
+  padding: 0 18px;
+  background: var(--knop);
+  color: var(--op-knop);
+  border: 1px solid var(--knop);
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
   transition:
-    background 0.2s,
-    border-color 0.2s,
-    color 0.2s,
+    background 0.16s,
+    border-color 0.16s,
+    color 0.16s,
+    opacity 0.16s,
     transform 0.12s;
 }
 .knop:hover {
-  background: var(--tekst);
-  border-color: var(--tekst);
-  color: var(--grond);
+  opacity: 0.86;
 }
 .knop:active {
   transform: scale(0.98);
 }
 .knop:disabled {
-  opacity: 0.55;
+  opacity: 0.45;
   cursor: progress;
 }
 .knop-stil {
   background: var(--paneel-sterk);
   color: var(--tekst);
   border-color: var(--glasrand);
+  box-shadow: var(--schaduw-klein);
 }
 .knop-stil:hover {
-  background: var(--paneel-sterk);
+  opacity: 1;
   border-color: var(--streep);
-  color: var(--tekst);
+}
+.knop-limoen {
+  background: var(--limoen);
+  border-color: var(--limoen);
+  color: var(--op-limoen);
 }
 .knop-gevaar {
   background: transparent;
@@ -317,18 +323,17 @@ body::after {
   box-shadow: none;
 }
 .knop-gevaar:hover {
+  opacity: 1;
   background: var(--alarm-zacht);
-  color: var(--alarm);
-  border-color: var(--alarm);
 }
 .knop-klein {
-  min-height: 34px;
+  min-height: 30px;
   padding: 0 12px;
-  font-size: 13px;
+  font-size: 12.5px;
 }
 .tekstknop {
   color: var(--stil);
-  font-size: 13.5px;
+  font-size: 13px;
   cursor: pointer;
   text-decoration: underline;
   text-decoration-color: var(--streep);
@@ -345,48 +350,86 @@ body::after {
   outline-offset: 2px;
 }
 
-/* ── Velden: één lijn onder de tekst, limoen bij focus ── */
-.veld-label {
-  display: block;
-  font-size: 13px;
+/* ── Segmentknoppen (Nederlands / English, Desktop / Tablet / Mobiel) ── */
+.segment {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--vlak);
+  border: 1px solid var(--lijn);
+}
+.segment > * {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
   font-weight: 500;
   color: var(--stil);
-  margin-bottom: 2px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.segment > *:hover {
+  color: var(--tekst);
+}
+.segment > [aria-current="page"],
+.segment > [aria-pressed="true"] {
+  background: var(--actief);
+  color: var(--tekst);
+  box-shadow: var(--schaduw-klein);
+}
+
+/* ── Velden: vakken ── */
+.veld-label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--stil);
+  margin-bottom: 6px;
 }
 .veld-hint {
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--zwak);
   margin-top: 6px;
 }
 .veld-fout {
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--alarm);
   margin-top: 6px;
 }
 .invoer {
   width: 100%;
-  background: transparent;
+  background: var(--veld);
   color: var(--tekst);
-  border: 0;
-  border-bottom: 1px solid var(--streep);
-  border-radius: 0;
-  padding: 9px 0;
+  border: 1px solid var(--glasrand);
+  border-radius: var(--r-veld);
+  padding: 8px 12px;
   font: inherit;
-  transition: border-color 0.2s;
+  font-size: 14px;
+  line-height: 1.45;
+  box-shadow: 0 1px 1px rgba(20, 20, 14, 0.02);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
 .invoer::placeholder {
   color: var(--zwak);
 }
 .invoer:hover {
-  border-bottom-color: var(--stil);
+  border-color: var(--streep);
 }
 .invoer:focus {
   outline: none;
-  border-bottom-color: var(--accent);
-  box-shadow: 0 1px 0 0 var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--limoen-zacht);
 }
 .invoer[aria-invalid="true"] {
-  border-bottom-color: var(--alarm);
+  border-color: var(--alarm);
 }
 textarea.invoer {
   resize: vertical;
@@ -396,19 +439,19 @@ textarea.invoer {
 select.invoer {
   appearance: none;
   cursor: pointer;
-  padding-right: 22px;
+  padding-right: 30px;
   background-image:
     linear-gradient(45deg, transparent 50%, var(--stil) 50%), linear-gradient(135deg, var(--stil) 50%, transparent 50%);
   background-position:
-    calc(100% - 9px) 52%,
-    calc(100% - 4px) 52%;
+    calc(100% - 15px) 52%,
+    calc(100% - 10px) 52%;
   background-size:
     5px 5px,
     5px 5px;
   background-repeat: no-repeat;
 }
 select.invoer option {
-  background: var(--grond);
+  background: var(--paneel-sterk);
   color: var(--tekst);
 }
 
@@ -425,7 +468,7 @@ select.invoer option {
 /* Veld dat net in het live voorbeeld is aangeklikt: kort oplichten zodat je ziet waar je typt. */
 [data-gekozen] {
   animation: gekozen 1.4s ease-out;
-  border-radius: 4px;
+  border-radius: var(--r-veld);
 }
 @keyframes gekozen {
   0%,
@@ -461,12 +504,12 @@ select.invoer option {
 }
 .schakel-baan {
   position: relative;
-  width: 38px;
-  height: 22px;
+  width: 36px;
+  height: 21px;
   flex: none;
   border: 1px solid var(--streep);
-  border-radius: var(--r);
-  background: transparent;
+  border-radius: 999px;
+  background: var(--vlak);
   transition:
     background 0.2s,
     border-color 0.2s;
@@ -474,23 +517,22 @@ select.invoer option {
 .schakel-baan::after {
   content: "";
   position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 14px;
-  height: 14px;
-  border-radius: 1px;
-  background: var(--stil);
-  transition:
-    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
-    background 0.2s;
+  top: 2px;
+  left: 2px;
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  background: var(--paneel-sterk);
+  box-shadow: var(--schaduw-klein);
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .schakel input:checked + .schakel-baan {
   background: var(--limoen);
   border-color: var(--accent);
 }
 .schakel input:checked + .schakel-baan::after {
-  transform: translateX(16px);
-  background: var(--op-limoen);
+  transform: translateX(15px);
+  background: #14140e;
 }
 .schakel input:focus-visible + .schakel-baan {
   outline: 2px solid var(--accent);
@@ -501,11 +543,13 @@ select.invoer option {
 .chip {
   display: inline-flex;
   align-items: center;
-  min-height: 34px;
+  min-height: 30px;
   padding: 0 12px;
   border: 1px solid var(--glasrand);
-  border-radius: var(--r);
-  font-size: 13.5px;
+  border-radius: 999px;
+  background: var(--paneel-sterk);
+  font-size: 12.5px;
+  font-weight: 500;
   color: var(--stil);
   cursor: pointer;
   transition:
@@ -518,25 +562,25 @@ select.invoer option {
   color: var(--tekst);
 }
 input:checked + .chip {
-  border-color: var(--accent);
-  color: var(--tekst);
-  background: var(--limoen-zacht);
+  border-color: transparent;
+  color: var(--op-limoen);
+  background: var(--limoen);
 }
 input:focus-visible + .chip {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-/* ── Statuslabels: een klein vierkant etiket met een getinte grond (geen stip, geen pill) ── */
+/* ── Statuslabels: kleine getinte etiketten zoals "Healthy" en "Waiting on you" ── */
 .label {
   display: inline-flex;
   align-items: center;
-  min-height: 24px;
+  gap: 6px;
+  min-height: 22px;
   padding: 0 8px;
-  border: 1px solid var(--lijn);
-  border-radius: var(--r);
+  border-radius: 6px;
   background: var(--vlak);
-  font-size: 12.5px;
+  font-size: 11.5px;
   font-weight: 500;
   color: var(--stil);
   white-space: nowrap;
@@ -545,20 +589,18 @@ input:focus-visible + .chip {
 .label[data-toon="goed"] {
   color: var(--accent);
   background: var(--limoen-zacht);
-  border-color: transparent;
 }
 .label[data-toon="let-op"] {
-  color: var(--let-op);
-  background: var(--let-op-zacht);
-  border-color: transparent;
+  color: var(--op-limoen);
+  background: var(--limoen);
 }
 .label[data-toon="fout"] {
   color: var(--alarm);
   background: var(--alarm-zacht);
-  border-color: transparent;
 }
 .label[data-toon="uit"] {
   background: transparent;
+  box-shadow: inset 0 0 0 1px var(--lijn);
 }
 
 /* Telbadge naast een menu-item of kop. */
@@ -567,31 +609,21 @@ input:focus-visible + .chip {
   align-items: center;
   justify-content: center;
   min-width: 20px;
-  height: 20px;
+  height: 18px;
   padding: 0 6px;
-  border-radius: var(--r);
+  border-radius: 999px;
   background: var(--vlak);
-  border: 1px solid var(--lijn);
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
   color: var(--stil);
   font-variant-numeric: tabular-nums;
 }
 .teller[data-toon="let-op"] {
-  background: var(--limoen-zacht);
-  border-color: transparent;
-  color: var(--accent);
-}
-
-/* Kleine sectienaam boven een blok (zinshoofdletter, geen kapitalen-label). */
-.sectienaam {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--stil);
+  background: var(--limoen);
+  color: var(--op-limoen);
 }
 
 /* ── Tabellen ── */
-/* Brede tabellen schuiven zijwaarts binnen hun paneel, ook op een smal laptopvenster. */
 .tabel-schuif {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
@@ -602,15 +634,19 @@ input:focus-visible + .chip {
 }
 .tabel th {
   text-align: left;
-  font-size: 12.5px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
   font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
   color: var(--zwak);
-  padding: 0 16px 12px 0;
+  padding: 0 14px 10px 0;
 }
 .tabel td {
-  padding: 14px 16px 14px 0;
+  padding: 11px 14px 11px 0;
   border-top: 1px solid var(--lijn);
   vertical-align: middle;
+  font-size: 13.5px;
 }
 .tabel tbody tr {
   transition: background 0.15s;
@@ -633,6 +669,7 @@ input:focus-visible + .chip {
   min-height: 220px;
   padding: 14px 0 6px;
   line-height: 1.65;
+  font-size: 15px;
 }
 .richtekst:focus {
   outline: none;
@@ -641,15 +678,15 @@ input:focus-visible + .chip {
   margin-top: 0.75em;
 }
 .richtekst h2 {
-  font-size: 1.85rem;
+  font-size: 1.35rem;
   margin-top: 1.1em;
 }
 .richtekst h3 {
-  font-size: 1.4rem;
+  font-size: 1.1rem;
   margin-top: 1em;
 }
 .richtekst ul {
-  list-style: square;
+  list-style: disc;
   padding-left: 1.3em;
 }
 .richtekst ol {
@@ -684,16 +721,12 @@ input:focus-visible + .chip {
 /* ── Beweging ── */
 @keyframes scherpstellen {
   from {
-    opacity: 0.35;
-    filter: blur(10px);
-  }
-  to {
-    opacity: 1;
-    filter: none;
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
   }
 }
 .paginawissel {
-  animation: scherpstellen 0.42s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: scherpstellen 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .laden {
@@ -730,7 +763,7 @@ input:focus-visible + .chip {
   animation: meldingIn 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* Maatlijn onder een paginatitel: zoals een maataanduiding op een tekening. */
+/* Maatlijn (inlogschermen): een maataanduiding zoals op een tekening. */
 .maatlijn {
   position: relative;
   height: 9px;
@@ -767,31 +800,18 @@ input:focus-visible + .chip {
   .paginawissel,
   .laden,
   .melding-in,
-  .maatlijn::after,
-  body::before {
+  .maatlijn::after {
     animation: none;
   }
 }
 
-/* ── Telefoon: rekenwerk sparen en tikken direct laten reageren ── */
+/* ── Telefoon ── */
 a,
 button,
 summary,
 label,
 [role="button"] {
   touch-action: manipulation;
-}
-@media (hover: none), (max-width: 767px) {
-  .glas,
-  .paneel {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    background: var(--paneel-sterk);
-  }
-  body::before {
-    animation: none;
-    filter: none;
-  }
 }
 @media (max-width: 767px) {
   .invoer {
@@ -800,4 +820,10 @@ label,
   body {
     overflow-x: clip;
   }
+}
+
+/* Het zoekveld in het palet heeft zijn eigen kader; geen extra focusrand. */
+.zoekveld:focus,
+.zoekveld:focus-visible {
+  outline: none;
 }
