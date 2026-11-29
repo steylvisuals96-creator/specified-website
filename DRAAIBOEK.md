@@ -492,6 +492,7 @@ _Bijgewerkt: 2026-11-29 15:07_
 
 **2026-11-29**
 
+- website: Draaiboek: blog-SEO online, terugvertalen nog te testen (`fe796c7`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`b7acbf5`)
 - website: Vertalen in beide richtingen: gewijzigd Engels ook naar het Nederlands (`fa2a021`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`2f51fc4`)
