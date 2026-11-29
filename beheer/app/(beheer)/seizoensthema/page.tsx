@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import Paginakop from "@/components/Paginakop";
 import SeizoensthemaFormulier from "@/components/SeizoensthemaFormulier";
 import { belgischeDatum, themaOptie, type Instelling } from "@/lib/seizoensthema";
 import { vereisBeheerder } from "@/lib/sessie";
 import { supabaseServer } from "@/lib/supabase/server";
 import { WEBSITE_URL } from "@/lib/website";
+
+export const metadata: Metadata = { title: "Seizoensthema" };
 
 const datumLabel = (iso: string) => new Intl.DateTimeFormat("nl-BE", { dateStyle: "long", timeZone: "UTC" }).format(new Date(iso));
 

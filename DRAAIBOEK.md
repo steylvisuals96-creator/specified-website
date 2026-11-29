@@ -302,7 +302,7 @@ Website: `NEXT_PUBLIC_CMS_URL` (optioneel), later `NEXT_PUBLIC_SITE_URL`; voor d
 ## 8. Open punten
 
 **Beheer in de nieuwe look (2026-11-28)**
-- Ingelogd nagelopen op 2026-11-29: alle pagina's op desktop (licht en donker), en op telefoonbreedte overzicht, homepage, vacatures, media, gebruikers, het Meer-menu en het zoekpalet (geen horizontale overflow). Het kruimelpad toonde bij Seizoensthema nog "Terug naar overzicht"; opgelost.
+- Ingelogd nagelopen op 2026-11-29: alle pagina's op desktop (licht en donker), en alle pagina's als telefoon (375 px, in het browserpaneel van de app, ingelogd): nergens horizontale overflow. Tabellen (vacatures, blog, logboek, SEO, overzicht) zijn op de telefoon gestapelde rijen in plaats van zijwaarts scrollen. Het kruimelpad toonde bij Seizoensthema nog "Terug naar overzicht"; opgelost.
 - Bij Team staat als functie van Tom en Simon letterlijk `managing_partner` (ingevulde waarde, geen opmaakfout). Laten aanpassen naar bv. "Managing partner" als dat zo op de website hoort.
 
 **Revisies op de website (2026-11-28)**
@@ -437,7 +437,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-11-29 09:58_
+_Bijgewerkt: 2026-11-29 10:04_
 
 ### Nog niet op main
 
@@ -449,7 +449,8 @@ _Bijgewerkt: 2026-11-29 09:58_
 
 **2026-11-29**
 
-- website: Beheer: kruimelpad zonder terug-naar-overzicht; telefoon en alle pagina's nagelopen (`42ce871`)
+- website: Beheer: tabellen als gestapelde rijen op de telefoon, titel voor Seizoensthema (`0bb6efa`)
+- website: Beheer: kruimelpad zonder terug-naar-overzicht; telefoon en alle pagina's nagelopen (`ec354ec`)
 - website: Beheer: staafjes vullen het cijferpaneel, revisies in het logboek benoemd, vacaturefilter als segment (`32a573d`)
 - website: Beheer: volledige UI van de dashboardkit met zoekpalet (`1ad79f3`)
 
