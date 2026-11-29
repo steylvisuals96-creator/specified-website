@@ -358,7 +358,7 @@ Website: `NEXT_PUBLIC_CMS_URL` (optioneel), later `NEXT_PUBLIC_SITE_URL`; voor d
 - [x] Eerste vertaling op productie (2026-11-29): met "Engels bijwerken" alle 11 teksten (5 vacatures, 3 artikels, 2 teamleden, homepage) vertaald en online.
 - [x] SEO voor de 3 bestaande artikels automatisch ingevuld en vertaald (2026-11-29, door ze ongewijzigd op te slaan); nog nalezen.
 - [x] Engels naar Nederlands getest op productie (2026-11-29, vacature Engineering Consultant): een Engelse regel bij "Nice to have" stond na een halve minuut in het Nederlands, de andere velden bleven gelijk. Na het weghalen in het Nederlands verdween ook het Engels; de vacature staat exact zoals voor de test.
-- [ ] Een regel verwijderen met "Weg" (vereisten, aanbod e.d.) laat de opslaanbalk op "Alles is opgeslagen" staan: wie dan wegklikt, verliest de wijziging zonder waarschuwing.
+- [x] Regels verwijderen, toevoegen of verplaatsen telt nu als wijziging (2026-11-29, `beheer/lib/meld-wijziging.ts`): de opslaanbalk toont "Niet opgeslagen wijzigingen" en het live voorbeeld verandert mee. Nagekeken lokaal op een vacature, zonder op te slaan.
 - [ ] Later (Sam, 2026-11-29): op een sterker model zetten. Dat vraagt AI Gateway-tegoed bij Vercel (het gratis maandtegoed vervalt dan). `claude-sonnet-5.5` staat al vooraan in `beheer/lib/vertaal/gateway.ts`; na het bijkopen opnieuw deployen, daarna de bestaande teksten opnieuw laten vertalen en nalezen.
 - [ ] De vertalingen nalezen, ook door Simon.
 - [ ] De Nederlandse homepage zegt "uit Antwerpen", de standaardtekst "uit Kontich": nakijken welke klopt (het Engels volgt het Nederlands).
@@ -499,7 +499,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-11-29 15:52_
+_Bijgewerkt: 2026-11-29 16:04_
 
 ### Nog niet op main
 
@@ -511,6 +511,7 @@ _Bijgewerkt: 2026-11-29 15:52_
 
 **2026-11-29**
 
+- website: Draaiboek: wijzigingslog bijgewerkt (`7dffd76`)
 - website: Draaiboek: terugvertalen getest op productie; opslaanbalk mist verwijderde regels (`a3b6a14`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`6993aa4`)
 - website: Beheer: technische meldingen alleen voor de creator (SteylVisuals) (`88a00e7`)

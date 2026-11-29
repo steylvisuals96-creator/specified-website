@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import type { SubVeld } from "@/lib/paginas";
+import { useMeldWijziging } from "@/lib/meld-wijziging";
 
 /**
  * Herhaalbare rijen met meerdere velden (diensten, stappen, vragen). Elke rij
@@ -42,9 +43,8 @@ export default function ItemsVeld({
       return n;
     });
 
-  // Na een wijziging in de rijen hoort het formulier het (niet opgeslagen, voorbeeld).
-  const meld = (el: HTMLElement | null) => requestAnimationFrame(() => el?.closest("form")?.dispatchEvent(new Event("change", { bubbles: true })));
   const lijst = useRef<HTMLOListElement>(null);
+  useMeldWijziging(rijen, lijst);
 
   return (
     <fieldset>
@@ -55,13 +55,13 @@ export default function ItemsVeld({
             <div className="flex items-center justify-between gap-3">
               <span className="cijfer-groot text-[20px] text-[var(--accent)]">{String(i + 1).padStart(2, "0")}</span>
               <span className="flex gap-1">
-                <button type="button" className="knop knop-stil knop-klein !px-2.5" onClick={() => (verplaats(i, -1), meld(lijst.current))} disabled={i === 0} aria-label={`Rij ${i + 1} omhoog`}>
+                <button type="button" className="knop knop-stil knop-klein !px-2.5" onClick={() => verplaats(i, -1)} disabled={i === 0} aria-label={`Rij ${i + 1} omhoog`}>
                   Op
                 </button>
-                <button type="button" className="knop knop-stil knop-klein !px-2.5" onClick={() => (verplaats(i, 1), meld(lijst.current))} disabled={i === rijen.length - 1} aria-label={`Rij ${i + 1} omlaag`}>
+                <button type="button" className="knop knop-stil knop-klein !px-2.5" onClick={() => verplaats(i, 1)} disabled={i === rijen.length - 1} aria-label={`Rij ${i + 1} omlaag`}>
                   Neer
                 </button>
-                <button type="button" className="knop knop-gevaar knop-klein !px-2.5" onClick={() => (setRijen((x) => x.filter((y) => y.id !== r.id)), meld(lijst.current))} aria-label={`Rij ${i + 1} verwijderen`}>
+                <button type="button" className="knop knop-gevaar knop-klein !px-2.5" onClick={() => setRijen((x) => x.filter((y) => y.id !== r.id))} aria-label={`Rij ${i + 1} verwijderen`}>
                   Weg
                 </button>
               </span>
@@ -89,7 +89,7 @@ export default function ItemsVeld({
         ))}
       </ol>
       {rijen.length < maxItems && (
-        <button type="button" className="tekstknop mt-3" onClick={() => (setRijen((x) => [...x, nieuw()]), meld(lijst.current))}>
+        <button type="button" className="tekstknop mt-3" onClick={() => setRijen((x) => [...x, nieuw()])}>
           Rij toevoegen
         </button>
       )}

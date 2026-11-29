@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import type { Optie } from "@/lib/opties";
+import { useMeldWijziging } from "@/lib/meld-wijziging";
 
 type Basis = {
   naam: string;
@@ -175,6 +176,7 @@ export function LijstVeld({
   const [rijen, setRijen] = useState(() => waarden.map((w) => ({ id: maakId(), w })));
   const doos = useRef<HTMLFieldSetElement>(null);
   const focusOp = useRef<string | null>(null);
+  useMeldWijziging(rijen, doos);
 
   useEffect(() => {
     if (!focusOp.current) return;
