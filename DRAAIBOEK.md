@@ -357,7 +357,8 @@ Website: `NEXT_PUBLIC_CMS_URL` (optioneel), later `NEXT_PUBLIC_SITE_URL`; voor d
 **Automatisch vertalen (2026-11-29)**
 - [x] Eerste vertaling op productie (2026-11-29): met "Engels bijwerken" alle 11 teksten (5 vacatures, 3 artikels, 2 teamleden, homepage) vertaald en online.
 - [x] SEO voor de 3 bestaande artikels automatisch ingevuld en vertaald (2026-11-29, door ze ongewijzigd op te slaan); nog nalezen.
-- [ ] Engels naar Nederlands nog niet op productie getest (alleen de logica en de build): in een tab English iets wijzigen, opslaan en het Nederlands nakijken; daarna de proefwijziging in het Nederlands terugdraaien.
+- [x] Engels naar Nederlands getest op productie (2026-11-29, vacature Engineering Consultant): een Engelse regel bij "Nice to have" stond na een halve minuut in het Nederlands, de andere velden bleven gelijk. Na het weghalen in het Nederlands verdween ook het Engels; de vacature staat exact zoals voor de test.
+- [ ] Een regel verwijderen met "Weg" (vereisten, aanbod e.d.) laat de opslaanbalk op "Alles is opgeslagen" staan: wie dan wegklikt, verliest de wijziging zonder waarschuwing.
 - [ ] Later (Sam, 2026-11-29): op een sterker model zetten. Dat vraagt AI Gateway-tegoed bij Vercel (het gratis maandtegoed vervalt dan). `claude-sonnet-5.5` staat al vooraan in `beheer/lib/vertaal/gateway.ts`; na het bijkopen opnieuw deployen, daarna de bestaande teksten opnieuw laten vertalen en nalezen.
 - [ ] De vertalingen nalezen, ook door Simon.
 - [ ] De Nederlandse homepage zegt "uit Antwerpen", de standaardtekst "uit Kontich": nakijken welke klopt (het Engels volgt het Nederlands).
@@ -498,7 +499,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-11-29 15:31_
+_Bijgewerkt: 2026-11-29 15:52_
 
 ### Nog niet op main
 
@@ -510,6 +511,7 @@ _Bijgewerkt: 2026-11-29 15:31_
 
 **2026-11-29**
 
+- website: Draaiboek: wijzigingslog bijgewerkt (`6993aa4`)
 - website: Beheer: technische meldingen alleen voor de creator (SteylVisuals) (`88a00e7`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`90f1a0e`)
 - website: Beheer: geen modelnamen of foutcodes van de vertaler op het scherm (`4b0ab12`)
