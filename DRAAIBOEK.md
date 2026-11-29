@@ -169,7 +169,7 @@ Op 2026-11-16 is de goedgekeurde SEO-migratie uitgevoerd op het Supabase-product
 
 ### Automatisch vertalen (2026-11-29)
 
-Wens Sam: wat je in het Nederlands wijzigt, komt vanzelf in het Engels, voor alles (homepage, doorklikpagina's, menu, formulieren, vacatures, blog en teamteksten). Ingesteld op 2026-11-29 op **Vercel AI Gateway** (nog niet werkend, zie open punten) (`openai/gpt-6.1-terra`, `beheer/lib/vertaal/gateway.ts`) op het maandelijkse gratis tegoed van 5 dollar (wens Sam). Geen sleutel nodig: op Vercel meldt het beheer zich aan met het token van het project. **Koop geen AI Gateway-tegoed bij**, dan vervalt het gratis tegoed. Vercel kan een betaalmethode in het team vragen voor het gratis tegoed.
+Wens Sam: wat je in het Nederlands wijzigt, komt vanzelf in het Engels, voor alles (homepage, doorklikpagina's, menu, formulieren, vacatures, blog en teamteksten). Loopt sinds 2026-11-29 via **Vercel AI Gateway** (`openai/gpt-6.1-terra` zit niet in het gratis tegoed; de vertaler probeert daarom `gpt-5.4-mini`, `gpt-5-mini`, `gemini-3-flash`, `gemini-2.5-flash` en `gpt-4o-mini` en gebruikt het eerste dat mag, `beheer/lib/vertaal/gateway.ts`) op het maandelijkse gratis tegoed van 5 dollar (wens Sam). Geen sleutel nodig: op Vercel meldt het beheer zich aan met het token van het project. **Koop geen AI Gateway-tegoed bij**, dan vervalt het gratis tegoed. Vercel kan een betaalmethode in het team vragen voor het gratis tegoed.
 
 - Opslaan in het Nederlands slaat eerst op; het Engels volgt na het antwoord (`after()`), zodat opslaan nooit wacht of mislukt door de vertaler. De opslaanbalk zegt "Engels volgt"; lokaal, zonder toegang tot de gateway, gebeurt er niets.
 - Alleen gewijzigde velden worden opnieuw vertaald. Per veld wordt een vingerafdruk van de Nederlandse tekst bewaard; Engels dat met de hand verbeterd is, blijft tot het Nederlands van dat veld verandert. Nederlands terug leeg of standaard haalt de Engelse aanpassing weg.
@@ -178,7 +178,7 @@ Wens Sam: wat je in het Nederlands wijzigt, komt vanzelf in het Engels, voor all
 - Huisregels in de opdracht aan de vertaler (`beheer/lib/vertaal/gateway.ts`): Amerikaans Engels, Engelstalige slogans en namen blijven, het acrostichon SPECIFIED houdt zijn beginletters (anders blijft het bestaande Engels staan).
 - Een Engelse vacature of artikel met vertaling is voor zoekmachines een eigen pagina (canonical op `/en/...`); zonder vertaling blijft de Nederlandse de echte. Google for Jobs-gegevens staan alleen op de Nederlandse pagina.
 - Niet vertaald: juridische pagina's, SEO-titels van de SEO-bot en altteksten van beelden.
-- Getest met een nep-vertaler (velden herkennen, opgemaakte tekst, homepage en acrostichon), databasetriggers in een teruggedraaide transactie, typecheck en build van beide, en de schermen lokaal. Ook de hele weg na opslaan (ingelogd, lokaal, met een proefvertaler die de tekst ongewijzigd teruggeeft): velden bewaard onder de eigen sessie, geen logregel, daarna teruggezet. Nog niet getest: een echte vertaling door de gateway.
+- Getest met een nep-vertaler (velden herkennen, opgemaakte tekst, homepage en acrostichon), databasetriggers in een teruggedraaide transactie, typecheck en build van beide, en de schermen lokaal. Ook de hele weg na opslaan (ingelogd, lokaal, met een proefvertaler die de tekst ongewijzigd teruggeeft): velden bewaard onder de eigen sessie, geen logregel, daarna teruggezet. Echte vertaling via de gateway getest op productie op 2026-11-29.
 
 ### Doorklikpagina's bewerkbaar (2026-11-15)
 
@@ -333,8 +333,9 @@ Website: `NEXT_PUBLIC_CMS_URL` (optioneel), later `NEXT_PUBLIC_SITE_URL`; voor d
 - [ ] Het vinkje na een verstuurd formulier en de puls na opslaan in het beheer zijn alleen op stijl getest; er is niets verstuurd of opgeslagen. Bij de eerstvolgende echte verzending en opslag even meekijken.
 
 **Automatisch vertalen (2026-11-29)**
-- [ ] Vertalen via de gateway werkt nog niet: bij de eerste proef op productie (2026-11-29, één vacature opgeslagen) kwam er geen Engels. Oorzaak nog onbekend; de knop "Engels bijwerken" toont de reden.
-- [ ] Na de deploy op het overzicht "Engels bijwerken" klikken (bestaande vacatures, artikels, teamteksten en homepage) en de eerste vertalingen nalezen, ook door Simon.
+- [x] Eerste vertaling op productie (2026-11-29): met "Engels bijwerken" alle 11 teksten (5 vacatures, 3 artikels, 2 teamleden, homepage) vertaald en online.
+- [ ] De vertalingen nalezen, ook door Simon.
+- [ ] De Nederlandse homepage zegt "uit Antwerpen", de standaardtekst "uit Kontich": nakijken welke klopt (het Engels volgt het Nederlands).
 
 **Beheer in de nieuwe look (2026-11-28)**
 - Ingelogd nagelopen op 2026-11-29: alle pagina's op desktop (licht en donker), en alle pagina's als telefoon (375 px, in het browserpaneel van de app, ingelogd): nergens horizontale overflow. Tabellen (vacatures, blog, logboek, SEO, overzicht) zijn op de telefoon gestapelde rijen in plaats van zijwaarts scrollen. Het kruimelpad toonde bij Seizoensthema nog "Terug naar overzicht"; opgelost.
@@ -472,7 +473,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-11-29 14:50_
+_Bijgewerkt: 2026-11-29 14:54_
 
 ### Nog niet op main
 
@@ -484,6 +485,7 @@ _Bijgewerkt: 2026-11-29 14:50_
 
 **2026-11-29**
 
+- website: Draaiboek: wijzigingslog bijgewerkt (`93e7835`)
 - website: Vertalen: model uit het gratis tegoed kiezen (`cce65e6`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`47c3871`)
 - website: Vertalen: reden van de gateway tonen bij een fout (`4a2dced`)
