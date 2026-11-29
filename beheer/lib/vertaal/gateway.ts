@@ -15,6 +15,10 @@ const ADRES = "https://ai-gateway.vercel.sh/v1/responses";
  */
 const MODELLEN = [
   process.env.VERTAAL_MODEL?.trim(),
+  // Eerst de sterkste (wens Sam: Sonnet 5.5); weigert het gratis tegoed die, dan verder in de rij.
+  "anthropic/claude-sonnet-5.5",
+  "google/gemini-3.8-flash",
+  "openai/gpt-5.4",
   "openai/gpt-5.4-mini",
   "openai/gpt-5-mini",
   "google/gemini-3-flash",
@@ -24,6 +28,14 @@ const MODELLEN = [
 
 /** Het eerste model dat werkte, zodat de volgende aanroep niet opnieuw zoekt. */
 let werkend: string | undefined;
+/** Waarom sterkere modellen overgeslagen werden. */
+const geweigerd = new Map<string, string>();
+
+/** Welk model het laatst antwoordde, en wat ervoor geweigerd werd. */
+export const gebruiktModel = () => ({
+  model: werkend,
+  geweigerd: [...geweigerd].map(([model, reden]) => `${model} (${reden})`).join(", "),
+});
 
 /** De toegang tot de gateway, of null als het vertalen hier niet kan. */
 export async function vertaalSleutel(): Promise<string | null> {
@@ -49,6 +61,9 @@ const OPDRACHT = `You translate the website of Specified, a Belgian engineering 
 Rules:
 - Always American English spelling.
 - Natural website copy, direct and personal, as short as the original. Not word for word.
+- House vocabulary: "resume" (never CV), "job opening" or "job" (never vacancy), "general application" for an open application.
+- Belgian degrees: "burgerlijk ingenieur" is a Master of Science in Engineering (any discipline, not civil engineering); "industrieel ingenieur" is a Master of Science in Industrial Engineering Sciences; only "bouwkunde" is civil engineering.
+- Write full, grammatical sentences: never drop the subject, even if the Dutch does.
 - Leave text that is already English unchanged, including the slogans "We engineer possibilities", "We design & support projects", "We are here to stay" and "we run the extra mile".
 - Keep names of people and companies, certificates (VCA VOL, BA4, BA5), email addresses, phone numbers and URLs. Use English names for places and countries (Antwerp, Belgium).
 - Keep every tag (<b>, <i>, <u>, <a0>, <br>) around the matching words, and keep &amp; &lt; &gt; as they are.
@@ -62,6 +77,7 @@ const OPDRACHT_TERUG = `Je vertaalt de website van Specified, een engineeringcon
 Regels:
 - Natuurlijke websitetekst, direct en persoonlijk, aanspreking "je", even kort als het origineel. Niet woord voor woord.
 - Engelstalige slogans en functienamen die ook in het Nederlands Engels blijven, laat je staan: "We engineer possibilities", "We design & support projects", "We are here to stay", "we run the extra mile", "Civil Engineer", "Automation Engineer".
+- Woordenschat: "resume" of "CV" wordt "cv", "job opening" wordt "vacature", "general application" wordt "open sollicitatie". Een "Master of Science in Engineering" is een master burgerlijk of industrieel ingenieur; "civil engineering" is bouwkunde.
 - Houd namen van mensen en bedrijven, certificaten, e-mailadressen, telefoonnummers en URL's. Gebruik Nederlandse plaatsnamen (Antwerpen, België).
 - Houd elke tag (<b>, <i>, <u>, <a0>, <br>) rond de overeenkomstige woorden, en laat &amp; &lt; &gt; zo.
 - "max" is het maximum aantal tekens van de vertaling.
@@ -108,13 +124,17 @@ async function vraag<T>(model: string, sleutel: string, v: Verzoek): Promise<T> 
     const bericht = fout?.error?.message?.slice(0, 300);
     const soort = fout?.error?.type ?? "";
     // Dit model mag of kan niet; een ander misschien wel.
-    const anderModel = soort !== "customer_verification_required" && [400, 403, 404].includes(antwoord.status);
-    throw Object.assign(new VertaalFout(uitleg(antwoord.status, soort) + (bericht ? ` Vercel: ${bericht}` : "")), { anderModel });
+    const anderModel = soort !== "customer_verification_required" && [400, 403, 404, 429].includes(antwoord.status);
+    throw Object.assign(new VertaalFout(uitleg(antwoord.status, soort) + (bericht ? ` Vercel: ${bericht}` : "")), { anderModel, kort: `HTTP ${antwoord.status}` });
   }
   const res = (await antwoord.json()) as { status?: string; output?: { type: string; content?: { type: string; text?: string }[] }[] };
   const tekst = res.output?.find((b) => b.type === "message")?.content?.find((b) => b.type === "output_text")?.text;
   if (res.status !== "completed" || !tekst) throw new VertaalFout("Het model gaf geen volledig antwoord.");
-  return JSON.parse(tekst) as T;
+  try {
+    return JSON.parse(tekst) as T;
+  } catch {
+    throw Object.assign(new VertaalFout("Het antwoord had niet het gevraagde formaat."), { anderModel: true, kort: "geen geldig formaat" });
+  }
 }
 
 /** Eén vraag met een vast antwoordformaat, aan het eerste model dat gratis mag. */
@@ -129,6 +149,7 @@ export async function gatewayJson<T>(sleutel: string, verzoek: Verzoek): Promise
     } catch (fout) {
       laatste = fout;
       if (!(fout as { anderModel?: boolean }).anderModel) break;
+      geweigerd.set(model, (fout as { kort?: string }).kort ?? "geweigerd");
     }
   }
   werkend = undefined;

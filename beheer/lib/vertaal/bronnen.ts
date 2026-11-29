@@ -29,7 +29,7 @@ export const RIJ_VELDEN: Record<Tabel, VeldVanRij[]> = {
 };
 
 /** De kolom `en` van een rij. */
-export type Engels = { velden?: Record<string, Waarde>; bron?: Record<string, string> };
+export type Engels = { velden?: Record<string, Waarde>; bron?: Record<string, string>; /** Het model dat het laatst vertaalde. */ model?: string };
 
 export function rijVelden(tabel: Tabel, rij: Record<string, unknown>): Veld[] {
   const en = ((rij.en ?? {}) as Engels).velden ?? {};

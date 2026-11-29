@@ -8,7 +8,7 @@ import { schoonDocument } from "../richtekst";
 import { verversWebsite } from "../website";
 import { RIJ_VELDEN, type Engels, type Tabel } from "../vertaal/bronnen";
 import { engelsGewijzigd, isLeeg, vingerafdruk, type Veld, type Waarde } from "../vertaal/kern";
-import { vertaalSleutel } from "../vertaal/gateway";
+import { gebruiktModel, vertaalSleutel } from "../vertaal/gateway";
 import { terugNaOpslaan, werkAchterstandWeg } from "../vertaal/uitvoeren";
 
 /** Alles wat achterloopt in één keer in het Engels bijwerken (knop op het overzicht). */
@@ -19,7 +19,9 @@ export async function werkEngelsBij(): Promise<Resultaat> {
   const { gelukt, mislukt, reden, over } = await werkAchterstandWeg(await supabaseServer(), isBeheerder(s), sleutel);
   revalidatePath("/");
   if (mislukt) return { ok: false, melding: `${gelukt} bijgewerkt, ${mislukt} mislukt. ${reden || "Probeer het straks opnieuw."}` };
-  return { ok: true, melding: over ? `${gelukt} bijgewerkt, nog ${over} te gaan. Klik nog eens.` : "Het Engels is bij." };
+  const { model, geweigerd } = gebruiktModel();
+  const met = model ? ` Model: ${model}.${geweigerd ? ` Niet beschikbaar: ${geweigerd}.` : ""}` : "";
+  return { ok: true, melding: (over ? `${gelukt} bijgewerkt, nog ${over} te gaan. Klik nog eens.` : "Het Engels is bij.") + met };
 }
 
 /** Met de hand verbeterd Engels van een vacature, artikel of teamlid. */
@@ -58,7 +60,7 @@ export async function slaEngelsOp(_: Resultaat, fd: FormData): Promise<Resultaat
     }
   }
 
-  const { data, error } = await sb.from(tabel).update({ en: { velden, bron } }).eq("id", id).select("id").single();
+  const { data, error } = await sb.from(tabel).update({ en: { velden, bron, model: en.model } }).eq("id", id).select("id").single();
   if (error || !data) return { ok: false, melding: dbFout(error) };
 
   const slug = (rij as { slug?: string }).slug;

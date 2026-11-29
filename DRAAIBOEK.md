@@ -184,6 +184,7 @@ Wens Sam: wat je in het Nederlands wijzigt, komt vanzelf in het Engels, voor all
 - Alleen gewijzigde velden worden opnieuw vertaald. Per veld wordt een vingerafdruk van de Nederlandse tekst bewaard; Engels dat met de hand verbeterd is, blijft tot het Nederlands van dat veld verandert. Nederlands terug leeg of standaard haalt de Engelse aanpassing weg.
 - Pagina's en homepage schrijven in de bestaande rijen `en:<sleutel>`. Vacatures, blog en team hebben een kolom `en` (migratie `20261129_02_automatisch_vertalen.sql`, toegepast); het opslaan van alleen een vertaling geeft geen logregel en verandert de datum "gewijzigd" niet. De website toont per veld het Engels en anders het Nederlands (`lib/engels.ts`).
 - Vacatures, artikels en teamleden hebben bovenaan de tabbladen **Nederlands / English**, zoals de pagina's; in English kijk je na en verbeter je (wens Sam, 2026-11-29; eerst stond dit als uitklapblok onder het formulier). Wisselen met niet opgeslagen wijzigingen vraagt bevestiging. Het overzicht toont hoeveel teksten achterlopen, met de knop "Engels bijwerken" (ook voor bestaande inhoud en na een mislukte vertaling).
+- **Model (2026-11-29):** eerst `anthropic/claude-sonnet-5.5` (wens Sam), dan `gemini-3.8-flash`, `gpt-5.4` en de goedkopere; wat het gratis tegoed weigert, wordt overgeslagen. Het tabblad English en de melding na "Engels bijwerken" tonen welk model gebruikt is. Nog niet bekend welke gratis mogen. Woordenlijst na nalezen: resume, job opening, Belgische ingenieursdiploma's, volledige zinnen.
 - Huisregels in de opdracht aan de vertaler (`beheer/lib/vertaal/gateway.ts`): Amerikaans Engels, Engelstalige slogans en namen blijven, het acrostichon SPECIFIED houdt zijn beginletters (anders blijft het bestaande Engels staan).
 - Een Engelse vacature of artikel met vertaling is voor zoekmachines een eigen pagina (canonical op `/en/...`); zonder vertaling blijft de Nederlandse de echte. Google for Jobs-gegevens staan alleen op de Nederlandse pagina.
 - Niet vertaald: juridische pagina's, SEO-titels van de SEO-bot en altteksten van beelden.
@@ -492,7 +493,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-11-29 15:11_
+_Bijgewerkt: 2026-11-29 15:18_
 
 ### Nog niet op main
 
@@ -504,6 +505,7 @@ _Bijgewerkt: 2026-11-29 15:11_
 
 **2026-11-29**
 
+- website: Draaiboek: wijzigingslog bijgewerkt (`b1d892b`)
 - website: Beheer: themawissel bestand tegen snel dubbelklikken (`1465c41`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`0ffe6e8`)
 - website: Draaiboek: beweging in het beheer beschreven (`87aa5e3`)

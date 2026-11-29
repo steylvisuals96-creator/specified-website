@@ -26,6 +26,7 @@ export default function EngelsPaneel({ tabel, id, velden, en }: { tabel: Tabel; 
         <span className="label" data-toon={heeft ? "goed" : "let-op"}>
           {heeft ? "Vertaald" : "Nog niet vertaald"}
         </span>
+        {en?.model && <span className="etiket">Model: {en.model}</span>}
         <p className="veld-hint !mt-0">
           Wordt automatisch ingevuld als je het Nederlands opslaat. Wat je hier verbetert, blijft staan tot het Nederlands van dat veld verandert. Maak een veld leeg om het opnieuw te laten vertalen.
         </p>

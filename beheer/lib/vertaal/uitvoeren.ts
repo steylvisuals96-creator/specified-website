@@ -5,7 +5,7 @@ import { paginaSchema } from "../paginas-server";
 import { verversWebsite, WEBSITE_URL } from "../website";
 import { homepageMet, homepageVelden, paginaVelden, rijVelden, type Engels, type Tabel } from "./bronnen";
 import { plan, vast, vertaalVelden, vingerafdruk, type Bron, type Veld } from "./kern";
-import { gatewayVertaler, VertaalFout, vertaalSleutel } from "./gateway";
+import { gatewayVertaler, gebruiktModel, VertaalFout, vertaalSleutel } from "./gateway";
 
 type Obj = Record<string, unknown>;
 type Taak = { velden: Veld[]; bron: Bron; bewaar: (waarden: Obj, wis: string[], bron: Bron) => Promise<void>; paden: string[]; naam: string };
@@ -25,7 +25,7 @@ async function rijTaak(sb: SupabaseClient, tabel: Tabel, rij: Obj): Promise<Taak
     async bewaar(waarden, wis, bron) {
       const velden: Obj = { ...en.velden, ...waarden };
       for (const id of wis) delete velden[id];
-      const { error } = await sb.from(tabel).update({ en: { velden, bron } }).eq("id", rij.id as string).select("id").single();
+      const { error } = await sb.from(tabel).update({ en: { velden, bron, model: Object.keys(waarden).length ? gebruiktModel().model : en.model } }).eq("id", rij.id as string).select("id").single();
       mis(error);
     },
   };
