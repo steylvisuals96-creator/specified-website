@@ -52,6 +52,7 @@ export type CmsVacature = {
   talen?: unknown;
   gepubliceerd_op?: string;
   createdAt?: string;
+  updatedAt?: string;
   status?: unknown;
   beschrijving?: unknown;
   vereisten?: unknown;

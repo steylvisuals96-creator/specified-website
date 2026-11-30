@@ -25,6 +25,8 @@ export type Vacature = {
   talen: string[];
   /** ISO-datum van plaatsing. */
   geplaatst?: string;
+  /** ISO-datum van de laatste wijziging door de redactie (voor de sitemap). */
+  gewijzigd?: string;
   ingevuld: boolean;
   beschrijving: string[];
   profiel: string[];
@@ -153,6 +155,7 @@ function vorm(v: CmsVacature, taal: Taal = "nl"): Vacature {
     opleiding: label(L.opleiding, v.opleidingsniveau),
     talen: Array.isArray(v.talen) ? v.talen.map((t: unknown) => label(L.taal, t)).filter(Boolean) : [],
     geplaatst: v.gepubliceerd_op || v.createdAt || undefined,
+    gewijzigd: v.updatedAt || undefined,
     ingevuld: v.status === "ingevuld",
     beschrijving: alineas(v.beschrijving),
     profiel: punten(v.vereisten),
@@ -180,11 +183,12 @@ export type SupabaseVacature = {
   aanbod: string[];
   geplaatst_op: string | null;
   aangemaakt: string;
+  gewijzigd?: string;
   en?: { velden?: Record<string, unknown> };
 };
 
 const KOLOMMEN =
-  "id,slug,titel,vakgebied,contract,status,locatie,ervaring,uren,opleiding,talen,beschrijving,vereisten,nice_to_have,aanbod,geplaatst_op,aangemaakt,en";
+  "id,slug,titel,vakgebied,contract,status,locatie,ervaring,uren,opleiding,talen,beschrijving,vereisten,nice_to_have,aanbod,geplaatst_op,aangemaakt,gewijzigd,en";
 
 const schoneLijst = (l: unknown): string[] => (Array.isArray(l) ? l.filter((x): x is string => typeof x === "string" && Boolean(x.trim())).map((x) => x.trim()) : []);
 
@@ -205,6 +209,7 @@ export function vormSupabase(rij: SupabaseVacature, taal: Taal = "nl"): Vacature
     opleiding: label(L.opleiding, v.opleiding),
     talen: schoneLijst(v.talen).map((t) => label(L.taal, t)).filter(Boolean),
     geplaatst: v.geplaatst_op || v.aangemaakt || undefined,
+    gewijzigd: v.gewijzigd,
     ingevuld: v.status === "ingevuld",
     beschrijving: tiptapAlineas(v.beschrijving),
     profiel: schoneLijst(v.vereisten),

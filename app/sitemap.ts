@@ -6,6 +6,8 @@ import { lokaalPad } from "@/lib/taal";
 
 export const revalidate = 3600;
 
+const NOG_IN_SITEMAP = 30 * 24 * 60 * 60 * 1000;
+
 /** Beide talen van een pagina, met hreflang zodat Google ze aan elkaar koppelt. */
 function inBeideTalen(nlPad: string, rest: Omit<MetadataRoute.Sitemap[number], "url" | "alternates">): MetadataRoute.Sitemap {
   const nl = `${SITE_URL}${nlPad}`;
@@ -48,16 +50,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }),
   );
 
-  // Ingevulde vacatures blijven bereikbaar, maar horen niet in de sitemap.
+  // lastModified is de laatste wijziging, niet de plaatsingsdatum: zo ziet Google dat er iets veranderde.
+  // Een ingevulde vacature blijft daarna nog 30 dagen staan, zodat Google langskomt, `noindex` ziet
+  // en haar uit de resultaten haalt. Daarna valt ze uit de sitemap (de pagina blijft bereikbaar).
   const jobs: MetadataRoute.Sitemap = vacatures
-    .filter((v) => !v.ingevuld)
-    .flatMap((v) =>
-      item(`/vacatures/${v.slug}`, v.heeftEngels, {
-        lastModified: v.geplaatst ? new Date(v.geplaatst) : undefined,
+    .filter((v) => !v.ingevuld || (v.gewijzigd !== undefined && Date.now() - Date.parse(v.gewijzigd) < NOG_IN_SITEMAP))
+    .flatMap((v) => {
+      const datum = v.gewijzigd ?? v.geplaatst;
+      return item(`/vacatures/${v.slug}`, v.heeftEngels, {
+        lastModified: datum ? new Date(datum) : undefined,
         changeFrequency: "weekly",
         priority: 0.8,
-      }),
-    );
+      });
+    });
 
   return [...vaste, ...jobs, ...artikels];
 }
