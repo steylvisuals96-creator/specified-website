@@ -511,7 +511,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-11-30 22:14_
+_Bijgewerkt: 2026-11-30 22:16_
 
 ### Nog niet op main
 
@@ -520,6 +520,10 @@ _Bijgewerkt: 2026-11-30 22:14_
 - branch `preview/streepjes-nav`: 1 commit(s) voor op main
 
 ### Op main
+
+**2026-11-30**
+
+- website: Vacaturepagina's: sneller solliciteren op telefoon, rustiger lijst, juiste Google for Jobs-gegevens (`a103cb7`)
 
 **2026-11-29**
 
