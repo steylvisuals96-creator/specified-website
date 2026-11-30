@@ -17,7 +17,7 @@ const M = {
     vulIn: (l: string) => `Vul "${l}" in.`,
     teLang: (l: string) => `"${l}" is te lang.`,
     email: "Dat e-mailadres klopt niet.",
-    url: "De link moet met https:// beginnen.",
+    url: "Dat lijkt geen geldige link.",
     datum: (l: string) => `"${l}" is geen geldige datum.`,
     kies: (l: string) => `Kies een optie bij "${l}".`,
     nietIngesteld: "Versturen lukt nu niet. Mail ons op info@specified.be, dan helpen we je verder.",
@@ -39,7 +39,7 @@ const M = {
     vulIn: (l: string) => `Please fill in "${l}".`,
     teLang: (l: string) => `"${l}" is too long.`,
     email: "That email address is not valid.",
-    url: "The link must start with https://.",
+    url: "That link does not look valid.",
     datum: (l: string) => `"${l}" is not a valid date.`,
     kies: (l: string) => `Please choose an option for "${l}".`,
     nietIngesteld: "Sending is not possible right now. Email us at info@specified.be and we will help you.",
@@ -186,6 +186,8 @@ export async function POST(req: Request) {
       if (v.verplicht) return fout(m.vulIn(v.label), 400, v.naam);
       continue;
     }
+    // "www.linkedin.com/in/naam" is wat mensen typen: https:// zelf toevoegen.
+    if (v.type === "url" && /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(waarde)) waarde = `https://${waarde}`;
     if (v.max && waarde.length > v.max) return fout(m.teLang(v.label), 400, v.naam);
     if (v.type === "email" && !EMAIL.test(waarde)) return fout(m.email, 400, v.naam);
     if (v.type === "url" && !/^https?:\/\/\S+$/i.test(waarde)) return fout(m.url, 400, v.naam);

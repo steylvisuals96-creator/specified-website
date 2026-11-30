@@ -35,6 +35,9 @@ export default function VacaturesClient({ vacatures }: { vacatures: VacatureRij[
   const vakgebieden = Array.from(new Set(vacatures.map((v) => v.vakgebied).filter(Boolean)));
   const [actief, setActief] = useState(ALLE);
   const zichtbaar = vacatures.filter((v) => actief === ALLE || v.vakgebied === actief);
+  // De kolom "dagen online" bestaat alleen als minstens één open vacature er iets in zet.
+  // Over de hele lijst bekeken, zodat de kolommen niet verspringen bij het filteren.
+  const metVers = vacatures.some((v) => !v.ingevuld && versheid(v.dagen, taal));
 
   return (
     <>
@@ -53,7 +56,7 @@ export default function VacaturesClient({ vacatures }: { vacatures: VacatureRij[
       )}
 
       <p className="sr-only" role="status">
-        {t.getoond(zichtbaar.length)}
+        {t.getoond(zichtbaar.length, zichtbaar.filter((v) => v.ingevuld).length)}
       </p>
 
       {zichtbaar.length === 0 ? (
@@ -61,31 +64,34 @@ export default function VacaturesClient({ vacatures }: { vacatures: VacatureRij[
           {t.geenInVakgebied}
         </p>
       ) : (
-        <ul className="jobs__lijst">
+        <ul className="jobs__lijst" data-vers={metVers || undefined}>
           {zichtbaar.map((v) => {
             const vers = v.ingevuld ? null : versheid(v.dagen, taal);
             return (
               <li key={v.slug}>
                 <Link href={lokaalPad(taal, `/vacatures/${v.slug}`)} className="jobs__rij" data-ingevuld={v.ingevuld || undefined}>
-                  <span className="jobs__vers" data-leeg={!vers && !v.ingevuld}>
-                    {v.ingevuld ? (
-                      <span className="jobs__ingevuld" data-bewerk="ui.jobs.ingevuld">
-                        {t.ingevuld}
-                      </span>
-                    ) : (
-                      vers && (
+                  {metVers && (
+                    <span className="jobs__vers" data-leeg={!vers}>
+                      {vers && (
                         <>
                           <span className="jobs__getal display">{vers.getalSleutel ? <UiTekst k={vers.getalSleutel} /> : vers.getal}</span>
                           <span className="jobs__vers-label">
-                          <UiTekst k={vers.labelSleutel} />
-                        </span>
+                            <UiTekst k={vers.labelSleutel} />
+                          </span>
                         </>
-                      )
+                      )}
+                    </span>
+                  )}
+                  <span className="jobs__kopcel">
+                    <ViewTransition name={`vacature-${v.slug}`} share="titel-groei" default="none">
+                      <span className="jobs__titel">{v.titel}</span>
+                    </ViewTransition>
+                    {v.ingevuld && (
+                      <span className="jobs__ingevuld" data-bewerk="ui.jobs.ingevuld">
+                        {t.ingevuld}
+                      </span>
                     )}
                   </span>
-                  <ViewTransition name={`vacature-${v.slug}`} share="titel-groei" default="none">
-                    <span className="jobs__titel">{v.titel}</span>
-                  </ViewTransition>
                   <span className="jobs__meta">{v.locatie}</span>
                   <span className="jobs__meta">{v.vakgebied}</span>
                   <span className="jobs__meta">{v.ervaring}</span>

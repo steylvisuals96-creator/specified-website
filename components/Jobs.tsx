@@ -34,6 +34,8 @@ export default function Jobs({
 }) {
   const t = ui(taal).jobs;
   const p = (pad: string) => lokaalPad(taal, pad);
+  // Zonder recente vacature geen lege kolom "dagen online".
+  const metVers = jobs.some((job) => versheid(job.dagen, taal));
   return (
     <section id="jobs" className="jobs">
       <div className="wrap">
@@ -51,23 +53,25 @@ export default function Jobs({
             </Link>
           </div>
         ) : (
-          <ul className="jobs__lijst">
+          <ul className="jobs__lijst" data-vers={metVers || undefined}>
             {jobs.map((job) => {
               const v = versheid(job.dagen, taal);
               return (
                 <li key={job.slug}>
                   <Link href={p(`/vacatures/${job.slug}`)} className="jobs__rij">
                     <span className="jobs__veeg" aria-hidden="true" />
-                    <span className="jobs__vers" data-leeg={!v}>
-                      {v && (
-                        <>
-                          <span className="jobs__getal display">{v.getalSleutel ? <UiTekst k={v.getalSleutel} /> : v.getal}</span>
-                          <span className="jobs__vers-label">
-                          <UiTekst k={v.labelSleutel} />
-                        </span>
-                        </>
-                      )}
-                    </span>
+                    {metVers && (
+                      <span className="jobs__vers" data-leeg={!v}>
+                        {v && (
+                          <>
+                            <span className="jobs__getal display">{v.getalSleutel ? <UiTekst k={v.getalSleutel} /> : v.getal}</span>
+                            <span className="jobs__vers-label">
+                              <UiTekst k={v.labelSleutel} />
+                            </span>
+                          </>
+                        )}
+                      </span>
+                    )}
                     <ViewTransition name={`vacature-${job.slug}`} share="titel-groei" default="none">
                       <span className="jobs__titel">{job.title}</span>
                     </ViewTransition>

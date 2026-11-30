@@ -50,8 +50,8 @@ Richting **Signatuurmerk**. Alles staat in `DESIGN.md`; hier de kern.
 | Route | Inhoud |
 |---|---|
 | `/` | Hero als technische tekening, disciplines, diensten, vacatures, team, contact |
-| `/vacatures` | Lijst met één filter op vakgebied; elke rij linkt naar de vacaturepagina. Ingevulde vacatures staan onderaan, gemarkeerd |
-| `/vacatures/[slug]` | Pagina per vacature: tekst, kenmerken (vakgebied, locatie, uren, ervaring, opleiding, talen, plaatsingsdatum, geen salaris), sollicitatieformulier en JobPosting voor Google. Ingevuld: geen formulier, `noindex` |
+| `/vacatures` | Lijst met één filter op vakgebied; elke rij linkt naar de vacaturepagina. Ingevulde vacatures staan onderaan, gemarkeerd naast de titel. Onder 900 px is het filter één rij die je opzij schuift, met zachte randen. De kolom "dagen online" bestaat alleen als een open vacature jonger is dan 31 dagen |
+| `/vacatures/[slug]` | Pagina per vacature: tekst, kenmerken (vakgebied, locatie, uren, ervaring, opleiding, talen, plaatsingsdatum, geen salaris), sollicitatieformulier en JobPosting voor Google. Onder 1000 px staat er ook een knop Solliciteer onder de titel. Ingevuld: geen formulier, `noindex` |
 | `/voor-bedrijven`, `/voor-engineers` | Diensten, profielen, sectoren, werkwijze, cijfers en attesten; aanvraagformulier voor een consultant |
 | `/open-sollicitatie`, `/contact`, `/faq` | Formulieren en veelgestelde vragen (met FAQPage-gegevens) |
 | `/blog`, `/blog/[slug]` | Artikelen uit de CMS |
@@ -78,6 +78,8 @@ Verder beeldwerk:
 ### Formulieren (2026-11-12)
 
 Vier formulieren uit één beschrijving (`lib/formulieren.ts`): sollicitatie bij een vacature, open sollicitatie, contact en aanvraag consultant. `components/Formulier.tsx` tekent ze, `app/api/formulier/route.ts` controleert opnieuw en mailt via Resend: een melding naar Specified (cv als bijlage, antwoorden gaat naar de bezoeker) en een bevestiging naar de bezoeker. Er wordt niets opgeslagen. Beveiliging: alleen eigen origin (de Origin-header is verplicht, sinds 2026-11-24), verborgen valkuilveld, minimale invultijd, 5 per 10 minuten per IP (per server), cv alleen pdf of Word tot 4 MB en sinds 2026-11-24 ook gecontroleerd op de eerste bytes van het bestand. De bevestiging aan de bezoeker bevat sinds 2026-11-24 alleen vaste tekst ("Hallo," en de bedanktekst), niet meer de ingevulde naam of de vacature.
+
+Het LinkedIn-veld aanvaardt ook een adres zonder `https://` (de server vult het aan, sinds 2026-11-30); de browser blokkeert de sollicitatie daar niet meer op.
 
 Nodig in Vercel (website): `RESEND_API_KEY`, `FORMULIER_AAN` (ontvanger, later `Simon.claeys@specified.be`), `FORMULIER_VAN` (afzender op een in Resend geverifieerd domein). **Zonder geverifieerd domein bezorgt Resend alleen bij de eigenaar van het account**: de melding naar Simon en de bevestiging naar bezoekers werken dus pas na verificatie van `specified.be` in Resend (DNS-records). Zonder sleutels geeft het formulier in productie een nette foutmelding met het e-mailadres.
 
@@ -348,6 +350,10 @@ Website: `NEXT_PUBLIC_CMS_URL` (optioneel), later `NEXT_PUBLIC_SITE_URL`; voor d
 
 ---
 
+### Vacaturepagina's geoptimaliseerd (2026-11-30, wens Sam)
+
+Telefoon: knop Solliciteer onder de titel, filter op één schuifbare rij, tekst loopt niet meer buiten de kolom. Desktop en homepage: geen lege kolom meer vóór de titels. Google for Jobs: drie aparte plaatsen in plaats van één samengestelde naam, geen gewest, geen logo (6:1, Google vraagt 0,75 tot 2,5), ervaring, opleiding en talen ook in de omschrijving; hreflang `en` alleen als er een vertaling is. Schermlezer: de telling noemt ook het aantal ingevulde. Nagekeken lokaal op 375 en 1280 px, formuliercontrole van het LinkedIn-veld zonder iets te versturen, typecheck, lint en productiebuild. Niet getest: echt versturen en de Rich Results Test.
+
 ## 8. Open punten
 
 **UI/UX-afwerking (2026-11-29)**
@@ -423,6 +429,8 @@ Rapport lokaal bij Sam, niet in git. De snelle codepunten zijn op 2026-11-24 doo
 **Wachten op de klant of Sam**
 - [x] Offerte opgemaakt en door beide partijen getekend (2026-11-26), met één shootdag (foto en video, 3 à 4 mensen) en onderhoudsabonnement (reactie binnen 2 werkdagen, 1 à 2 kleine aanpassingen per maand).
 - [ ] Livegang op `specified.be` (2027-01-11): domein naar Vercel, `NEXT_PUBLIC_SITE_URL`, CORS-lijst CMS, sitemap en canonical live controleren, status- en media-subdomein. Registrar, DNS-beheer, hosting en vervaldata zijn bij de klant onbekend: via de contactpersoon van Rocketship achterhalen. MX, SPF, DKIM, DMARC en autodiscover van Microsoft 365 (beheerd door Cronos) exact overnemen. Gemeten op 2026-11-26: er staat ook een AAAA-record op het hoofddomein (moet weg bij de verhuis) en `www.specified.be` bestaat niet (toevoegen). TTL nu 3600.
+- [ ] Vacatures vóór de livegang (controle 2026-11-30): uren invullen (anders geen `employmentType` voor Google for Jobs), nakijken of de plaatsingsdatum 27 juni 2026 van alle vacatures klopt, en of Automation Engineer onder Automatisering hoort in plaats van Industrie en productie. Dit is inhoud van Specified, in het beheer.
+- [ ] Na de livegang: Rich Results Test op een vacature, en zorgen dat ingevulde vacatures snel uit Google verdwijnen (Indexing API, of minstens een echte wijzigingsdatum in de sitemap; nu is dat de plaatsingsdatum).
 - [x] Permanente doorverwijzingen (308, door Google behandeld als 301) van de 18 oude URL's op `specified.be` naar de nieuwe, in `next.config.ts` (2026-11-22): about-us naar `/#over-ons`, services en engineering-partner naar Voor bedrijven, career-partner naar Voor engineers, jobs naar Vacatures, spontaneous-application naar Open sollicitatie, alle `/job/...` naar het vacatureoverzicht (oude vacatures hebben andere adressen), privacy- en cookiepolicy naar de nieuwe pagina's, bedankpagina's naar Contact en Vacatures, test-slider-home naar de homepage. Lokaal alle 18 getest: elk eindigt op een 200. Met slash achteraan zijn het twee sprongen (Next haalt eerst de slash weg). Werkt pas echt na de domeinverhuis; daarna in Search Console de oude adressen nakijken.
 - [ ] Analytics en Search Console op een account van Specified zetten (huidige eigenaar onbekend).
 - [x] SEO-bot: productiemigratie `20261115_06_seo_bot.sql` uitgevoerd en publieke toegangsrechten gecontroleerd (2026-11-16).
@@ -503,7 +511,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-11-29 18:09_
+_Bijgewerkt: 2026-11-30 22:14_
 
 ### Nog niet op main
 
@@ -515,6 +523,9 @@ _Bijgewerkt: 2026-11-29 18:09_
 
 **2026-11-29**
 
+- website: Laat de scrollhint de bestaande motionafspraken volgen (`64a2da0`)
+- website: Animeer de scrollpijl in de hero (`f09e7aa`)
+- website: Maak de scrollaanwijzing in de hero duidelijker (`f17a0f0`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`0230685`)
 - website: Beheer: lijstwijzigingen tellen als niet opgeslagen (`a2a0c0d`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`7dffd76`)

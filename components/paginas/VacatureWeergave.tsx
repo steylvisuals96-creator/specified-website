@@ -65,6 +65,12 @@ export default function VacatureWeergave({ v, footer, voorKop, taal = "nl" }: { 
                 {v.titel}
               </h1>
             </ViewTransition>
+            {/* Op smalle schermen staat de kenmerkenkaart (met haar knop) pas onder de tekst. */}
+            {!v.ingevuld && (
+              <a href="#solliciteer" className="btn btn-primary vacature__kopknop" data-bewerk="ui.vacature.solliciteer">
+                <UiTekst k="vacature.solliciteer" />
+              </a>
+            )}
           </header>
 
           <div className="vacature__grid">

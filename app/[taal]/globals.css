@@ -550,13 +550,17 @@ html:not(.js) .tekening .tekening__intro { display: none; }
 .jobs__vers[data-leeg="true"] { display: none; }
 .jobs__getal { font-size: 2.75rem; line-height: 0.9; color: var(--lime-300); }
 .jobs__vers-label { font-size: 0.75rem; font-weight: 500; color: var(--bone-400); }
-.jobs__titel { flex-basis: 100%; font-size: 1.5rem; font-weight: 600; line-height: 1.15; }
+.jobs__titel { font-size: 1.5rem; font-weight: 600; line-height: 1.15; }
+.jobs__rij > .jobs__titel, .jobs__kopcel { flex-basis: 100%; }
+/* Titel met, bij een ingevulde vacature, het label ernaast. */
+.jobs__kopcel { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
 .jobs__meta { font-size: 0.875rem; font-weight: 500; color: var(--bone-400); font-variant-numeric: tabular-nums; }
 .jobs__meta:empty { display: none; }
 .jobs__leeg { display: flex; flex-direction: column; align-items: flex-start; gap: 1.5rem; padding: 2rem 0; }
 .jobs__alle { margin-top: clamp(32px, 4vw, 56px); }
 @media (min-width: 1000px) {
-  .jobs__rij { display: grid; grid-template-columns: 6rem minmax(0, 1.6fr) 1.2fr 1fr 1fr 0.6fr; align-items: center; padding: 1.5rem 0; }
+  .jobs__rij { display: grid; grid-template-columns: minmax(0, 1.6fr) 1.2fr 1fr 1fr 0.6fr; align-items: center; padding: 1.5rem 0; }
+  .jobs__lijst[data-vers] .jobs__rij { grid-template-columns: 6rem minmax(0, 1.6fr) 1.2fr 1fr 1fr 0.6fr; }
   .jobs__vers { flex-direction: column; gap: 0; }
   .jobs__vers[data-leeg="true"] { display: flex; }
   .jobs__meta:empty { display: block; }
@@ -879,7 +883,7 @@ html.vizier-aan textarea, html.vizier-aan [contenteditable="true"] { cursor: tex
 .contact__label { font-size: 0.875rem; font-weight: 500; color: var(--bone-400); margin-bottom: 0.25rem; }
 
 /* ─── Vacatures: filter en pagina per vacature ─────────── */
-.filter { border: 0; margin-bottom: 2.5rem; }
+.filter { border: 0; margin-bottom: 2.5rem; min-width: 0; }
 .filter legend { font-size: 0.875rem; font-weight: 600; color: var(--bone-400); margin-bottom: 0.6rem; padding: 0; }
 .filter__knoppen { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .filter__knoppen button {
@@ -890,14 +894,39 @@ html.vizier-aan textarea, html.vizier-aan [contenteditable="true"] { cursor: tex
 }
 .filter__knoppen button:hover { border-color: var(--bone-100); }
 .filter__knoppen button[aria-pressed="true"] { background: var(--lime-vlak); border-color: var(--lime-vlak); color: var(--on-lime); }
+@media (max-width: 899px) {
+  /* De marge en padding houden de focusrand zichtbaar en laten de rij tot de schermrand lopen. */
+  .filter__knoppen {
+    flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+    margin: -6px calc(var(--gutter) * -1); padding: 6px var(--gutter); scroll-padding-inline: var(--gutter);
+  }
+  .filter__knoppen button { flex: none; }
+  @supports (animation-timeline: scroll()) {
+    .filter__knoppen {
+      mask-image: linear-gradient(90deg, #0000, #000 var(--rand-links), #000 calc(100% - var(--rand-rechts)), #0000);
+      animation-name: filter-randen; animation-duration: 1ms; animation-timing-function: linear;
+      animation-fill-mode: both; animation-timeline: scroll(self inline);
+    }
+  }
+}
+@property --rand-links { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --rand-rechts { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@keyframes filter-randen {
+  0% { --rand-links: 0px; --rand-rechts: 48px; }
+  8% { --rand-links: 48px; }
+  92% { --rand-rechts: 48px; }
+  100% { --rand-links: 48px; --rand-rechts: 0px; }
+}
 .jobs__ingevuld { font-size: 0.8125rem; font-weight: 600; padding: 0.3rem 0.6rem; border: 1px solid currentColor; color: var(--bone-400); }
 .jobs__rij[data-ingevuld] .jobs__titel { color: var(--bone-400); }
 .jobs__rij[data-ingevuld]:hover .jobs__titel, .jobs__rij[data-ingevuld]:focus-visible .jobs__titel,
 .jobs__rij:hover .jobs__ingevuld, .jobs__rij:focus-visible .jobs__ingevuld { color: var(--on-lime); }
 .vacature__terug { display: inline-block; margin-bottom: 2rem; font-weight: 500; }
 .vacature__kop { padding-bottom: clamp(40px, 6vw, 80px); }
+.vacature__kopknop { margin-top: 1.75rem; }
+@media (min-width: 1000px) { .vacature__kopknop { display: none; } }
 .vacature__status { display: inline-block; margin-bottom: 1.25rem; padding: 0.4rem 0.8rem; border: 1px solid var(--line-strong); font-weight: 600; font-size: 0.9375rem; }
-.vacature__grid { display: grid; gap: clamp(32px, 5vw, 80px); padding-bottom: clamp(56px, 7vw, 104px); }
+.vacature__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); padding-bottom: clamp(56px, 7vw, 104px); }
 @media (min-width: 1000px) {
   .vacature__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); align-items: start; }
   .vacature__kaart { position: sticky; top: 108px; }

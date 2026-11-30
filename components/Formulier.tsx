@@ -163,7 +163,14 @@ function VeldInvoer({ v, soort, id, fout, t }: { v: Veld & { namen?: string[] };
       ) : v.type === "file" ? (
         <input {...gedeeld} type="file" accept={[...CV_EXTENSIES, "application/pdf"].join(",")} />
       ) : (
-        <input {...gedeeld} type={v.type} autoComplete={v.autocomplete} maxLength={v.max} />
+        // Een link als gewoon tekstveld: de browser keurt "linkedin.com/in/naam" anders af en
+        // blokkeert dan de hele sollicitatie. De server vult https:// aan.
+        <input
+          {...gedeeld}
+          {...(v.type === "url" ? { type: "text", inputMode: "url" as const, autoCapitalize: "none", spellCheck: false } : { type: v.type })}
+          autoComplete={v.autocomplete}
+          maxLength={v.max}
+        />
       )}
       {v.hint && (
         <p className="form__hint" id={`${id}-hint`} data-bewerk={formSleutel.hint(v.naam)}>
