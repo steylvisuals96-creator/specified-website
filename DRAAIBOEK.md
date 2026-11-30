@@ -524,6 +524,7 @@ _Bijgewerkt: 2026-11-30 22:20_
 
 **2026-11-30**
 
+- website: Draaiboek: grenzen van de sitemapdatum genoteerd (`a1587cc`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`396dc4d`)
 - website: Sitemap: echte wijzigingsdatum, pas ingevulde vacatures nog 30 dagen vermeld (`ce16068`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`eab68a3`)
