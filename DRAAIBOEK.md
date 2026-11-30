@@ -430,7 +430,7 @@ Rapport lokaal bij Sam, niet in git. De snelle codepunten zijn op 2026-11-24 doo
 - [x] Offerte opgemaakt en door beide partijen getekend (2026-11-26), met één shootdag (foto en video, 3 à 4 mensen) en onderhoudsabonnement (reactie binnen 2 werkdagen, 1 à 2 kleine aanpassingen per maand).
 - [ ] Livegang op `specified.be` (2027-01-11): domein naar Vercel, `NEXT_PUBLIC_SITE_URL`, CORS-lijst CMS, sitemap en canonical live controleren, status- en media-subdomein. Registrar, DNS-beheer, hosting en vervaldata zijn bij de klant onbekend: via de contactpersoon van Rocketship achterhalen. MX, SPF, DKIM, DMARC en autodiscover van Microsoft 365 (beheerd door Cronos) exact overnemen. Gemeten op 2026-11-26: er staat ook een AAAA-record op het hoofddomein (moet weg bij de verhuis) en `www.specified.be` bestaat niet (toevoegen). TTL nu 3600.
 - [ ] Vacatures vóór de livegang (controle 2026-11-30): uren invullen (anders geen `employmentType` voor Google for Jobs), nakijken of de plaatsingsdatum 27 juni 2026 van alle vacatures klopt, en of Automation Engineer onder Automatisering hoort in plaats van Industrie en productie. Dit is inhoud van Specified, in het beheer.
-- [x] Sitemap (2026-11-30, wens Sam): `lastModified` van een vacature is de laatste wijziging (`gewijzigd`), niet meer de plaatsingsdatum. Een ingevulde vacature blijft nog 30 dagen na haar laatste wijziging in de sitemap, zodat Google `noindex` ziet; Search Console kan in die periode "ingediende URL heeft noindex" melden, dat is bedoeld. Nagekeken in de productiebuild.
+- [x] Sitemap (2026-11-30, wens Sam): `lastModified` van een vacature is de laatste wijziging (`gewijzigd`), niet meer de plaatsingsdatum. Een ingevulde vacature blijft nog 30 dagen na haar laatste wijziging in de sitemap, zodat Google `noindex` ziet; Search Console kan in die periode "ingediende URL heeft noindex" melden, dat is bedoeld. De 30 dagen tellen vanaf de laatste wijziging, niet vanaf het invullen; een wijziging aan alleen het Engels verandert de datum niet. Nagekeken in de productiebuild.
 - [ ] Na de livegang: Rich Results Test op een vacature. Sneller dan de sitemap is Googles Indexing API (Google raadt die aan voor vacatures); dat vraagt een Google Cloud-serviceaccount en toegang in Search Console, dus pas na de domeinverhuis.
 - [x] Permanente doorverwijzingen (308, door Google behandeld als 301) van de 18 oude URL's op `specified.be` naar de nieuwe, in `next.config.ts` (2026-11-22): about-us naar `/#over-ons`, services en engineering-partner naar Voor bedrijven, career-partner naar Voor engineers, jobs naar Vacatures, spontaneous-application naar Open sollicitatie, alle `/job/...` naar het vacatureoverzicht (oude vacatures hebben andere adressen), privacy- en cookiepolicy naar de nieuwe pagina's, bedankpagina's naar Contact en Vacatures, test-slider-home naar de homepage. Lokaal alle 18 getest: elk eindigt op een 200. Met slash achteraan zijn het twee sprongen (Next haalt eerst de slash weg). Werkt pas echt na de domeinverhuis; daarna in Search Console de oude adressen nakijken.
 - [ ] Analytics en Search Console op een account van Specified zetten (huidige eigenaar onbekend).
@@ -512,7 +512,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-11-30 22:19_
+_Bijgewerkt: 2026-11-30 22:20_
 
 ### Nog niet op main
 
@@ -524,6 +524,7 @@ _Bijgewerkt: 2026-11-30 22:19_
 
 **2026-11-30**
 
+- website: Draaiboek: wijzigingslog bijgewerkt (`396dc4d`)
 - website: Sitemap: echte wijzigingsdatum, pas ingevulde vacatures nog 30 dagen vermeld (`ce16068`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`eab68a3`)
 - website: Vacaturepagina's: sneller solliciteren op telefoon, rustiger lijst, juiste Google for Jobs-gegevens (`a103cb7`)
