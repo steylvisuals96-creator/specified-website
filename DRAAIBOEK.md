@@ -524,6 +524,7 @@ _Bijgewerkt: 2026-11-30 22:19_
 
 **2026-11-30**
 
+- website: Sitemap: echte wijzigingsdatum, pas ingevulde vacatures nog 30 dagen vermeld (`ce16068`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`eab68a3`)
 - website: Vacaturepagina's: sneller solliciteren op telefoon, rustiger lijst, juiste Google for Jobs-gegevens (`a103cb7`)
 
