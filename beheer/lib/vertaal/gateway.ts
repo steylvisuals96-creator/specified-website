@@ -3,8 +3,8 @@ import { headers } from "next/headers";
 import { amerikaans, type Stuk, type Vertaler } from "./kern";
 
 /**
- * Vertalen via Vercel AI Gateway, op het maandelijkse gratis tegoed van het
- * team (koop geen tegoed bij, dan vervalt het gratis deel). Op Vercel is geen sleutel nodig: elke aanroep krijgt een
+ * Vertalen via Vercel AI Gateway, op het aangevulde tegoed van het team, met
+ * Sonnet 5.5 als vast model (VERTAAL_MODEL in Vercel). Op Vercel is geen sleutel nodig: elke aanroep krijgt een
  * eigen token van het project. Lokaal kan AI_GATEWAY_API_KEY.
  */
 const ADRES = "https://ai-gateway.vercel.sh/v1/responses";

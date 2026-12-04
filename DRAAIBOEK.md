@@ -512,7 +512,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-11-30 22:20_
+_Bijgewerkt: 2026-12-04 21:12_
 
 ### Nog niet op main
 
@@ -524,6 +524,7 @@ _Bijgewerkt: 2026-11-30 22:20_
 
 **2026-11-30**
 
+- website: Draaiboek: wijzigingslog bijgewerkt (`0b92c79`)
 - website: Draaiboek: grenzen van de sitemapdatum genoteerd (`a1587cc`)
 - website: Draaiboek: wijzigingslog bijgewerkt (`396dc4d`)
 - website: Sitemap: echte wijzigingsdatum, pas ingevulde vacatures nog 30 dagen vermeld (`ce16068`)
