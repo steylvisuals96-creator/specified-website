@@ -83,6 +83,7 @@ export function VoorBedrijvenWeergave({ t, a, footer, taal = "nl" }: MetAlgemeen
           {t.aanvraagTekst}
         </p>
         <Formulier soort="aanvraag" />
+        <FaqVerwijzing doel="bedrijven" taal={taal} />
       </Blok>
     </PaginaRaam>
   );
@@ -142,6 +143,7 @@ export function VoorEngineersWeergave({ t, a, footer, taal = "nl" }: MetAlgemeen
           <Link href={p("/open-sollicitatie")} className="btn btn-primary" data-bewerk="slotKnop">
             {t.slotKnop}
           </Link>
+          <FaqVerwijzing doel="engineers" taal={taal} />
         </div>
       </section>
     </PaginaRaam>
@@ -235,10 +237,24 @@ export function ContactWeergave({ t, footer, mail, telefoon, linkedin }: Basis &
   );
 }
 
+/** Verwijzing naar de juiste groep op de FAQ-pagina (interne link voor bezoekers en zoekmachines). */
+export function FaqVerwijzing({ doel, taal = "nl" }: { doel: "bedrijven" | "engineers"; taal?: Taal }) {
+  return (
+    <p className="blok__tekst faq-verwijzing">
+      <UiTekst k="faqLink.voor" />{" "}
+      <Link href={`${lokaalPad(taal, "/faq")}#${doel}`} className="text-link">
+        <UiTekst k={`faqLink.${doel}`} />
+      </Link>
+      .
+    </p>
+  );
+}
+
 type Vraag = { vraag: string; antwoord: string; linkTekst?: string; linkAdres?: string };
 
 export function FaqWeergave({ t, footer, taal = "nl" }: Basis) {
-  const groepen: { kop: string; veld: string; vragen: Vraag[] }[] = [1, 2, 3].map((n) => ({ kop: t[`groep${n}Kop`], veld: `groep${n}`, vragen: t[`groep${n}`] }));
+  const ANKERS = ["specified", "engineers", "bedrijven"];
+  const groepen: { kop: string; veld: string; anker: string; vragen: Vraag[] }[] = [1, 2, 3].map((n) => ({ kop: t[`groep${n}Kop`], veld: `groep${n}`, anker: ANKERS[n - 1], vragen: t[`groep${n}`] }));
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -254,7 +270,7 @@ export function FaqWeergave({ t, footer, taal = "nl" }: Basis) {
     <PaginaRaam titel={t.titel} inleiding={t.inleiding} footer={footer}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       {groepen.map((g) => (
-        <section className="blok" key={g.veld}>
+        <section className="blok" key={g.veld} id={g.anker}>
           <div className="wrap blok__grid">
             <h2 className="display display-m blok__kop" data-bewerk={`${g.veld}Kop`}>
               {g.kop}

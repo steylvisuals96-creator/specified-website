@@ -84,6 +84,11 @@ const nl = {
     jeSolliciteert: (titel: string) => `Je solliciteert voor ${titel}. We bekijken je cv en nemen contact met je op.`,
     taalMelding: "",
   },
+  faqLink: {
+    voor: "Nog vragen? Lees de",
+    bedrijven: "veelgestelde vragen voor bedrijven",
+    engineers: "veelgestelde vragen voor engineers",
+  },
   formulier: {
     cvType: "Het cv moet een pdf- of Word-bestand zijn.",
     cvGroot: "Het cv is groter dan 4 MB.",
@@ -190,6 +195,11 @@ const en: Teksten = {
     open: "Send a general application",
     jeSolliciteert: (titel: string) => `You are applying for ${titel}. We will review your resume and get back to you.`,
     taalMelding: "Some job descriptions are only available in Dutch.",
+  },
+  faqLink: {
+    voor: "Any questions? Read the",
+    bedrijven: "frequently asked questions for companies",
+    engineers: "frequently asked questions for engineers",
   },
   formulier: {
     cvType: "Your resume must be a PDF or Word file.",

@@ -52,7 +52,10 @@ html {
 #over-ons,
 #contact,
 #aanvraag,
-#solliciteer {
+#solliciteer,
+#specified,
+#engineers,
+#bedrijven {
   scroll-margin-top: calc(88px + 40px - var(--section-y));
 }
 
@@ -838,6 +841,7 @@ html.vizier-aan textarea, html.vizier-aan [contenteditable="true"] { cursor: tex
 .cijfers__cert { margin: 1.75rem 0 0; }
 
 /* ─── Veelgestelde vragen ──────────────────────────────── */
+.faq-verwijzing { margin-top: clamp(24px, 3vw, 40px); color: var(--bone-soft); }
 .faq { border-top: 1px solid var(--line); }
 .faq details { border-bottom: 1px solid var(--line); }
 .faq summary {

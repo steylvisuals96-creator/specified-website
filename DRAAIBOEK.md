@@ -53,7 +53,7 @@ Richting **Signatuurmerk**. Alles staat in `DESIGN.md`; hier de kern.
 | `/vacatures` | Lijst met één filter op vakgebied; elke rij linkt naar de vacaturepagina. Ingevulde vacatures staan onderaan, gemarkeerd naast de titel. Onder 900 px is het filter één rij die je opzij schuift, met zachte randen. De kolom "dagen online" bestaat alleen als een open vacature jonger is dan 31 dagen |
 | `/vacatures/[slug]` | Pagina per vacature: tekst, kenmerken (vakgebied, locatie, uren, ervaring, opleiding, talen, plaatsingsdatum, geen salaris), sollicitatieformulier en JobPosting voor Google. Onder 1000 px staat er ook een knop Solliciteer onder de titel. Ingevuld: geen formulier, `noindex` |
 | `/voor-bedrijven`, `/voor-engineers` | Diensten, profielen, sectoren, werkwijze, cijfers en attesten; aanvraagformulier voor een consultant |
-| `/open-sollicitatie`, `/contact`, `/faq` | Formulieren en veelgestelde vragen (21 vragen in drie groepen, met FAQPage-gegevens die via `@id` naar de organisatie op de homepage verwijzen) |
+| `/open-sollicitatie`, `/contact`, `/faq` | Formulieren en veelgestelde vragen (21 vragen in drie groepen met ankers `#specified`, `#engineers` en `#bedrijven`, met FAQPage-gegevens die via `@id` naar de organisatie op de homepage verwijzen) |
 | `/blog`, `/blog/[slug]` | Artikelen uit de CMS |
 | `/privacy`, `/cookies`, `/disclaimer`, `/toegankelijkheid`, `/algemene-voorwaarden` | Juridische pagina's (`components/LegalPage.tsx`). Algemene voorwaarden is een plaatshouder met `noindex` tot Specified de tekst levert |
 | `/api/formulier` | Ontvangt de vier formulieren en mailt ze via Resend (zie Formulieren) |
@@ -368,6 +368,10 @@ De FAQ telt nu 21 vragen in plaats van 10 (NL en EN), in drie groepen: Over Spec
 
 In België verbiedt de wet van 24 juli 1987 in principe het ter beschikking stellen van werknemers aan een bedrijf dat er gezag over uitoefent, behalve via uitzendkantoren en binnen strikte uitzonderingen. Het woord "detachering" mag blijven, maar de teksten mogen niet suggereren dat de klant de baas wordt. Aangepast in NL en EN, in de FAQ, de dienst Detachering (`lib/inhoud.ts`, `lib/inhoud-en.ts`) en `/llms.txt`. "In jouw team" en "bij jou op de vloer" zijn weg, en "stelt ter beschikking" is "zet in" geworden. De nieuwe formulering: de consultant werkt op locatie bij de klant, Specified organiseert de opdracht en blijft aanspreekpunt, en wat de consultant doet staat vooraf in de afspraken. "Werkgever" staat er bewust niet in: volgens de briefing staan 13 van de 32 mensen op de loonlijst, dus het klopt niet voor iedereen. Nagekeken met typecheck, productiebuild, en op `/faq`, `/en/faq` en `/llms.txt`.
 
+### Interne links naar de FAQ (2026-12-06, wens Sam)
+
+De FAQ was alleen gelinkt vanuit de footer. Nu staat er een korte verwijzing ("Nog vragen? Lees de veelgestelde vragen voor …") onder het aanvraagformulier op Voor bedrijven, in het slotblok van Voor engineers en onder het sollicitatieformulier op elke vacature, in NL en EN. De link springt naar de juiste groep: de FAQ-groepen hebben de ankers `#specified`, `#engineers` en `#bedrijven`, met dezelfde scroll-margin als de andere ankers. Component `FaqVerwijzing` in `components/paginas/Weergaven.tsx`, teksten in `lib/teksten.ts` (`faqLink`). Niet in het hoofdmenu, zodat dat kort blijft. Nagekeken met typecheck, lint en productiebuild, en lokaal op Voor bedrijven, Voor engineers, een vacature (NL en EN) en de sprong naar `/faq#bedrijven`.
+
 ## 8. Open punten
 
 **FAQ (2026-12-06)**
@@ -530,7 +534,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-06 00:35_
+_Bijgewerkt: 2026-12-06 00:46_
 
 ### Nog niet op main
 
@@ -542,6 +546,7 @@ _Bijgewerkt: 2026-12-06 00:35_
 
 **2026-12-06**
 
+- website: Detachering: teksten zonder gezag van de klant (`5a6d067`)
 - website: llms.txt: samenvatting van Specified voor AI-assistenten (`c4512c5`)
 - website: FAQ: 21 vragen voor SEO en GEO, FAQPage gekoppeld aan de organisatie (`0cd3731`)
 - website: Hero: intro en scrollinstructie als één notitie op de tekening (`bef1ae0`)

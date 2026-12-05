@@ -4,6 +4,7 @@ import Link from "next/link";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import Formulier from "@/components/Formulier";
+import { FaqVerwijzing } from "@/components/paginas/Weergaven";
 import type { FooterGegevens } from "@/components/Pagina";
 import { datumVoluit, type Vacature } from "@/lib/vacatures";
 import { lokaalPad, type Taal } from "@/lib/taal";
@@ -127,6 +128,7 @@ export default function VacatureWeergave({ v, footer, voorKop, taal = "nl" }: { 
                 <div className="blok__inhoud">
                   <p className="blok__tekst">{u.jeSolliciteert(v.titel)}</p>
                   <Formulier soort="sollicitatie" vacature={v.titel} />
+                  <FaqVerwijzing doel="engineers" taal={taal} />
                 </div>
               </>
             )}
