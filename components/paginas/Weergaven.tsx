@@ -10,6 +10,7 @@ import { formatDatum, type BlogPost } from "@/lib/blog";
 import { veiligeLinkAdres, type PaginaTeksten } from "@/lib/paginas";
 import { lokaalPad, type Taal } from "@/lib/taal";
 import { ui } from "@/lib/teksten";
+import { SITE_URL } from "@/lib/site";
 
 /**
  * De doorklikpagina's als weergave: alle teksten komen binnen als `t` (en de
@@ -241,6 +242,12 @@ export function FaqWeergave({ t, footer, taal = "nl" }: Basis) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    "@id": `${SITE_URL}${lokaalPad(taal, "/faq")}#faq`,
+    url: `${SITE_URL}${lokaalPad(taal, "/faq")}`,
+    name: t.titel,
+    inLanguage: taal,
+    about: { "@id": `${SITE_URL}/#organisatie` },
+    publisher: { "@id": `${SITE_URL}/#organisatie` },
     mainEntity: groepen.flatMap((g) => g.vragen).map((v) => ({ "@type": "Question", name: v.vraag, acceptedAnswer: { "@type": "Answer", text: v.antwoord } })),
   };
   return (

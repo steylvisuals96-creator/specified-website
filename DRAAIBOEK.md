@@ -53,7 +53,7 @@ Richting **Signatuurmerk**. Alles staat in `DESIGN.md`; hier de kern.
 | `/vacatures` | Lijst met één filter op vakgebied; elke rij linkt naar de vacaturepagina. Ingevulde vacatures staan onderaan, gemarkeerd naast de titel. Onder 900 px is het filter één rij die je opzij schuift, met zachte randen. De kolom "dagen online" bestaat alleen als een open vacature jonger is dan 31 dagen |
 | `/vacatures/[slug]` | Pagina per vacature: tekst, kenmerken (vakgebied, locatie, uren, ervaring, opleiding, talen, plaatsingsdatum, geen salaris), sollicitatieformulier en JobPosting voor Google. Onder 1000 px staat er ook een knop Solliciteer onder de titel. Ingevuld: geen formulier, `noindex` |
 | `/voor-bedrijven`, `/voor-engineers` | Diensten, profielen, sectoren, werkwijze, cijfers en attesten; aanvraagformulier voor een consultant |
-| `/open-sollicitatie`, `/contact`, `/faq` | Formulieren en veelgestelde vragen (met FAQPage-gegevens) |
+| `/open-sollicitatie`, `/contact`, `/faq` | Formulieren en veelgestelde vragen (21 vragen in drie groepen, met FAQPage-gegevens die via `@id` naar de organisatie op de homepage verwijzen) |
 | `/blog`, `/blog/[slug]` | Artikelen uit de CMS |
 | `/privacy`, `/cookies`, `/disclaimer`, `/toegankelijkheid`, `/algemene-voorwaarden` | Juridische pagina's (`components/LegalPage.tsx`). Algemene voorwaarden is een plaatshouder met `noindex` tot Specified de tekst levert |
 | `/api/formulier` | Ontvangt de vier formulieren en mailt ze via Resend (zie Formulieren) |
@@ -356,7 +356,15 @@ Website: `NEXT_PUBLIC_CMS_URL` (optioneel), later `NEXT_PUBLIC_SITE_URL`; voor d
 
 Telefoon: knop Solliciteer onder de titel, filter op één schuifbare rij, tekst loopt niet meer buiten de kolom. Desktop en homepage: geen lege kolom meer vóór de titels. Google for Jobs: drie aparte plaatsen in plaats van één samengestelde naam, geen gewest, geen logo (6:1, Google vraagt 0,75 tot 2,5), ervaring, opleiding en talen ook in de omschrijving; hreflang `en` alleen als er een vertaling is. Schermlezer: de telling noemt ook het aantal ingevulde. Nagekeken lokaal op 375 en 1280 px, formuliercontrole van het LinkedIn-veld zonder iets te versturen, typecheck, lint en productiebuild. Niet getest: echt versturen en de Rich Results Test.
 
+### FAQ uitgebreid voor SEO en GEO (2026-12-06, wens Sam)
+
+De FAQ telt nu 21 vragen in plaats van 10 (NL en EN), in drie groepen: Over Specified (7), Voor engineers (9) en Voor bedrijven (5). Nieuwe vragen zijn onder meer: wat is een engineering consultancy, het verschil met een uitzendkantoor, wat is detachering, wat doet een engineering consultant, starten als student, wisselen van project of sector, hoe groot is Specified en wat VCA VOL, BA4 en BA5 betekenen. Elk antwoord noemt Specified bij naam en staat in de eerste zin al op zichzelf. Zo kunnen AI-assistenten (GEO) en zoekmachines een losse zin overnemen zonder dat de context verloren gaat. Alle feiten komen uit `lib/inhoud.ts` (diensten, profielen, sectoren, attesten, cijfers, adres). Prijzen, contracten en voordelen staan er bewust niet in, omdat daar geen bron voor is. Gestructureerde gegevens: de organisatie op de homepage heeft nu een `@id` (`/#organisatie`), `sameAs` (LinkedIn) en `areaServed` Vlaanderen. FAQPage heeft `@id`, `url`, `name` en `inLanguage` en verwijst met `about` en `publisher` naar die organisatie. De metabeschrijving van `/faq` is herschreven. De uitleg in het beheer belooft geen FAQ-blokken in Google meer: Google toont die sinds 2023 alleen nog voor overheids- en gezondheidssites. Nagekeken met typecheck, lint en productiebuild, en lokaal op `/faq`, `/en/faq` en `/`: de JSON-LD is geldig en er zijn geen consolefouten. Lengtes en aantallen vallen binnen de grenzen van het beheer.
+
 ## 8. Open punten
+
+**FAQ (2026-12-06)**
+- [ ] Specified laat de nieuwe FAQ-antwoorden nalezen, vooral het verschil met een uitzendkantoor, de uitleg bij de attesten en of de consultants in vaste dienst zijn. Vragen over prijzen, contractvorm en voordelen pas toevoegen als Specified daar tekst voor aanlevert.
+- [ ] Na de livegang de Rich Results Test en Search Console nakijken op de FAQPage- en organisatiegegevens.
 
 **UI/UX-afwerking (2026-11-29)**
 - Nagekeken: terug in de browser geeft geen titelanimatie en houdt de scrollpositie; de scrollranden en de beheer-vacaturepagina gaven geen fouten.
@@ -514,7 +522,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-06 00:02_
+_Bijgewerkt: 2026-12-06 00:11_
 
 ### Nog niet op main
 
@@ -523,6 +531,10 @@ _Bijgewerkt: 2026-12-06 00:02_
 - branch `preview/streepjes-nav`: 1 commit(s) voor op main
 
 ### Op main
+
+**2026-12-06**
+
+- website: Hero: intro en scrollinstructie als één notitie op de tekening (`bef1ae0`)
 
 **2026-12-04**
 

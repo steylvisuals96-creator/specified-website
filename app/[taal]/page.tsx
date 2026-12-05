@@ -51,6 +51,7 @@ export default async function Home() {
   const organisatie = {
     "@context": "https://schema.org",
     "@type": "ProfessionalService",
+    "@id": `${SITE_URL}/#organisatie`,
     description: META.beschrijving,
     name: "Specified",
     url: taal === "en" ? `${SITE_URL}/en` : SITE_URL,
@@ -67,7 +68,8 @@ export default async function Home() {
       addressLocality: "Kontich",
       addressCountry: "BE",
     },
-    areaServed: "BE",
+    areaServed: { "@type": "AdministrativeArea", name: taal === "en" ? "Flanders" : "Vlaanderen" },
+    ...(settings.linkedin ? { sameAs: [settings.linkedin] } : {}),
   };
 
   return (

@@ -53,6 +53,8 @@ const items = (sleutel: string, label: string, standaard: Record<string, string>
 });
 
 const opsomming = (l: string[]) => l.slice(0, -1).join(", ").toLowerCase() + " en " + l[l.length - 1].toLowerCase();
+/** Opsomming zonder hoofdletters te wijzigen (attesten zoals VCA VOL). */
+const opsommingLetterlijk = (l: string[], en = " en ") => l.slice(0, -1).join(", ") + en + l[l.length - 1];
 const VRAAG: SubVeld[] = [
   { sleutel: "vraag", label: "Vraag", max: 140 },
   { sleutel: "antwoord", label: "Antwoord", max: 600, soort: "tekstvak" },
@@ -317,7 +319,8 @@ export const PAGINAS: PaginaDef[] = [
     titel: "Veelgestelde vragen",
     pad: "/faq",
     voorbeeld: "faq",
-    uitleg: "Ook Google toont deze vragen in de zoekresultaten. Een link moet met / (een pagina van de site) of https:// beginnen.",
+    uitleg:
+      "Deze vragen staan ook als gestructureerde gegevens (FAQPage) in de pagina, zodat zoekmachines en AI-assistenten ze herkennen. Laat elk antwoord in de eerste zin al op zichzelf staan. Een link moet met / (een pagina van de site) of https:// beginnen.",
     groepen: [
       { titel: "Kop", velden: [tekst("titel", "Titel", "Veelgestelde vragen", 50), tekstvak("inleiding", "Inleiding", "Staat je vraag er niet bij? Neem gerust contact op.", 300)] },
       {
@@ -331,10 +334,30 @@ export const PAGINAS: PaginaDef[] = [
               {
                 vraag: "Wat doet Specified?",
                 antwoord:
-                  "Specified is een engineering consultancy uit Kontich. Onze consultants versterken tijdelijk de projecten, het onderhoud en de studies van bedrijven. We koppelen lokaal talent aan lokale partners.",
+                  "Specified is een Belgische engineering consultancy uit Kontich, gespecialiseerd in elektromechanica voor de industrie. Eigen consultants van Specified versterken tijdelijk de projecten, het onderhoud en de studies van bedrijven in Vlaanderen. Zo koppelt Specified lokaal talent aan lokale partners.",
               },
-              { vraag: "In welke sectoren werken jullie?", antwoord: `Onze klanten zijn actief in ${opsomming(SECTOREN)}.` },
-              { vraag: "In welke regio zijn jullie actief?", antwoord: "In Vlaanderen. Ons kantoor ligt in Kontich, bij Antwerpen." },
+              {
+                vraag: "Wat is een engineering consultancy?",
+                antwoord:
+                  "Een engineering consultancy stelt ingenieurs en technische profielen ter beschikking van bedrijven die tijdelijk extra kennis of capaciteit nodig hebben. Bij Specified zijn dat eigen consultants: ze werken bij de klant op de vloer, terwijl Specified hun aanspreekpunt blijft en de samenwerking opvolgt.",
+              },
+              {
+                vraag: "Wat is het verschil tussen Specified en een uitzendkantoor?",
+                antwoord:
+                  "Specified zet eigen consultants in, elk met een technische specialisatie, en geen losse uitzendkrachten. Tijdens de hele opdracht blijft Specified het aanspreekpunt van klant en consultant, volgt de samenwerking op en begeleidt de consultant in zijn loopbaan.",
+              },
+              { vraag: "In welke sectoren werkt Specified?", antwoord: `Specified werkt voor bedrijven in ${opsomming(SECTOREN)}.` },
+              {
+                vraag: "In welke regio is Specified actief?",
+                antwoord: `Specified is actief in Vlaanderen. Het kantoor ligt aan de ${CONTACT.straat} in ${CONTACT.postcode}, in de provincie Antwerpen.`,
+                linkTekst: "Naar contact",
+                linkAdres: "/contact",
+              },
+              { vraag: "Hoe groot is Specified?", antwoord: `Het team van Specified telt ${CIJFERS[0].waarde} mensen, met ${CIJFERS[2].waarde} profielen in ${CIJFERS[1].waarde} sectoren.` },
+              {
+                vraag: "Welke attesten hebben de consultants van Specified?",
+                antwoord: `De consultants van Specified hebben de attesten ${opsommingLetterlijk(CERTIFICATEN)}. VCA VOL gaat over veilig werken en leidinggeven op een werf of in een installatie. BA4 en BA5 zijn de elektrische bevoegdheden volgens het AREI, voor wie aan of in de buurt van elektrische installaties werkt.`,
+              },
             ],
             VRAAG,
             12,
@@ -349,22 +372,46 @@ export const PAGINAS: PaginaDef[] = [
             "groep2",
             "Vragen",
             [
-              { vraag: "Welke profielen zoeken jullie?", antwoord: `We werken met deze profielen: ${opsomming(PROFIELEN)}. Zowel ervaren engineers als studenten en starters zijn welkom.` },
               {
-                vraag: "Hoe verloopt een sollicitatie?",
+                vraag: "Welke profielen zoekt Specified?",
+                antwoord: `Specified werkt met deze profielen: ${opsomming(PROFIELEN)}. Zowel ervaren engineers als studenten en starters zijn welkom.`,
+                linkTekst: "Bekijk de vacatures",
+                linkAdres: "/vacatures",
+              },
+              {
+                vraag: "Wat doet een engineering consultant?",
                 antwoord:
-                  "We bekijken eerst je cv. Daarna volgt een eerste gesprek via Teams en een tweede gesprek bij ons in Kontich, met Tom en Simon. Waar nodig passen we het traject aan.",
+                  "Een engineering consultant werkt als ingenieur op projecten bij klanten: een installatie bouwen of verbeteren, onderhoud mee plannen of een studie uitwerken. Bij Specified werk je op locatie bij de klant, terwijl Specified je aanspreekpunt blijft en je loopbaan mee opvolgt.",
+              },
+              {
+                vraag: "Kan ik als student of starter bij Specified beginnen?",
+                antwoord:
+                  "Ja. Specified zoekt ervaren engineers, maar ook studenten en pas afgestudeerden die hun eerste stappen willen zetten. Je leert verschillende projecten en sectoren kennen en groeit zo in je vak.",
+              },
+              {
+                vraag: "Hoe verloopt een sollicitatie bij Specified?",
+                antwoord:
+                  "Een sollicitatie bij Specified verloopt in drie stappen. We bekijken eerst je cv. Daarna volgt een eerste gesprek via Teams en een tweede gesprek bij ons in Kontich, met Tom en Simon. Waar nodig passen we het traject aan.",
+              },
+              {
+                vraag: "Waar werk ik als consultant van Specified?",
+                antwoord: `Als consultant van Specified werk je bij partners in Vlaanderen, in ${opsomming(SECTOREN)}. Welk project bij je past, bekijken we samen tijdens het tweede gesprek.`,
+              },
+              {
+                vraag: "Kan ik van project of sector wisselen?",
+                antwoord:
+                  "Ja. Als consultant bij Specified leer je verschillende projecten en sectoren kennen, zonder je hele loopbaan op één spoor te zetten. Specified begeleidt je keuzes en helpt je groeien tot expert of tot veelzijdige generalist.",
               },
               {
                 vraag: "Mijn job staat er niet tussen. Kan ik toch solliciteren?",
-                antwoord: "Ja. We zoeken ook buiten de openstaande vacatures.",
+                antwoord: "Ja. Specified zoekt ook buiten de openstaande vacatures. Stuur je cv en vertel wat je zoekt, dan bekijken we samen wat past.",
                 linkTekst: "Stuur een open sollicitatie",
                 linkAdres: "/open-sollicitatie",
               },
               { vraag: "Waarom staat er geen salaris bij de vacatures?", antwoord: "Een loonpakket hangt af van je ervaring en van het project. We bespreken het in een persoonlijk gesprek." },
               {
                 vraag: "Wat gebeurt er met mijn gegevens?",
-                antwoord: "We gebruiken je gegevens alleen om je sollicitatie te behandelen.",
+                antwoord: "Specified gebruikt je gegevens alleen om je sollicitatie te behandelen.",
                 linkTekst: "Lees de privacyverklaring",
                 linkAdres: "/privacy",
               },
@@ -383,12 +430,30 @@ export const PAGINAS: PaginaDef[] = [
             "Vragen",
             [
               {
-                vraag: "Hoe vraag ik een consultant aan?",
-                antwoord: "Via het aanvraagformulier. Vertel kort wat je zoekt, dan nemen we contact op om je vraag te bespreken.",
+                vraag: "Hoe vraag ik een consultant aan bij Specified?",
+                antwoord: "Via het aanvraagformulier op de pagina Voor bedrijven. Vertel kort wat je zoekt, dan neemt Specified contact op om je vraag te bespreken.",
                 linkTekst: "Vraag een consultant aan",
                 linkAdres: "/voor-bedrijven#aanvraag",
               },
-              { vraag: "Waarvoor kan ik een consultant inzetten?", antwoord: "Voor tijdelijke versterking van een project, voor onderhoud, voor studies en voor het optimaliseren van bestaande processen." },
+              {
+                vraag: "Waarvoor kan ik een consultant inzetten?",
+                antwoord:
+                  "Een consultant van Specified kan je inzetten voor tijdelijke versterking van een project, voor gepland en ongepland onderhoud, voor studies (voorstudies, ontwerp en berekeningen) en voor het doorlichten en verbeteren van bestaande processen. Dat gebeurt via detachering: de consultant werkt bij jou op de vloer.",
+              },
+              {
+                vraag: "Wat is detachering?",
+                antwoord:
+                  "Bij detachering werkt een consultant van Specified voor de duur van een opdracht bij jouw bedrijf, in jouw team en op jouw locatie. Specified blijft het aanspreekpunt van de consultant en volgt de samenwerking mee op.",
+              },
+              {
+                vraag: "Welke profielen kan ik inzetten?",
+                antwoord: `Specified zet deze profielen in: ${opsomming(PROFIELEN)}. De consultants hebben de attesten ${opsommingLetterlijk(CERTIFICATEN)}.`,
+              },
+              {
+                vraag: "Hoe verloopt een samenwerking met Specified?",
+                antwoord:
+                  "Een samenwerking met Specified verloopt in drie stappen. Je vertelt welk project, welke installatie of welke studie versterking nodig heeft. Specified stelt een consultant met de juiste specialisatie en ervaring voor. Daarna start de consultant bij jou, en Specified blijft bereikbaar en volgt de samenwerking op.",
+              },
             ],
             VRAAG,
             12,
@@ -634,29 +699,73 @@ const STANDAARD_EN: Record<string, Record<string, unknown>> = {
       {
         vraag: "What does Specified do?",
         antwoord:
-          "Specified is an engineering consultancy based in Kontich. Our consultants temporarily strengthen companies' projects, maintenance and studies. We connect local talent with local partners.",
+          "Specified is a Belgian engineering consultancy based in Kontich, specialized in electromechanics for industry. Specified's own consultants temporarily strengthen the projects, maintenance and studies of companies in Flanders. That is how Specified connects local talent with local partners.",
       },
-      { vraag: "Which sectors do you work in?", antwoord: `Our clients are active in ${opsommingEn(EN.SECTOREN)}.` },
-      { vraag: "Which region do you cover?", antwoord: "Flanders. Our office is in Kontich, near Antwerp." },
+      {
+        vraag: "What is an engineering consultancy?",
+        antwoord:
+          "An engineering consultancy provides engineers and technical profiles to companies that temporarily need extra expertise or capacity. At Specified, these are its own consultants: they work on site at the client, while Specified remains their point of contact and follows up on the collaboration.",
+      },
+      {
+        vraag: "How is Specified different from a staffing agency?",
+        antwoord:
+          "Specified deploys its own consultants, each with a technical specialization, rather than temporary agency workers. Throughout the assignment, Specified remains the point of contact for client and consultant, follows up on the collaboration and guides the consultant's career.",
+      },
+      { vraag: "Which sectors does Specified work in?", antwoord: `Specified works for companies in ${opsommingEn(EN.SECTOREN)}.` },
+      {
+        vraag: "Which region does Specified cover?",
+        antwoord: `Specified is active in Flanders. Its office is at ${EN.CONTACT.straat}, ${EN.CONTACT.postcode}, in the province of Antwerp.`,
+        linkTekst: "Go to contact",
+        linkAdres: "/contact",
+      },
+      { vraag: "How big is Specified?", antwoord: `The Specified team has ${EN.CIJFERS[0].waarde} people, with ${EN.CIJFERS[2].waarde} profiles across ${EN.CIJFERS[1].waarde} sectors.` },
+      {
+        vraag: "Which certificates do Specified's consultants hold?",
+        antwoord: `Specified's consultants hold the ${opsommingLetterlijk(EN.CERTIFICATEN, " and ")} certificates. VCA VOL covers working safely and supervising work on a site or in an installation. BA4 and BA5 are the Belgian electrical qualifications under the AREI regulations, for anyone working on or near electrical installations.`,
+      },
     ],
     groep2Kop: "For engineers",
     groep2: [
-      { vraag: "Which profiles are you looking for?", antwoord: `We work with these profiles: ${opsommingEn(EN.PROFIELEN)}. Experienced engineers as well as students and graduates are welcome.` },
       {
-        vraag: "How does the application process work?",
+        vraag: "Which profiles is Specified looking for?",
+        antwoord: `Specified works with these profiles: ${opsommingEn(EN.PROFIELEN)}. Experienced engineers as well as students and graduates are welcome.`,
+        linkTekst: "View the jobs",
+        linkAdres: "/vacatures",
+      },
+      {
+        vraag: "What does an engineering consultant do?",
         antwoord:
-          "We first review your resume. This is followed by a first interview via Teams and a second interview at our office in Kontich, with Tom and Simon. We adapt the process where needed.",
+          "An engineering consultant works as an engineer on client projects: building or improving an installation, helping plan maintenance or working out a study. At Specified, you work on site at the client, while Specified remains your point of contact and follows up on your career.",
+      },
+      {
+        vraag: "Can I start at Specified as a student or graduate?",
+        antwoord:
+          "Yes. Specified is looking for experienced engineers, but also for students and recent graduates who want to take their first steps. You get to know different projects and sectors and grow in your field.",
+      },
+      {
+        vraag: "How does the application process at Specified work?",
+        antwoord:
+          "Applying to Specified takes three steps. We first review your resume. This is followed by a first interview via Teams and a second interview at our office in Kontich, with Tom and Simon. We adapt the process where needed.",
+      },
+      {
+        vraag: "Where do I work as a Specified consultant?",
+        antwoord: `As a Specified consultant, you work with partners in Flanders, in ${opsommingEn(EN.SECTOREN)}. We look together at which project suits you during the second interview.`,
+      },
+      {
+        vraag: "Can I switch projects or sectors?",
+        antwoord:
+          "Yes. As a consultant at Specified, you discover different projects and sectors without committing your whole career to one path. Specified guides your choices and helps you grow into an expert or a versatile generalist.",
       },
       {
         vraag: "My job is not listed. Can I still apply?",
-        antwoord: "Yes. We also recruit beyond the open positions.",
+        antwoord: "Yes. Specified also recruits beyond the open positions. Send your resume and tell us what you are looking for, and we will look together at what fits.",
         linkTekst: "Send a general application",
         linkAdres: "/open-sollicitatie",
       },
       { vraag: "Why don't the job openings mention a salary?", antwoord: "A salary package depends on your experience and on the project. We discuss it in a personal conversation." },
       {
         vraag: "What happens to my data?",
-        antwoord: "We only use your data to process your application.",
+        antwoord: "Specified only uses your data to process your application.",
         linkTekst: "Read the privacy policy",
         linkAdres: "/privacy",
       },
@@ -664,12 +773,30 @@ const STANDAARD_EN: Record<string, Record<string, unknown>> = {
     groep3Kop: "For companies",
     groep3: [
       {
-        vraag: "How do I request a consultant?",
-        antwoord: "Through the request form. Briefly tell us what you are looking for and we will contact you to discuss your request.",
+        vraag: "How do I request a consultant from Specified?",
+        antwoord: "Through the request form on the For companies page. Briefly tell us what you are looking for and Specified will contact you to discuss your request.",
         linkTekst: "Request a consultant",
         linkAdres: "/voor-bedrijven#aanvraag",
       },
-      { vraag: "What can I deploy a consultant for?", antwoord: "For temporary reinforcement of a project, for maintenance, for studies and for optimizing existing processes." },
+      {
+        vraag: "What can I deploy a consultant for?",
+        antwoord:
+          "You can deploy a Specified consultant for temporary reinforcement of a project, for planned and unplanned maintenance, for studies (feasibility studies, design and calculations) and for analyzing and optimizing existing processes. This works through secondment: the consultant works on site at your company.",
+      },
+      {
+        vraag: "What is secondment?",
+        antwoord:
+          "With secondment, a Specified consultant works at your company for the duration of an assignment, in your team and at your location. Specified remains the consultant's point of contact and follows up on the collaboration.",
+      },
+      {
+        vraag: "Which profiles can I deploy?",
+        antwoord: `Specified deploys these profiles: ${opsommingEn(EN.PROFIELEN)}. The consultants hold the ${opsommingLetterlijk(EN.CERTIFICATEN, " and ")} certificates.`,
+      },
+      {
+        vraag: "How does a collaboration with Specified work?",
+        antwoord:
+          "A collaboration with Specified takes three steps. You tell us which project, installation or study needs reinforcement. Specified proposes a consultant with the right specialization and experience. The consultant then starts at your company, and Specified stays available and follows up on the collaboration.",
+      },
     ],
     slotKnop: "Get in touch",
   },

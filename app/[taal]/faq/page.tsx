@@ -11,11 +11,11 @@ export const revalidate = 60;
 const META = {
   nl: {
     title: "Veelgestelde vragen | Specified",
-    description: "Antwoorden op veelgestelde vragen over werken bij Specified en over het inzetten van engineering consultants.",
+    description: "Wat doet Specified, wat is detachering en hoe verloopt een sollicitatie? Antwoorden voor engineers en bedrijven in Vlaanderen.",
   },
   en: {
     title: "Frequently asked questions | Specified",
-    description: "Answers to frequently asked questions about working at Specified and about deploying engineering consultants.",
+    description: "What does Specified do, what is secondment and how does applying work? Answers for engineers and companies in Flanders.",
   },
 };
 
