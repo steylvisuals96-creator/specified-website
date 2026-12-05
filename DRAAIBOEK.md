@@ -360,11 +360,15 @@ Telefoon: knop Solliciteer onder de titel, filter op één schuifbare rij, tekst
 
 De FAQ telt nu 21 vragen in plaats van 10 (NL en EN), in drie groepen: Over Specified (7), Voor engineers (9) en Voor bedrijven (5). Nieuwe vragen zijn onder meer: wat is een engineering consultancy, het verschil met een uitzendkantoor, wat is detachering, wat doet een engineering consultant, starten als student, wisselen van project of sector, hoe groot is Specified en wat VCA VOL, BA4 en BA5 betekenen. Elk antwoord noemt Specified bij naam en staat in de eerste zin al op zichzelf. Zo kunnen AI-assistenten (GEO) en zoekmachines een losse zin overnemen zonder dat de context verloren gaat. Alle feiten komen uit `lib/inhoud.ts` (diensten, profielen, sectoren, attesten, cijfers, adres). Prijzen, contracten en voordelen staan er bewust niet in, omdat daar geen bron voor is. Gestructureerde gegevens: de organisatie op de homepage heeft nu een `@id` (`/#organisatie`), `sameAs` (LinkedIn) en `areaServed` Vlaanderen. FAQPage heeft `@id`, `url`, `name` en `inLanguage` en verwijst met `about` en `publisher` naar die organisatie. De metabeschrijving van `/faq` is herschreven. De uitleg in het beheer belooft geen FAQ-blokken in Google meer: Google toont die sinds 2023 alleen nog voor overheids- en gezondheidssites. Nagekeken met typecheck, lint en productiebuild, en lokaal op `/faq`, `/en/faq` en `/`: de JSON-LD is geldig en er zijn geen consolefouten. Lengtes en aantallen vallen binnen de grenzen van het beheer.
 
+### llms.txt voor AI-assistenten (2026-12-06, wens Sam)
+
+`/llms.txt` (`app/llms.txt/route.ts`, volgens llmstxt.org) geeft AI-assistenten een korte samenvatting van Specified in Markdown: wat Specified doet, diensten, profielen, sectoren, attesten, adres en contact, links naar de hoofdpagina's, de openstaande vacatures, alle FAQ-vragen met antwoord, de blogartikels en de Engelse pagina's. Het bestand bouwt zichzelf op uit `lib/inhoud.ts`, het beheer (FAQ) en Supabase (vacatures, blog), en wordt net als de sitemap elk uur vernieuwd. Het hoeft dus niet met de hand bijgehouden te worden. De links komen uit `NEXT_PUBLIC_SITE_URL`, zodat ze bij de livegang vanzelf naar het echte domein wijzen. De proxy laat adressen met een extensie met rust, dus `/llms.txt` valt niet onder `[taal]`. Lokaal nagekeken: 200, `text/plain; charset=utf-8`, en alle Engelse links werken.
+
 ## 8. Open punten
 
 **FAQ (2026-12-06)**
 - [ ] Specified laat de nieuwe FAQ-antwoorden nalezen, vooral het verschil met een uitzendkantoor, de uitleg bij de attesten en of de consultants in vaste dienst zijn. Vragen over prijzen, contractvorm en voordelen pas toevoegen als Specified daar tekst voor aanlevert.
-- [ ] Na de livegang de Rich Results Test en Search Console nakijken op de FAQPage- en organisatiegegevens.
+- [ ] Na de livegang de Rich Results Test en Search Console nakijken op de FAQPage- en organisatiegegevens, en nagaan of `/llms.txt` de links van het echte domein toont.
 
 **UI/UX-afwerking (2026-11-29)**
 - Nagekeken: terug in de browser geeft geen titelanimatie en houdt de scrollpositie; de scrollranden en de beheer-vacaturepagina gaven geen fouten.
@@ -522,7 +526,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-06 00:11_
+_Bijgewerkt: 2026-12-06 00:14_
 
 ### Nog niet op main
 
@@ -534,6 +538,7 @@ _Bijgewerkt: 2026-12-06 00:11_
 
 **2026-12-06**
 
+- website: FAQ: 21 vragen voor SEO en GEO, FAQPage gekoppeld aan de organisatie (`0cd3731`)
 - website: Hero: intro en scrollinstructie als één notitie op de tekening (`bef1ae0`)
 
 **2026-12-04**
