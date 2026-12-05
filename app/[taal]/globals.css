@@ -392,36 +392,48 @@ body::after {
 }
 
 .tekening__intro {
-  position: absolute; z-index: 3; left: 50%; bottom: 7svh; transform: translateX(-50%);
-  width: min(40rem, 100% - 40px); text-align: center; color: var(--bone-400); font-size: 1.0625rem; line-height: 1.5;
+  position: absolute; z-index: 3; left: 50%; bottom: 12svh; transform: translateX(-50%);
+  width: min(38rem, 100% - 40px); padding: 20px 32px 22px; text-align: center;
+  /* Vrijgemaakt vlak op het blad: de rasterlijnen lopen niet door de tekst. */
+  background: var(--ink-900);
+  color: var(--bone-100); font-size: 1.125rem; line-height: 1.5;
 }
-.tekening__intro b { color: var(--bone-100); font-weight: 500; }
-.tekening__intro p { margin: 0; }
+.tekening__intro b { font-weight: 500; }
+.tekening__intro p { margin: 0; text-wrap: balance; }
 .tekening__intro .tekening__scroll {
-  display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 20px;
-  color: var(--lime-300); font-size: 1.1875rem; font-weight: 600; line-height: 1.35;
+  display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 16px;
+  color: var(--lime-300); font-size: 1.0625rem; font-weight: 600; line-height: 1.35; text-wrap: nowrap;
 }
+/* Pijl als leider uit de tekening: punt, lijn en open pijlpunt, in dezelfde lijndikte. */
 .tekening__scroll svg {
-  flex: 0 0 32px; width: 32px; height: 40px;
-  fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: square; stroke-linejoin: miter;
+  flex: 0 0 16px; width: 16px; height: 36px; overflow: visible;
+  fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: square; stroke-linejoin: miter;
 }
+.tekening__scroll svg circle { fill: currentColor; stroke: none; }
 @media (prefers-reduced-motion: no-preference) {
   .js .tekening__scroll svg { animation: tek-scroll 2.2s var(--ease-out) 0.8s infinite; }
   .tekening[data-gestart] .tekening__scroll svg { animation-play-state: paused; }
 }
 @keyframes tek-scroll {
   0%, 65%, 100% { transform: translateY(0); }
-  30% { transform: translateY(8px); }
+  30% { transform: translateY(6px); }
 }
 @media (orientation: portrait) {
   /* De intro staat rechts van de letterkolom, in de lege ruimte waar later
      de callouts komen, en niet onderaan onder een eventuele cookiebanner. */
   .tekening__intro {
     left: calc(50% - 40 * var(--s)); right: 20px; top: calc(38px + 50%); bottom: auto;
-    width: auto; transform: translateY(-50%); text-align: left; font-size: 1rem;
+    width: auto; padding: 0; background: none; transform: translateY(-50%); text-align: left; font-size: 1rem;
   }
-  .tekening__intro .tekening__scroll { justify-content: flex-start; gap: 12px; font-size: 1.0625rem; }
-  .tekening__scroll svg { flex-basis: 24px; width: 24px; height: 32px; }
+  .tekening__intro p { text-wrap: pretty; }
+  .tekening__intro .tekening__scroll { justify-content: flex-start; gap: 10px; font-size: 1rem; text-wrap: pretty; }
+  .tekening__scroll svg { flex-basis: 14px; width: 14px; height: 30px; }
+}
+/* Laag liggend scherm: compacter, zodat het vlak niet tegen het woord komt. */
+@media (orientation: landscape) and (max-height: 620px) {
+  .tekening__intro { bottom: 8svh; padding: 12px 24px 14px; font-size: 1rem; }
+  .tekening__intro .tekening__scroll { margin-top: 10px; font-size: 1rem; }
+  .tekening__scroll svg { height: 28px; }
 }
 
 .tekening__slot { position: absolute; z-index: 3; left: 0; right: 0; bottom: 9svh; }

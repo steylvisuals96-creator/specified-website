@@ -596,8 +596,9 @@ export default function HeroTekening({ inhoud = STANDAARD }: { inhoud?: Pick<Web
         <div className="tekening__intro">
           <p><b data-bewerk="tekening.intro">{T.tekening.intro}</b></p>
           <p className="tekening__scroll">
-            <svg viewBox="0 0 32 40" aria-hidden="true" focusable="false">
-              <path d="M16 3v32M4 23l12 12 12-12" />
+            <svg viewBox="0 0 16 36" aria-hidden="true" focusable="false">
+              <circle cx="8" cy="3" r="2.5" />
+              <path d="M8 8v26M2.5 28.5 8 34l5.5-5.5" />
             </svg>
             <span data-bewerk="tekening.scrollHint">{T.tekening.scrollHint}</span>
           </p>
