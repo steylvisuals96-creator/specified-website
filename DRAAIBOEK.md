@@ -364,10 +364,14 @@ De FAQ telt nu 21 vragen in plaats van 10 (NL en EN), in drie groepen: Over Spec
 
 `/llms.txt` (`app/llms.txt/route.ts`, volgens llmstxt.org) geeft AI-assistenten een korte samenvatting van Specified in Markdown: wat Specified doet, diensten, profielen, sectoren, attesten, adres en contact, links naar de hoofdpagina's, de openstaande vacatures, alle FAQ-vragen met antwoord, de blogartikels en de Engelse pagina's. Het bestand bouwt zichzelf op uit `lib/inhoud.ts`, het beheer (FAQ) en Supabase (vacatures, blog), en wordt net als de sitemap elk uur vernieuwd. Het hoeft dus niet met de hand bijgehouden te worden. De links komen uit `NEXT_PUBLIC_SITE_URL`, zodat ze bij de livegang vanzelf naar het echte domein wijzen. De proxy laat adressen met een extensie met rust, dus `/llms.txt` valt niet onder `[taal]`. Lokaal nagekeken: 200, `text/plain; charset=utf-8`, en alle Engelse links werken.
 
+### Formulering rond detachering (2026-12-06, wens Sam)
+
+In België verbiedt de wet van 24 juli 1987 in principe het ter beschikking stellen van werknemers aan een bedrijf dat er gezag over uitoefent, behalve via uitzendkantoren en binnen strikte uitzonderingen. Het woord "detachering" mag blijven, maar de teksten mogen niet suggereren dat de klant de baas wordt. Aangepast in NL en EN, in de FAQ, de dienst Detachering (`lib/inhoud.ts`, `lib/inhoud-en.ts`) en `/llms.txt`. "In jouw team" en "bij jou op de vloer" zijn weg, en "stelt ter beschikking" is "zet in" geworden. De nieuwe formulering: de consultant werkt op locatie bij de klant, Specified organiseert de opdracht en blijft aanspreekpunt, en wat de consultant doet staat vooraf in de afspraken. "Werkgever" staat er bewust niet in: volgens de briefing staan 13 van de 32 mensen op de loonlijst, dus het klopt niet voor iedereen. Nagekeken met typecheck, productiebuild, en op `/faq`, `/en/faq` en `/llms.txt`.
+
 ## 8. Open punten
 
 **FAQ (2026-12-06)**
-- [ ] Specified laat de nieuwe FAQ-antwoorden nalezen, vooral het verschil met een uitzendkantoor, de uitleg bij de attesten en of de consultants in vaste dienst zijn. Vragen over prijzen, contractvorm en voordelen pas toevoegen als Specified daar tekst voor aanlevert.
+- [ ] Specified laat de nieuwe FAQ-antwoorden nalezen, vooral het verschil met een uitzendkantoor, de uitleg bij de attesten en de formulering rond detachering (liefst ook door hun sociaal secretariaat). De homepage zegt bij de consultants nog "in dienst van Specified": laten bevestigen of dat voor alle consultants klopt, ook de freelancers. Vragen over prijzen, contractvorm en voordelen pas toevoegen als Specified daar tekst voor aanlevert.
 - [ ] Na de livegang de Rich Results Test en Search Console nakijken op de FAQPage- en organisatiegegevens, en nagaan of `/llms.txt` de links van het echte domein toont.
 
 **UI/UX-afwerking (2026-11-29)**
@@ -526,7 +530,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-06 00:14_
+_Bijgewerkt: 2026-12-06 00:35_
 
 ### Nog niet op main
 
@@ -538,6 +542,7 @@ _Bijgewerkt: 2026-12-06 00:14_
 
 **2026-12-06**
 
+- website: llms.txt: samenvatting van Specified voor AI-assistenten (`c4512c5`)
 - website: FAQ: 21 vragen voor SEO en GEO, FAQPage gekoppeld aan de organisatie (`0cd3731`)
 - website: Hero: intro en scrollinstructie als één notitie op de tekening (`bef1ae0`)
 

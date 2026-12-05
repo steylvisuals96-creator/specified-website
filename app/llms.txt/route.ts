@@ -30,7 +30,7 @@ export async function GET() {
     "",
     `> ${regel(META.beschrijving)} Gevestigd in Kontich (provincie Antwerpen), actief in Vlaanderen.`,
     "",
-    `Specified (${BEDRIJF.naam}, ondernemingsnummer ${BEDRIJF.ondernemingsnummer}) is een engineering consultancy. Eigen consultants van Specified werken bij klanten op locatie (detachering), terwijl Specified hun aanspreekpunt blijft en de samenwerking opvolgt.`,
+    `Specified (${BEDRIJF.naam}, ondernemingsnummer ${BEDRIJF.ondernemingsnummer}) is een engineering consultancy. Eigen consultants van Specified werken op locatie bij klanten (detachering). Specified organiseert de opdracht, blijft hun aanspreekpunt en volgt de samenwerking op.`,
     "",
     `- Diensten: ${DIENSTENLIJST.map((d) => d.titel.toLowerCase()).join(", ")}`,
     `- Profielen: ${PROFIELEN.join(", ")}`,

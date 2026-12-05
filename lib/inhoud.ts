@@ -117,7 +117,7 @@ export const DIENSTENLIJST: { titel: string; tekst: string }[] = [
   { titel: "Onderhoud", tekst: "Ondersteuning bij gepland en ongepland onderhoud van installaties." },
   { titel: "Studies", tekst: "Voorstudies, ontwerp en berekeningen, uitgewerkt door een consultant met de juiste specialisatie." },
   { titel: "Procesoptimalisatie", tekst: "Bestaande processen en systemen doorlichten en verbeteren." },
-  { titel: "Detachering", tekst: "Onze consultants werken bij jou op de vloer, wij blijven hun aanspreekpunt en volgen mee op." },
+  { titel: "Detachering", tekst: "Onze consultants werken op locatie bij jouw bedrijf. Specified organiseert de opdracht, blijft hun aanspreekpunt en volgt mee op." },
 ];
 
 export const PROFIELEN = ["Civil engineer", "Electrical engineer", "Automation engineer", "Mechanical engineer", "Engineering consultant", "Projectleider"];

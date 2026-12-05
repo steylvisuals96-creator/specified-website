@@ -339,7 +339,7 @@ export const PAGINAS: PaginaDef[] = [
               {
                 vraag: "Wat is een engineering consultancy?",
                 antwoord:
-                  "Een engineering consultancy stelt ingenieurs en technische profielen ter beschikking van bedrijven die tijdelijk extra kennis of capaciteit nodig hebben. Bij Specified zijn dat eigen consultants: ze werken bij de klant op de vloer, terwijl Specified hun aanspreekpunt blijft en de samenwerking opvolgt.",
+                  "Een engineering consultancy zet ingenieurs en technische profielen in bij bedrijven die tijdelijk extra kennis of capaciteit nodig hebben. Bij Specified zijn dat eigen consultants: ze werken op locatie bij de klant, terwijl Specified de opdracht organiseert, hun aanspreekpunt blijft en de samenwerking opvolgt.",
               },
               {
                 vraag: "Wat is het verschil tussen Specified en een uitzendkantoor?",
@@ -438,12 +438,12 @@ export const PAGINAS: PaginaDef[] = [
               {
                 vraag: "Waarvoor kan ik een consultant inzetten?",
                 antwoord:
-                  "Een consultant van Specified kan je inzetten voor tijdelijke versterking van een project, voor gepland en ongepland onderhoud, voor studies (voorstudies, ontwerp en berekeningen) en voor het doorlichten en verbeteren van bestaande processen. Dat gebeurt via detachering: de consultant werkt bij jou op de vloer.",
+                  "Een consultant van Specified kan je inzetten voor tijdelijke versterking van een project, voor gepland en ongepland onderhoud, voor studies (voorstudies, ontwerp en berekeningen) en voor het doorlichten en verbeteren van bestaande processen. De consultant werkt daarvoor op locatie bij jouw bedrijf, terwijl Specified de opdracht organiseert en opvolgt.",
               },
               {
                 vraag: "Wat is detachering?",
                 antwoord:
-                  "Bij detachering werkt een consultant van Specified voor de duur van een opdracht bij jouw bedrijf, in jouw team en op jouw locatie. Specified blijft het aanspreekpunt van de consultant en volgt de samenwerking mee op.",
+                  "Bij detachering werkt een consultant van Specified voor de duur van een afgesproken opdracht op locatie bij jouw bedrijf. Specified organiseert de opdracht, blijft het aanspreekpunt van de consultant en volgt de samenwerking mee op. Wat de consultant precies doet, staat vooraf beschreven in de afspraken tussen jouw bedrijf en Specified.",
               },
               {
                 vraag: "Welke profielen kan ik inzetten?",
@@ -704,7 +704,7 @@ const STANDAARD_EN: Record<string, Record<string, unknown>> = {
       {
         vraag: "What is an engineering consultancy?",
         antwoord:
-          "An engineering consultancy provides engineers and technical profiles to companies that temporarily need extra expertise or capacity. At Specified, these are its own consultants: they work on site at the client, while Specified remains their point of contact and follows up on the collaboration.",
+          "An engineering consultancy deploys engineers and technical profiles at companies that temporarily need extra expertise or capacity. At Specified, these are its own consultants: they work on site at the client, while Specified organizes the assignment, remains their point of contact and follows up on the collaboration.",
       },
       {
         vraag: "How is Specified different from a staffing agency?",
@@ -781,12 +781,12 @@ const STANDAARD_EN: Record<string, Record<string, unknown>> = {
       {
         vraag: "What can I deploy a consultant for?",
         antwoord:
-          "You can deploy a Specified consultant for temporary reinforcement of a project, for planned and unplanned maintenance, for studies (feasibility studies, design and calculations) and for analyzing and optimizing existing processes. This works through secondment: the consultant works on site at your company.",
+          "You can deploy a Specified consultant for temporary reinforcement of a project, for planned and unplanned maintenance, for studies (feasibility studies, design and calculations) and for analyzing and optimizing existing processes. The consultant works on site at your company, while Specified organizes and follows up on the assignment.",
       },
       {
         vraag: "What is secondment?",
         antwoord:
-          "With secondment, a Specified consultant works at your company for the duration of an assignment, in your team and at your location. Specified remains the consultant's point of contact and follows up on the collaboration.",
+          "With secondment, a Specified consultant works on site at your company for the duration of an agreed assignment. Specified organizes the assignment, remains the consultant's point of contact and follows up on the collaboration. What the consultant does is described in advance in the agreement between your company and Specified.",
       },
       {
         vraag: "Which profiles can I deploy?",

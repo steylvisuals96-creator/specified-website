@@ -105,7 +105,7 @@ export const DIENSTENLIJST: typeof NL.DIENSTENLIJST = [
   { titel: "Maintenance", tekst: "Support with planned and unplanned maintenance of installations." },
   { titel: "Studies", tekst: "Feasibility studies, design and calculations, worked out by a consultant with the right specialization." },
   { titel: "Process optimization", tekst: "Analyzing and improving existing processes and systems." },
-  { titel: "Secondment", tekst: "Our consultants work on your shop floor; we remain their point of contact and stay involved." },
+  { titel: "Secondment", tekst: "Our consultants work on site at your company. Specified organizes the assignment, remains their point of contact and stays involved." },
 ];
 
 export const PROFIELEN: typeof NL.PROFIELEN = ["Civil engineer", "Electrical engineer", "Automation engineer", "Mechanical engineer", "Engineering consultant", "Project manager"];
