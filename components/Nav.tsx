@@ -82,7 +82,24 @@ export default function Nav() {
   return (
     <header className="site-nav" data-scrolled={scrolled || menuOpen}>
       <div className="wrap site-nav__bar">
-        <Link href={p("/")} className="site-nav__logo" aria-label={t.naarHome}>
+        <Link
+          href={p("/#hero")}
+          className="site-nav__logo"
+          aria-label={t.naarHome}
+          onNavigate={(event) => {
+            setMenuOpen(false);
+            // Next herhaalt de ankerscroll niet als het adres identiek blijft.
+            if (window.location.pathname !== p("/") || window.location.hash !== "#hero") return;
+            const anker = document.getElementById("hero");
+            if (!anker) return;
+            event.preventDefault();
+            requestAnimationFrame(() => {
+              const y = window.scrollY + anker.getBoundingClientRect().top;
+              const vraag = new CustomEvent("specified:scroll-naar", { detail: { y, direct: true }, cancelable: true });
+              if (window.dispatchEvent(vraag)) anker.scrollIntoView({ behavior: "instant" });
+            });
+          }}
+        >
           <Logo className="logo--nav" />
         </Link>
 

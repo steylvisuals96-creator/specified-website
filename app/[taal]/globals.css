@@ -326,6 +326,7 @@ body::after {
    tekening scrollt; de scrollruimte is een echt element (.tekening__ruimte),
    want sticky telt alleen de inhoud van de ouder, niet zijn padding. */
 .tekening { position: relative; }
+.tekening__anker { position: absolute; top: 0; }
 .tekening__blad {
   position: relative; height: 100svh; min-height: 560px; overflow: hidden;
   /* Tekenblad: raster van 48px, de enige plek waar een raster thuishoort. */
@@ -344,6 +345,8 @@ body::after {
   /* Het geanimeerde blad past altijd precies in het scherm, ook op een
      telefoon dwars; anders valt de onderkant van de tekening weg. */
   .js .tekening__blad { min-height: 0; }
+  /* Zelfde positie als het eindpunt van ScrollTrigger: "bottom bottom". */
+  .js .tekening__anker { top: auto; bottom: 100dvh; }
   .tekening__ruimte { display: block; height: 420vh; }
 }
 /* Het blad begint onder de navigatie (76px), zodat rand en vakaanduiding zichtbaar blijven. */

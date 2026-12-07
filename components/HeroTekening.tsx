@@ -579,6 +579,7 @@ export default function HeroTekening({ inhoud = STANDAARD }: { inhoud?: Pick<Web
 
   return (
     <section ref={ref} className="tekening" aria-labelledby="hero-titel">
+      <div id="hero" className="tekening__anker" aria-hidden="true" />
       <div className="tekening__blad">
         <svg ref={svgRef} className="tekening__svg" aria-hidden="true" focusable="false" />
         {/* Staat er meteen (ook zonder JS); de tekening neemt het over zodra ze gebouwd is. */}

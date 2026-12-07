@@ -62,6 +62,8 @@ Richting **Signatuurmerk**. Alles staat in `DESIGN.md`; hier de kern.
 
 Misschien later (invullijst): Over ons, Cases zonder klantnamen, Team, Evenementen.
 
+Het logo linksboven gaat in beide talen naar het eindbeeld van de homepagehero, met de grote titel en de twee actieknoppen. Zonder animatie verwijst het naar het begin van dezelfde, stilstaande hero.
+
 De homepage gebruikt de herwerkte AI-sfeerbeelden van de pompinstallatie en de consultant met tablet in **Voor bedrijven** en **Voor engineers**. `Split` haalt ze op via de beheerlinks uit `lib/inhoud.ts`. Zonder ingesteld beheer gebruikt de website de lokale terugvalbeelden. De foto bij Voor engineers is hoger uitgelijnd in de liggende uitsnede, zodat helm en tablet samen in beeld blijven.
 
 Op 2026-11-26 zijn met Sams akkoord zes aanvullende AI-sfeerbeelden gemaakt met de ingebouwde ChatGPT-beeldgenerator: productieomgeving, engineer op locatie, schakelkast, industriële pomp en reserveblogcovers voor industriële automatisering en preventief onderhoud. Alle beelden zijn 1672 × 941 px. De WebP-versies staan in `public/images/beeld/`, in de privé-R2-bucket `specified-media` en in de Supabase-mediabibliotheek. Ze zijn beschikbaar om te kiezen in het beheer; bestaande websitebeelden en blogcovers zijn niet vervangen. De modelversie van de ingebouwde generator was niet controleerbaar; daarvoor gaf Sam expliciet akkoord.
@@ -534,7 +536,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-07 18:11_
+_Bijgewerkt: 2026-12-07 18:36_
 
 ### Nog niet op main
 
@@ -546,6 +548,7 @@ _Bijgewerkt: 2026-12-07 18:11_
 
 **2026-12-07**
 
+- website: Verwijder dagen online uit de vacaturelijsten (`0c8a37e`)
 - website: Beheer: wissel inloglinks pas in na bevestiging (`2e386f5`)
 
 **2026-12-06**
