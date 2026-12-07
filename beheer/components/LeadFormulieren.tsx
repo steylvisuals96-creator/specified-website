@@ -68,6 +68,8 @@ function Opvolgvelden({ personen, eigenaar, op, actie }: { personen: Persoon[]; 
               {p.naam}
             </option>
           ))}
+          {/* Een beheerder ziet het creator-profiel niet (RLS op profielen): behoud de eigenaar bij opslaan. */}
+          {eigenaar && !personen.some((p) => p.id === eigenaar) && <option value={eigenaar}>Huidige eigenaar</option>}
         </select>
       </div>
       <div>

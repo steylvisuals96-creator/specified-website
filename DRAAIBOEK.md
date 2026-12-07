@@ -193,7 +193,8 @@ Menu Contacten > Leads (`/leads`), **alleen voor beheerders** (rol creator of be
 - **Bewaartermijn**: Vercel Cron `/api/cron/leads` (elke nacht 03.30 UTC) verwijdert kandidaten zonder activiteit sinds 24 maanden (`BEWAAR_KANDIDATEN_MAANDEN` in `beheer/lib/leads.ts`), met cv, notities en historiek. Een notitie telt als activiteit. Voorlopige termijn: zie open punten.
 - **Niet in het logboek**: leads hangen bewust niet aan `privaat.log_wijziging`, anders blijven namen in het algemene logboek achter na de bewaartermijn. De eigen historiek staat in `lead_activiteiten`.
 - **Voorbereid op later**: Bullhorn via `extern_bron`/`extern_id`/`extern_gesynct` (unieke koppeling per record), en een opvolgsysteem op basis van `opvolgen_op`, `opvolg_actie` en de historiek (herinneringen, taken of een dagelijkse mail zijn nog niet gebouwd).
-- **Getest** (2026-12-07, lokaal tegen de echte Supabase en R2): endpoint weigert zonder of met fout geheim (401) en een vals cv (400); websiteformulier contact komt als lead binnen; sollicitatie met cv; verplaatsen op het bord; opvolging met achterstallige datum (rood etiket, teller "Op te volgen"); notitie; historiek; cv-link (302 naar R2); verwijderen met cv; zelf toevoegen; mobiel 375 px. Testleads daarna verwijderd.
+- **Getest** (2026-12-07, lokaal tegen de echte Supabase en R2): endpoint weigert zonder of met fout geheim (401) en een vals cv (400); websiteformulier contact komt als lead binnen; sollicitatie met cv via het websiteformulier (cv in R2, woonplaats in de extra velden); verplaatsen op het bord; opvolging met achterstallige datum (rood etiket, teller "Op te volgen"); notitie; historiek; cv-link (302 naar R2); verwijderen met cv; zelf toevoegen; mobiel 375 px; licht en donker thema. Testleads daarna verwijderd, de cv's via de knop (dus ook uit R2).
+- **Eigenaar en rollen**: een beheerder ziet het creator-profiel niet (RLS op `profielen`). Is de creator eigenaar, dan toont de keuzelijst "Huidige eigenaar", zodat opslaan de eigenaar niet wist (hersteld 2026-12-07).
 
 ### SEO-bot
 
@@ -579,7 +580,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-07 21:35_
+_Bijgewerkt: 2026-12-07 21:38_
 
 ### Nog niet op main
 
@@ -591,6 +592,7 @@ _Bijgewerkt: 2026-12-07 21:35_
 
 **2026-12-07**
 
+- website: SEO: zoektermen in koppen, WebSite-, Service- en ItemList-gegevens (`809d69a`)
 - website: Leads en contacten: pipeline voor bedrijven en kandidaten in het beheer (`a44fdcd`)
 - website: SEO: deelbeeld en og:url per pagina, kortere beschrijvingen, kruimelpaden (`d2b3a63`)
 - website: Laat het navigatielogo naar het eindbeeld van de hero gaan (`aec94d1`)
