@@ -44,6 +44,11 @@ export async function stuurNaarBeheer(f: Doorsturen): Promise<boolean> {
     else extra[v.label] = v.waarde;
   }
   fd.set("velden", JSON.stringify(extra));
+  // Contactformulier van een sollicitant: in de pipeline van de kandidaten.
+  if (f.soort === "contact") {
+    const afzender = f.velden.find((v) => v.naam === "afzender")?.waarde;
+    if (afzender === "Sollicitant") fd.set("soort", "kandidaat");
+  }
   if (f.vacature) fd.set("vacature", f.vacature);
   if (f.pagina) fd.set("pagina", f.pagina);
   // Als bestand (multipart), niet als base64: dat zou een cv van 4 MB boven de limiet van Vercel duwen.

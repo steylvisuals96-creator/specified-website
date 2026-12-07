@@ -45,7 +45,8 @@ export async function POST(req: Request) {
 
   const bron = tekst("bron", 20);
   if (!bron || !Object.hasOwn(SOORT_VAN_BRON, bron)) return fout("Onbekende bron.");
-  const soort = SOORT_VAN_BRON[bron as keyof typeof SOORT_VAN_BRON];
+  // Het contactformulier vraagt of het een bedrijf of een sollicitant is; de rest volgt de bron.
+  const soort = bron === "contact" && tekst("soort", 10) === "kandidaat" ? "kandidaat" : SOORT_VAN_BRON[bron as keyof typeof SOORT_VAN_BRON];
   const naam = tekst("naam", 160);
   if (!naam) return fout("Naam ontbreekt.");
 

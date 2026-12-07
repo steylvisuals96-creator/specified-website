@@ -43,6 +43,15 @@ function maak(taal: Taal): Formulieren {
   const naam: Veld = { naam: "naam", label: en ? "Name" : "Naam", type: "text", verplicht: true, autocomplete: "name", max: 120, half: true };
   const email: Veld = { naam: "email", label: en ? "Email" : "E-mail", type: "email", verplicht: true, autocomplete: "email", max: 160, half: true };
   const telefoon: Veld = { naam: "telefoon", label: en ? "Phone" : "Telefoon", type: "tel", verplicht: true, autocomplete: "tel", max: 40, half: true };
+  // Contactformulier: wie stuurt het bericht? Bepaalt de pipeline in het beheer (bedrijf of kandidaat).
+  const afzender: Veld = {
+    naam: "afzender",
+    label: en ? "I am a" : "Ik ben een",
+    type: "select",
+    verplicht: true,
+    opties: en ? ["Company", "Job seeker"] : ["Bedrijf", "Sollicitant"],
+    half: true,
+  };
   const bedrijf: Veld = { naam: "bedrijf", label: en ? "Company" : "Bedrijf", type: "text", autocomplete: "organization", max: 160, half: true };
 
   const sollicitatie: Veld[] = [
@@ -84,7 +93,7 @@ function maak(taal: Taal): Formulieren {
         naam,
         email,
         { ...telefoon, verplicht: false },
-        bedrijf,
+        afzender,
         { naam: "bericht", label: en ? "Your message" : "Je bericht", type: "textarea", verplicht: true, max: 4000 },
       ],
       knop: en ? "Send message" : "Verstuur bericht",

@@ -581,6 +581,7 @@ export const PAGINAS: PaginaDef[] = [
         ],
       },
       { titel: "Hoe ben je bij ons terechtgekomen", velden: [vorm("ui.formulier.veld.herkomst", "Vraag", 80), ...keuzes("herkomst", "Herkomst")] },
+      { titel: "Ik ben een (contactformulier)", velden: [vorm("ui.formulier.veld.afzender", "Vraag", 80), ...keuzes("afzender", "Keuze")] },
       { titel: "Welk profiel zoek je", velden: [vorm("ui.formulier.veld.profiel", "Vraag", 80), ...keuzes("profiel", "Profiel")] },
       {
         titel: "Knoppen en bedankteksten",

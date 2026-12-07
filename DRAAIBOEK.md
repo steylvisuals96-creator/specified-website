@@ -186,6 +186,7 @@ Gebouwd naast de oude CMS, in `beheer/` (uitleg en overstapstappen in `beheer/RE
 Menu Contacten > Leads (`/leads`), **alleen voor beheerders** (rol creator of beheerder; RLS weigert redacteurs ook). Twee pipelines in één tabel `leads` (migratie `beheer/supabase/migrations/20261206_01_leads.sql`):
 
 - **Bedrijven**: Nieuw, Contact gelegd, Behoefte besproken, Voorstel gedaan, Gewonnen, Verloren. Gevoed door het contactformulier en de aanvraag consultant.
+- **Contactformulier: bedrijf of sollicitant** (2026-12-07, wens Sam): het vrije veld "Bedrijf (optioneel)" is vervangen door een verplichte keuzelijst "Ik ben een": Bedrijf of Sollicitant (Engels: Company, Job seeker; namen aanpasbaar in de live editor, de waarde blijft de Nederlandse). Kiest iemand Sollicitant, dan komt het bericht als kandidaat in de pipeline van de kandidaten (bron Contact); anders als bedrijf. De keuze staat ook in de mail en bij de extra velden van de lead. Een bedrijfsnaam vraagt het contactformulier niet meer; de aanvraag consultant wel. Getest lokaal 2026-12-07.
 - **Kandidaten**: Nieuw, Screening, Gesprek, Voorgesteld aan klant, Geplaatst, Afgewezen. Gevoed door sollicitaties en open sollicitaties, met het cv.
 - **Bord**: kolom per fase met tellers. Verplaatsen door te slepen (muis) of met de keuzelijst op de kaart (toetsenbord en aanraakscherm, 44 px). De kaart verhuist meteen en springt terug als opslaan mislukt. Zoeken op naam, bedrijf, e-mail of vacature; knop "Op te volgen" toont wat vandaag of eerder opgevolgd moest worden. Teller in het menu: aantal leads in Nieuw. Leads staan ook in het zoekpalet (⌘K).
 - **Detail** (`/leads/[id]`): gegevens en ingevulde velden, cv downloaden, bericht, gegevens wijzigen, notities, en rechts opvolging (fase, eigenaar, opvolgen op, volgende stap), historiek en verwijderen. Fase wijzigen op de detailpagina controleert of iemand anders intussen iets wijzigde.
@@ -591,7 +592,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-07 22:42_
+_Bijgewerkt: 2026-12-07 22:48_
 
 ### Nog niet op main
 
@@ -603,6 +604,7 @@ _Bijgewerkt: 2026-12-07 22:42_
 
 **2026-12-07**
 
+- website: Formulieren: optionele toestemming voor nieuws en vacatures, bewaard op de lead (`0900055`)
 - website: Formuliermails in de huisstijl van Specified: HTML met logo en Bebas-koppen (`53eee5e`)
 - website: Draaiboek: formulieren mailen live via Resend, bevestiging wacht op DNS (`aac7303`)
 - website: Draaiboek: ontvanger en afzender formulieren gezet, Resend-sleutel volgt (`b806acb`)
