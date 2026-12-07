@@ -427,6 +427,7 @@ Rechtstreeks in `public.blog` gezet als **concept** (adres `engineering-consulta
 - [ ] **Privacyverklaring van de website aanpassen vóór het aanzetten:** dat formulieren en cv's bewaard worden in het beheer (Supabase in de EU, R2), waarom, wie erbij kan, en hoe lang. Blokkeert het aanzetten in productie.
 - [ ] **Bewaartermijn kandidaten bevestigen:** nu 24 maanden na de laatste activiteit (`BEWAAR_KANDIDATEN_MAANDEN`). Specified beslist (juridische keuze); bedrijfsleads hebben nog geen automatische termijn.
 - [x] **Aangezet in productie (2026-12-07, op vraag van Sam):** `LEADS_GEHEIM` staat in `specified-website` en `specified-beheer`, alleen Production, als geheime variabele. Beide opnieuw gedeployed vanaf een schone kopie van main met `vercel deploy --prod`, want een gewone herdeploy wordt overgeslagen door de Ignored Build Step (geen codewijziging).
+- [ ] **Testomleiding bevestigingsmail (2026-12-07, op vraag van Sam):** `FORMULIER_TEST_NAAR=steylvisuals96@gmail.com` in het websiteproject (Production). Zolang die staat, gaat de bevestiging aan de bezoeker naar dat adres, met "[Test, bevestiging voor <adres bezoeker>]" in het onderwerp, want Resend bezorgt zonder geverifieerd domein alleen bij de eigenaar van het account. Als afzender kan een gmail-adres niet (Resend verstuurt alleen vanaf een geverifieerd domein); die blijft `onboarding@resend.dev`. **Weghalen zodra `specified.be` geverifieerd is**, anders krijgen bezoekers nooit hun bevestiging.
 - [ ] **Mail bij formulieren in productie:** sinds 2026-12-07 staan `FORMULIER_AAN` (voorlopig steylvisuals96@gmail.com, de eigenaar van het Resend-account, want zonder geverifieerd domein bezorgt Resend alleen daar) en `FORMULIER_VAN` (`onboarding@resend.dev`) in het websiteproject, Production. Na de DNS-verificatie: `FORMULIER_AAN` naar Simon en `FORMULIER_VAN` naar een adres op `specified.be`. `RESEND_API_KEY` door Sam gezet op 2026-12-07 (Production, geheim). **Live getest 2026-12-07:** contactformulier geeft "Verstuurd", de melding komt aan bij steylvisuals96@gmail.com en de lead staat in het beheer. De bevestiging aan de bezoeker wordt door Resend geweigerd (422) tot `specified.be` geverifieerd is; dat geeft telkens een foutmelding per mail aan SteylVisuals. Testlead verwijderd (de sleutel in het oude CMS-project is geheim en niet meer uit te lezen; een nieuwe sleutel uit het Resend-account van SteylVisuals is nodig). Sinds 2026-12-07 komen aanvragen wel binnen als lead in het beheer, maar Simon krijgt nog geen mail en bezoekers geen bevestiging. Zonder geverifieerd domein bezorgt Resend alleen bij de eigenaar van het account; voor echte mail naar Simon moeten de DNS-records voor `specified.be` bij Cronos staan.
 - [ ] **Bullhorn-koppeling** (later): de REST API is betalend; eerst vragen naar de public/career-portal API. Velden `extern_bron`/`extern_id` liggen klaar.
 - [ ] **Opvolgsysteem** (later): herinneringen of een dagelijkse mail met wat vandaag opgevolgd moet worden, taken per lead. Basis (`opvolgen_op`, volgende stap, historiek) staat er.
@@ -594,7 +595,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-07 22:54_
+_Bijgewerkt: 2026-12-07 23:09_
 
 ### Nog niet op main
 
@@ -606,6 +607,7 @@ _Bijgewerkt: 2026-12-07 22:54_
 
 **2026-12-07**
 
+- website: Formulieren: keuzelijst in de huisstijl en keuze Anders bij Ik ben een (`345476f`)
 - website: Contactformulier: keuzelijst bedrijf of sollicitant in plaats van het veld bedrijf (`3252416`)
 - website: Formulieren: optionele toestemming voor nieuws en vacatures, bewaard op de lead (`0900055`)
 - website: Formuliermails in de huisstijl van Specified: HTML met logo en Bebas-koppen (`53eee5e`)

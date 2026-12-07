@@ -303,14 +303,18 @@ export async function POST(req: Request) {
 
   bewaarLead();
 
+  const testNaar = process.env.FORMULIER_TEST_NAAR?.trim();
   // De bevestiging mag het formulier niet laten mislukken: de aanvraag is binnen.
   after(async () => {
     try {
       await stuur(sleutel, {
         from: van,
-        to: [email],
+        // Zolang specified.be niet geverifieerd is bij Resend, bezorgt Resend alleen
+        // bij de eigenaar van het account. FORMULIER_TEST_NAAR stuurt de bevestiging
+        // dan daarheen, met het echte adres in het onderwerp. Weghalen na de verificatie.
+        to: [testNaar || email],
         reply_to: process.env.FORMULIER_ANTWOORD || "info@specified.be",
-        subject: m.onderwerp(soort),
+        subject: testNaar ? `[Test, bevestiging voor ${email}] ${m.onderwerp(soort)}` : m.onderwerp(soort),
         text: [
           m.dag,
           "",
