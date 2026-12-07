@@ -8,13 +8,14 @@ import { FASEN, SOORTEN, isSoort, opvolgStand, type Soort } from "@/lib/leads";
 
 export const metadata: Metadata = { title: "Leads" };
 
-type Params = { soort?: string; opvolgen?: string; q?: string; verwijderd?: string };
+type Params = { soort?: string; opvolgen?: string; q?: string; weergave?: string; verwijderd?: string };
 
 export default async function Leads({ searchParams }: { searchParams: Promise<Params> }) {
   await vereisBeheerder();
   const params = await searchParams;
   const soort: Soort = isSoort(params.soort) ? params.soort : "bedrijf";
   const alleenOpvolgen = params.opvolgen === "1";
+  const alsLijst = params.weergave === "lijst";
   const q = (params.q ?? "").trim().slice(0, 80);
   const sb = await supabaseServer();
 
@@ -55,10 +56,9 @@ export default async function Leads({ searchParams }: { searchParams: Promise<Pa
     const st = opvolgStand(l.opvolgenOp, l.fase);
     return st === "achterstallig" || st === "vandaag";
   });
-  const getoond = alleenOpvolgen ? opTeVolgen : alle;
   const nieuw = Object.fromEntries(tellers) as Record<Soort, number>;
   const href = (o: Partial<Record<keyof Params, string>>) => {
-    const p = new URLSearchParams({ soort, ...(q && { q }), ...(alleenOpvolgen && { opvolgen: "1" }), ...o });
+    const p = new URLSearchParams({ soort, ...(q && { q }), ...(alleenOpvolgen && { opvolgen: "1" }), ...(alsLijst && { weergave: "lijst" }), ...o });
     for (const [k, v] of [...p]) if (!v) p.delete(k);
     return `/leads?${p}`;
   };
@@ -68,7 +68,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<Pa
       <Paginakop
         titel="Leads"
         accent="en contacten"
-        uitleg="Aanvragen en sollicitaties van de website komen hier vanzelf binnen, naast de mail. Sleep een kaart naar een andere fase of kies de fase op de kaart."
+        uitleg="Volg aanvragen en sollicitaties op vanaf het eerste contact. Nieuwe aanvragen via de website verschijnen automatisch in Nieuw."
       >
         <Link href={`/leads/nieuw?soort=${soort}`} className="knop">
           Nieuwe lead
@@ -81,10 +81,10 @@ export default async function Leads({ searchParams }: { searchParams: Promise<Pa
         </p>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
+      <div className="lead-werkbalk flex flex-wrap items-center justify-between gap-4 mb-5">
         <nav className="segment" aria-label="Pipeline">
           {(Object.keys(SOORTEN) as Soort[]).map((s) => (
-            <Link key={s} href={`/leads?soort=${s}`} className="gap-1.5" aria-current={s === soort ? "page" : undefined}>
+            <Link key={s} href={href({ soort: s, q: "", opvolgen: "" })} className="gap-1.5" aria-current={s === soort ? "page" : undefined}>
               {SOORTEN[s]}
               {nieuw[s] > 0 && (
                 <span className="teller" data-toon="let-op" aria-label={`${nieuw[s]} nieuw`}>
@@ -94,21 +94,26 @@ export default async function Leads({ searchParams }: { searchParams: Promise<Pa
             </Link>
           ))}
         </nav>
-        <div className="flex flex-wrap items-center gap-3">
-          <form action="/leads" className="flex items-center gap-2" role="search">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <form action="/leads" className="w-full sm:w-56" role="search">
             <input type="hidden" name="soort" value={soort} />
             {alleenOpvolgen && <input type="hidden" name="opvolgen" value="1" />}
+            {alsLijst && <input type="hidden" name="weergave" value="lijst" />}
             <label htmlFor="lead-zoek" className="sr-only">
               Zoek op naam, bedrijf, e-mail of vacature
             </label>
-            <input id="lead-zoek" name="q" defaultValue={q} className="invoer min-w-[220px]" placeholder="Zoek op naam, bedrijf…" type="search" />
+            <input id="lead-zoek" name="q" defaultValue={q} className="invoer" placeholder={soort === "bedrijf" ? "Zoek bedrijfsleads…" : "Zoek kandidaten…"} type="search" />
           </form>
-          <Link href={href({ opvolgen: alleenOpvolgen ? "" : "1" })} className={`knop ${alleenOpvolgen ? "knop-limoen" : "knop-stil"}`} aria-pressed={alleenOpvolgen}>
+          <Link href={href({ opvolgen: alleenOpvolgen ? "" : "1" })} className={`knop ${alleenOpvolgen ? "knop-limoen" : "knop-stil"}`} aria-current={alleenOpvolgen ? "true" : undefined}>
             Op te volgen
             <span className="teller" data-toon={opTeVolgen.length ? "let-op" : undefined}>
               {opTeVolgen.length}
             </span>
           </Link>
+          <nav className="segment" aria-label="Weergave">
+            <Link href={href({ weergave: "" })} aria-current={!alsLijst ? "page" : undefined}>Bord</Link>
+            <Link href={href({ weergave: "lijst" })} aria-current={alsLijst ? "page" : undefined}>Lijst</Link>
+          </nav>
         </div>
       </div>
 
@@ -116,27 +121,23 @@ export default async function Leads({ searchParams }: { searchParams: Promise<Pa
         <p role="alert" className="paneel">
           De leads konden niet geladen worden. Vernieuw de pagina of probeer het later opnieuw.
         </p>
-      ) : !alle.length && !q ? (
-        <section className="paneel">
-          <h2 className="text-3xl mb-3">Nog geen {soort === "bedrijf" ? "bedrijfsleads" : "kandidaten"}</h2>
-          <p className="stil max-w-[65ch]">
-            {soort === "bedrijf"
-              ? "Zodra een bedrijf het contactformulier of een aanvraag voor een consultant invult, verschijnt het hier in de kolom Nieuw. Je kunt ook zelf een lead toevoegen, bijvoorbeeld na een telefoontje of beurs."
-              : "Zodra iemand solliciteert op de website, verschijnt de kandidaat hier met het cv. Je kunt ook zelf een kandidaat toevoegen."}
-          </p>
-        </section>
       ) : (
         <>
           {(q || alleenOpvolgen) && (
-            <p className="stil mb-4 text-sm">
-              {getoond.length} {getoond.length === 1 ? "lead" : "leads"} {alleenOpvolgen ? "om vandaag of eerder op te volgen" : ""}
-              {q ? ` voor “${q}”` : ""}.{" "}
-              <Link className="tekstknop" href={`/leads?soort=${soort}`}>
-                Alles tonen
-              </Link>
+            <p className="stil mb-3 text-sm">
+              {q ? `Zoekresultaten voor “${q}”.` : "Opvolging voor vandaag of eerder."}{" "}
+              <Link className="tekstknop" href={href({ q: "", opvolgen: "" })}>Alles tonen</Link>
             </p>
           )}
-          <LeadBord key={`${soort}-${q}-${alleenOpvolgen}`} soort={soort} fasen={FASEN[soort]} leads={getoond} />
+          <LeadBord
+            key={`${soort}-${q}-${alleenOpvolgen}`}
+            soort={soort}
+            fasen={FASEN[soort]}
+            leads={alle}
+            alsLijst={alsLijst}
+            alleenOpvolgen={alleenOpvolgen}
+            zoekt={Boolean(q)}
+          />
           {(data?.length ?? 0) === 500 && <p className="stil mt-4 text-sm">De 500 laatst gewijzigde leads worden getoond. Zoek om oudere te vinden.</p>}
         </>
       )}

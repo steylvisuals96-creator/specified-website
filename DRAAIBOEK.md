@@ -191,6 +191,7 @@ Menu Contacten > Leads (`/leads`), **alleen voor beheerders** (rol creator of be
 - **Contactformulier: bedrijf of sollicitant** (2026-12-07, wens Sam): het vrije veld "Bedrijf (optioneel)" is vervangen door een verplichte keuzelijst "Ik ben een": Bedrijf, Sollicitant of Anders (Engels: Company, Job seeker, Other; "Anders" sinds 2026-12-07 en gaat naar de pipeline van de bedrijven; namen aanpasbaar in de live editor, de waarde blijft de Nederlandse). Kiest iemand Sollicitant, dan komt het bericht als kandidaat in de pipeline van de kandidaten (bron Contact); anders als bedrijf. De keuze staat ook in de mail en bij de extra velden van de lead. Een bedrijfsnaam vraagt het contactformulier niet meer; de aanvraag consultant wel. Getest lokaal 2026-12-07.
 - **Kandidaten**: Nieuw, Screening, Gesprek, Voorgesteld aan klant, Geplaatst, Afgewezen. Gevoed door sollicitaties en open sollicitaties, met het cv.
 - **Bord**: kolom per fase met tellers. Zachte fasekleuren in licht en donker verbinden de kolomkop, teller en rand. Nieuw is olijf, screening en contact zijn leisteenblauw, gesprek is petrol, voorstel is zand, gewonnen of geplaatst is salie en verloren of afgewezen is gedempt roest. Verplaatsen door te slepen (muis) of met de keuzelijst op de kaart (toetsenbord en aanraakscherm, 44 px). De kaart verhuist meteen en springt terug als opslaan mislukt. Zoeken op naam, bedrijf, e-mail of vacature; knop "Op te volgen" toont wat vandaag of eerder opgevolgd moest worden. Teller in het menu: aantal leads in Nieuw. Leads staan ook in het zoekpalet (⌘K).
+- **Overzicht en lijst**: alle zes fases passen naast elkaar als het werkvlak minstens 1140 px breed is. Op een smaller scherm kan je horizontaal schuiven of wisselen naar Lijst, met de fases onder elkaar. Beide weergaven tonen aantallen voor open leads, opvolging voor vandaag en achterstallige opvolging, plus de geplande actie en datum op de kaart. Weergave, zoekterm en opvolgfilter staan in de URL. Ook lege fases blijven zichtbaar.
 - **Detail** (`/leads/[id]`): gegevens en ingevulde velden, cv downloaden, bericht, gegevens wijzigen, notities, en rechts opvolging (fase, eigenaar, opvolgen op, volgende stap), historiek en verwijderen. Fase wijzigen op de detailpagina controleert of iemand anders intussen iets wijzigde.
 - **Zelf toevoegen** (`/leads/nieuw`): na een telefoontje, beurs of doorverwijzing.
 - **Instroom van de website**: na de mail stuurt `app/api/formulier/route.ts` het formulier (multipart, cv als bestand) naar `beheer/app/api/leads`, beveiligd met `LEADS_GEHEIM` (minstens 32 tekens, gelijk in beide Vercel-projecten). Het beheer controleert alles opnieuw (ook de eerste bytes van het cv) en bewaart met de geheime Supabase-sleutel; de auteur wordt dan "Website". De proxy laat `/api/leads` en `/api/cron/leads` door zonder login.
@@ -597,16 +598,19 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-07 23:35_
+_Bijgewerkt: 2026-12-07 23:46_
 
 ### Nog niet op main
 
-Niets: alles staat op main.
+- branch `preview/audit-fixes-2`: 4 commit(s) voor op main
+- branch `preview/hero-beweging`: 1 commit(s) voor op main
+- branch `preview/streepjes-nav`: 1 commit(s) voor op main
 
 ### Op main
 
 **2026-12-07**
 
+- website: Bouw het SEO-dashboard uit met koppelingscontrole en handmatige rondes (`1a29cdb`)
 - website: Geef leadfasen zachte kleuren in het beheer (`7f45309`)
 - website: SEO-bot via Vercel AI Gateway: Parallel Search, tekst en cover zonder Apify en OpenAI (`d263b25`)
 - website: Formulier: bevestigingsmail tijdelijk omleiden met FORMULIER_TEST_NAAR (`223003b`)

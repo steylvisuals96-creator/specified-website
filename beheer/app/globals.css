@@ -1137,29 +1137,101 @@ h3,
   }
 }
 
-/* ── Leads: pipelinebord ──
-   Kolommen naast elkaar; past het niet, dan schuift het bord horizontaal, met een
-   vervagende rand alleen aan de kant waar nog kolommen staan (scroll-tijdlijn). */
+/* ── Leads: overzicht en pipeline ── */
+.bord-overzicht {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin-bottom: 16px;
+  overflow: hidden;
+  border: 1px solid var(--lijn);
+  border-radius: var(--r-paneel);
+  background: var(--lijn);
+}
+.bord-overzicht > div {
+  padding: 10px 12px;
+  background: var(--paneel-sterk);
+}
+.bord-overzicht dt {
+  color: var(--stil);
+  font-size: 12px;
+}
+.bord-overzicht dd {
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.bord-overzicht [data-toon="let-op"] dd,
+.bord-opvolging [data-toon="vandaag"] {
+  color: var(--let-op);
+}
+.bord-overzicht [data-toon="fout"] dd,
+.bord-opvolging [data-toon="achterstallig"] {
+  color: var(--alarm);
+}
+@media (min-width: 640px) {
+  .bord-overzicht {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
 .bord {
+  position: relative; /* Houd verborgen veldlabels binnen het scrollvlak. */
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(250px, 1fr);
+  grid-auto-columns: minmax(180px, 1fr);
   gap: 12px;
   overflow-x: auto;
   padding-bottom: 8px;
   overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
 }
-@supports (animation-timeline: scroll()) {
-  .bord {
-    animation: bord-rand linear both;
-    animation-timeline: scroll(self inline);
-  }
-  @keyframes bord-rand {
-    0% { mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
-    10%, 90% { mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent); }
-    100% { mask-image: linear-gradient(to right, transparent, #000 40px); }
-  }
+.bord[data-lijst] {
+  grid-auto-flow: row;
+  grid-template-columns: minmax(0, 1fr);
+}
+.bord-kolomkop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 3px 10px;
+}
+.bord:not([data-lijst]) .bord-kolomkop {
+  min-height: 46px;
+}
+.bord-kolomkop .etiket {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.bord-kolomkop .teller {
+  flex: none;
+}
+.bord-kaarten {
+  display: grid;
+  gap: 8px;
+}
+.bord-leeg {
+  display: grid;
+  min-height: 74px;
+  place-items: center;
+  font-size: 12px;
+  color: var(--stil);
+}
+.bord[data-lijst] .bord-leeg {
+  min-height: 30px;
+  justify-items: start;
+  padding-inline: 3px;
+}
+.bord-opvolging {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--lijn);
+  color: var(--stil);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.bord-opvolging time {
+  font-weight: 600;
 }
 .bord-kolom {
   --fase-inkt: var(--stil);
@@ -1227,8 +1299,10 @@ h3,
 }
 .bord-fase {
   min-height: 32px;
-  max-width: 100%;
-  padding: 0 26px 0 10px;
+  min-width: 0;
+  width: 100%;
+  max-width: 20rem;
+  padding: 0 24px 0 8px;
   border-radius: 999px;
   border: 1px solid var(--glasrand);
   background: var(--veld) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%2375746a' stroke-width='1.5'%3E%3Cpath d='m1 1 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 10px center;
@@ -1242,7 +1316,8 @@ h3,
   outline-offset: 2px;
 }
 @media (pointer: coarse) {
-  .bord-fase {
+  .bord-fase,
+  .lead-werkbalk .segment > * {
     min-height: 44px;
   }
 }
