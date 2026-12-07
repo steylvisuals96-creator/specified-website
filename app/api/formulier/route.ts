@@ -62,10 +62,11 @@ const M = {
  *    vanaf het domein van Specified laten versturen.
  *
  * Daarnaast gaat een kopie naar het beheer, dat er een lead van maakt in de
- * pipeline (sinds 2026-12-06; daarvoor werd niets opgeslagen). De mail blijft
- * de hoofdzaak: een formulier geldt pas als verstuurd als Resend de melding
- * aanvaard heeft, en lukt het doorsturen niet, dan krijgt de bezoeker toch
- * "verstuurd" en volgt een foutmelding naar SteylVisuals (lib/foutmelding).
+ * pipeline (sinds 2026-12-06; daarvoor werd niets opgeslagen). Een formulier
+ * geldt als verstuurd zodra het op minstens één plek binnen is: Resend aanvaardt
+ * de melding (de lead volgt dan na het antwoord), of, als de mail niet vertrekt
+ * of niet ingesteld is, het beheer bewaart de lead meteen (sinds 2026-12-07).
+ * Wat mislukt, gaat als foutmelding naar SteylVisuals (lib/foutmelding).
  *
  * Nodig in Vercel: RESEND_API_KEY, FORMULIER_AAN en FORMULIER_VAN (een adres
  * op een in Resend geverifieerd domein; zonder dat bezorgt Resend alleen bij
@@ -213,11 +214,26 @@ export async function POST(req: Request) {
   const vacature = eenRegel(String(data.get("vacature") ?? "")).slice(0, 200);
   const pagina = eenRegel(String(data.get("pagina") ?? "")).slice(0, 200);
 
+  const naarBeheer = () => stuurNaarBeheer({ soort, taal, velden: ingevuld, vacature, pagina, cv });
+  /**
+   * Als de mail niet vertrekt: de lead meteen bewaren. Lukt dat, dan is de
+   * aanvraag toch binnen (in het beheer) en hoeft de bezoeker niets opnieuw te doen.
+   */
+  const bewaarLeadNu = async (reden: unknown): Promise<boolean> => {
+    after(() => meldFout(reden, { bron: "route", route: "/api/formulier", methode: "POST" }));
+    try {
+      return await naarBeheer();
+    } catch (err) {
+      after(() => meldFout(err, { bron: "lead-doorsturen", route: "/api/formulier", methode: "POST" }));
+      return false;
+    }
+  };
+
   // Kopie naar de pipeline in het beheer, na het antwoord aan de bezoeker.
   const bewaarLead = () =>
     after(async () => {
       try {
-        await stuurNaarBeheer({ soort, taal, velden: ingevuld, vacature, pagina, cv });
+        await naarBeheer();
       } catch (err) {
         await meldFout(err, { bron: "lead-doorsturen", route: "/api/formulier", methode: "POST" });
       }
@@ -233,7 +249,8 @@ export async function POST(req: Request) {
       bewaarLead();
       return NextResponse.json({ ok: true, test: true });
     }
-    after(() => meldFout(new Error("Formulier ontvangen, maar RESEND_API_KEY of FORMULIER_AAN ontbreekt"), { bron: "route", route: "/api/formulier", methode: "POST" }));
+    const reden = new Error("Formulier ontvangen, maar RESEND_API_KEY of FORMULIER_AAN ontbreekt; niet gemaild");
+    if (await bewaarLeadNu(reden)) return NextResponse.json({ ok: true });
     return fout(m.nietIngesteld, 503);
   }
 
@@ -264,7 +281,7 @@ export async function POST(req: Request) {
         : {}),
     });
   } catch (err) {
-    after(() => meldFout(err, { bron: "route", route: "/api/formulier", methode: "POST" }));
+    if (await bewaarLeadNu(err)) return NextResponse.json({ ok: true });
     return fout(m.mislukt, 502);
   }
 

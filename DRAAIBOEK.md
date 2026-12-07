@@ -79,7 +79,7 @@ Verder beeldwerk:
 
 ### Formulieren (2026-11-12)
 
-Vier formulieren uit één beschrijving (`lib/formulieren.ts`): sollicitatie bij een vacature, open sollicitatie, contact en aanvraag consultant. `components/Formulier.tsx` tekent ze, `app/api/formulier/route.ts` controleert opnieuw en mailt via Resend: een melding naar Specified (cv als bijlage, antwoorden gaat naar de bezoeker) en een bevestiging naar de bezoeker. Er wordt niets opgeslagen. Beveiliging: alleen eigen origin (de Origin-header is verplicht, sinds 2026-11-24), verborgen valkuilveld, minimale invultijd, 5 per 10 minuten per IP (per server), cv alleen pdf of Word tot 4 MB en sinds 2026-11-24 ook gecontroleerd op de eerste bytes van het bestand. **Sinds 2026-12-07 gaat er na de mail ook een kopie naar het beheer** (`lib/leads-doorsturen.ts` naar `beheer/app/api/leads`), dat er een lead van maakt in de pipeline; zie deel 4, Leads en contacten. Daarvoor werd niets opgeslagen. Lukt het doorsturen niet, dan krijgt de bezoeker toch "verstuurd" (de mail is al weg) en gaat er een foutmelding naar SteylVisuals. De bevestiging aan de bezoeker bevat sinds 2026-11-24 alleen vaste tekst ("Hallo," en de bedanktekst), niet meer de ingevulde naam of de vacature.
+Vier formulieren uit één beschrijving (`lib/formulieren.ts`): sollicitatie bij een vacature, open sollicitatie, contact en aanvraag consultant. `components/Formulier.tsx` tekent ze, `app/api/formulier/route.ts` controleert opnieuw en mailt via Resend: een melding naar Specified (cv als bijlage, antwoorden gaat naar de bezoeker) en een bevestiging naar de bezoeker. Er wordt niets opgeslagen. Beveiliging: alleen eigen origin (de Origin-header is verplicht, sinds 2026-11-24), verborgen valkuilveld, minimale invultijd, 5 per 10 minuten per IP (per server), cv alleen pdf of Word tot 4 MB en sinds 2026-11-24 ook gecontroleerd op de eerste bytes van het bestand. **Sinds 2026-12-07 gaat er na de mail ook een kopie naar het beheer** (`lib/leads-doorsturen.ts` naar `beheer/app/api/leads`), dat er een lead van maakt in de pipeline; zie deel 4, Leads en contacten. Daarvoor werd niets opgeslagen. Lukt het doorsturen niet, dan krijgt de bezoeker toch "verstuurd" (de mail is al weg) en gaat er een foutmelding naar SteylVisuals. **Sinds 2026-12-07 ook omgekeerd:** vertrekt de mail niet (Resend weigert of is niet ingesteld), dan bewaart het beheer de lead meteen en krijgt de bezoeker toch "verstuurd"; alleen als ook dat mislukt, ziet hij de foutmelding met het e-mailadres. Getest lokaal met een ongeldige Resend-sleutel. De bevestiging aan de bezoeker bevat sinds 2026-11-24 alleen vaste tekst ("Hallo," en de bedanktekst), niet meer de ingevulde naam of de vacature.
 
 Het LinkedIn-veld aanvaardt ook een adres zonder `https://` (de server vult het aan, sinds 2026-11-30); de browser blokkeert de sollicitatie daar niet meer op.
 
@@ -420,7 +420,7 @@ Rechtstreeks in `public.blog` gezet als **concept** (adres `engineering-consulta
 - [ ] **Privacyverklaring van de website aanpassen vóór het aanzetten:** dat formulieren en cv's bewaard worden in het beheer (Supabase in de EU, R2), waarom, wie erbij kan, en hoe lang. Blokkeert het aanzetten in productie.
 - [ ] **Bewaartermijn kandidaten bevestigen:** nu 24 maanden na de laatste activiteit (`BEWAAR_KANDIDATEN_MAANDEN`). Specified beslist (juridische keuze); bedrijfsleads hebben nog geen automatische termijn.
 - [x] **Aangezet in productie (2026-12-07, op vraag van Sam):** `LEADS_GEHEIM` staat in `specified-website` en `specified-beheer`, alleen Production, als geheime variabele. Beide opnieuw gedeployed vanaf een schone kopie van main met `vercel deploy --prod`, want een gewone herdeploy wordt overgeslagen door de Ignored Build Step (geen codewijziging).
-- [ ] **Formulieren werken in productie nog niet:** `RESEND_API_KEY`, `FORMULIER_AAN` en `FORMULIER_VAN` ontbreken in het websiteproject, dus het contactformulier geeft "Versturen lukt nu niet" (getest 2026-12-07). Een lead wordt pas bewaard nadat de mail vertrokken is, dus de pipeline blijft leeg tot Resend ingesteld is (domein `specified.be` verifiëren, zie DNS bij Cronos).
+- [ ] **Mail bij formulieren in productie:** `RESEND_API_KEY`, `FORMULIER_AAN` en `FORMULIER_VAN` ontbreken nog in het websiteproject (de sleutel in het oude CMS-project is geheim en niet meer uit te lezen; een nieuwe sleutel uit het Resend-account van SteylVisuals is nodig). Sinds 2026-12-07 komen aanvragen wel binnen als lead in het beheer, maar Simon krijgt nog geen mail en bezoekers geen bevestiging. Zonder geverifieerd domein bezorgt Resend alleen bij de eigenaar van het account; voor echte mail naar Simon moeten de DNS-records voor `specified.be` bij Cronos staan.
 - [ ] **Bullhorn-koppeling** (later): de REST API is betalend; eerst vragen naar de public/career-portal API. Velden `extern_bron`/`extern_id` liggen klaar.
 - [ ] **Opvolgsysteem** (later): herinneringen of een dagelijkse mail met wat vandaag opgevolgd moet worden, taken per lead. Basis (`opvolgen_op`, volgende stap, historiek) staat er.
 - [ ] Wie met de rol redacteur werkt, ziet geen leads. Als Specified dat anders wil: policies in de migratie aanpassen.
@@ -586,7 +586,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-07 21:54_
+_Bijgewerkt: 2026-12-07 21:57_
 
 ### Nog niet op main
 
@@ -598,6 +598,7 @@ _Bijgewerkt: 2026-12-07 21:54_
 
 **2026-12-07**
 
+- website: Draaiboek: LEADS_GEHEIM in productie, formulieren wachten op Resend (`d007a5e`)
 - website: Draaiboek: conceptartikel engineering consultant worden in België (`c496b87`)
 - website: Leads: eigenaar blijft bewaard als een beheerder het creator-profiel niet ziet (`b1b2ad1`)
 - website: SEO: zoektermen in koppen, WebSite-, Service- en ItemList-gegevens (`809d69a`)
