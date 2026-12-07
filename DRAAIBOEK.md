@@ -419,7 +419,8 @@ Rechtstreeks in `public.blog` gezet als **concept** (adres `engineering-consulta
 - [ ] **Akkoord van Specified.** De invullijst zei "alleen in mijn mail, geen overzicht in het beheer". Sam besliste nu anders; Simon en Tom moeten dat weten en goedkeuren voor het in productie aangaat.
 - [ ] **Privacyverklaring van de website aanpassen vóór het aanzetten:** dat formulieren en cv's bewaard worden in het beheer (Supabase in de EU, R2), waarom, wie erbij kan, en hoe lang. Blokkeert het aanzetten in productie.
 - [ ] **Bewaartermijn kandidaten bevestigen:** nu 24 maanden na de laatste activiteit (`BEWAAR_KANDIDATEN_MAANDEN`). Specified beslist (juridische keuze); bedrijfsleads hebben nog geen automatische termijn.
-- [ ] **Aanzetten in productie:** `LEADS_GEHEIM` (zelfde willekeurige waarde, minstens 32 tekens) in de Vercel-projecten `specified-website` en `specified-beheer` zetten en beide opnieuw deployen. Zonder die variabele wordt er niets bewaard en werkt alles zoals voorheen (alleen mail).
+- [x] **Aangezet in productie (2026-12-07, op vraag van Sam):** `LEADS_GEHEIM` staat in `specified-website` en `specified-beheer`, alleen Production, als geheime variabele. Beide opnieuw gedeployed vanaf een schone kopie van main met `vercel deploy --prod`, want een gewone herdeploy wordt overgeslagen door de Ignored Build Step (geen codewijziging).
+- [ ] **Formulieren werken in productie nog niet:** `RESEND_API_KEY`, `FORMULIER_AAN` en `FORMULIER_VAN` ontbreken in het websiteproject, dus het contactformulier geeft "Versturen lukt nu niet" (getest 2026-12-07). Een lead wordt pas bewaard nadat de mail vertrokken is, dus de pipeline blijft leeg tot Resend ingesteld is (domein `specified.be` verifiëren, zie DNS bij Cronos).
 - [ ] **Bullhorn-koppeling** (later): de REST API is betalend; eerst vragen naar de public/career-portal API. Velden `extern_bron`/`extern_id` liggen klaar.
 - [ ] **Opvolgsysteem** (later): herinneringen of een dagelijkse mail met wat vandaag opgevolgd moet worden, taken per lead. Basis (`opvolgen_op`, volgende stap, historiek) staat er.
 - [ ] Wie met de rol redacteur werkt, ziet geen leads. Als Specified dat anders wil: policies in de migratie aanpassen.
@@ -585,7 +586,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-07 21:47_
+_Bijgewerkt: 2026-12-07 21:54_
 
 ### Nog niet op main
 
@@ -597,6 +598,7 @@ _Bijgewerkt: 2026-12-07 21:47_
 
 **2026-12-07**
 
+- website: Draaiboek: conceptartikel engineering consultant worden in België (`c496b87`)
 - website: Leads: eigenaar blijft bewaard als een beheerder het creator-profiel niet ziet (`b1b2ad1`)
 - website: SEO: zoektermen in koppen, WebSite-, Service- en ItemList-gegevens (`809d69a`)
 - website: Leads en contacten: pipeline voor bedrijven en kandidaten in het beheer (`a44fdcd`)
