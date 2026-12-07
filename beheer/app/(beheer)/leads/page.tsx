@@ -77,7 +77,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<Pa
 
       {params.verwijderd && (
         <p role="status" className="paneel mb-6 text-[var(--accent)]">
-          De lead is verwijderd, met notities en cv.
+          De lead en het contactdossier zijn verwijderd.
         </p>
       )}
 

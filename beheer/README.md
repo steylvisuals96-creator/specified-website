@@ -88,3 +88,16 @@ Migratie `20261126_03_revisies.sql` is op 2026-11-26 uitgevoerd op productie. Ni
 Gelijktijdig gewijzigde opvolging overschrijft niets: de update controleert het vorige wijzigingsmoment en vraagt bij een conflict om de pagina te vernieuwen.
 
 Testen: `bash scripts/test-revisies.sh` vanuit `beheer/` (Node, PostgreSQL en Python 3). De test maakt een eigen tijdelijke lokale database, simuleert de bestaande Supabase-authfuncties en ruimt die database daarna op. Testdata gaat nooit naar productie. Daarnaast: `npm run typecheck` en `npm run build`.
+
+## Contactdossiers en Outlook
+
+Na migratie `20261208_02_lead_dossier.sql` kunnen beheerders met tweestapsverificatie contactmomenten en privébijlagen toevoegen. Bijlagen (maximaal 4 MB per bestand) gaan onder `lead-bijlage/` naar de bestaande privé-R2-bucket. Bij wissen verdwijnt de downloadlink meteen. De bestaande leadcron ruimt bestanden op via een databasewachtrij, ook na wissen door de bewaartermijn. Stopt een upload halverwege, dan ruimt de cron de onafgewerkte registratie en het eventuele bestand op. WhatsApp kan per lead aan. De knop opent een gesprek in WhatsApp, terwijl je een contactmoment desgewenst handmatig registreert.
+
+Voor automatische weergave van Outlook-mails moet een Microsoft 365-beheerder in de eigen Entra-tenant een app met één tenant registreren:
+
+1. Kies het platform **Web** en gebruik als redirect-URI het vaste beheeradres gevolgd door `/leads/outlook/terug`. Dat adres moet gelijk zijn aan `NEXT_PUBLIC_BEHEER_URL` met dit pad erachter.
+2. Geef gedelegeerde toestemmingen `User.Read` en `Mail.Read`. De toepassing vraagt ook `offline_access` voor de koppeling. Gebruik geen toepassingsrechten of `Mail.Send`.
+3. Configureer `OUTLOOK_TENANT_ID`, `OUTLOOK_CLIENT_ID`, `OUTLOOK_CLIENT_SECRET`, `OUTLOOK_TOKEN_SLEUTEL` en `OUTLOOK_MAILBOXEN` in Vercel, alleen Production. Zet de exacte zakelijke adressen van Simon en Tom in `OUTLOOK_MAILBOXEN`, gescheiden door komma's. Genereer de vaste tokenencryptiesleutel met `openssl rand -base64 32`. Nieuwe encryptiesleutel betekent opnieuw verbinden.
+4. Simon en Tom verbinden elk hun eigen mailbox onder **Leads > Outlook instellen**, vanuit een beheeraccount met hetzelfde zakelijke e-mailadres en tweestapsverificatie. Afhankelijk van de tenantinstellingen moet hun IT-beheerder toestemming verlenen.
+
+Automatische weergave zoekt live naar recente inkomende en uitgaande mails waarin het exacte e-mailadres van de lead rechtstreeks voorkomt. Berichten blijven in Outlook. Gewiste leads worden niet meer opgezocht. Bij loskoppelen wordt de versleutelde ververssleutel uit Specified verwijderd. Een beheerder kan ook gericht een contactmoment registreren of een geëxporteerde .eml als privébijlage toevoegen. De boodschap wordt alleen als platte tekst getoond. Originele Outlook-bijlagen blijven in Outlook tot iemand ze zelf aan het dossier toevoegt.

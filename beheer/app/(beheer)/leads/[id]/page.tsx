@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import LeadDossier from "@/components/LeadDossier";
 import Paginakop from "@/components/Paginakop";
 import VerwijderKnop from "@/components/VerwijderKnop";
 import { LeadGegevens, LeadNotitie, LeadOpvolgen } from "@/components/LeadFormulieren";
 import { trekToestemmingIn, verwijderLead } from "@/lib/acties/leads";
 import { vereisBeheerder } from "@/lib/sessie";
-import { supabaseServer } from "@/lib/supabase/server";
+import { outlookInstellingen } from "@/lib/outlook";
+import { outlookAdres } from "@/lib/outlook-bericht";
+import { whatsappLink } from "@/lib/lead-dossier";
+import { r2Ingesteld } from "@/lib/r2";
+import { adminIngesteld, supabaseServer } from "@/lib/supabase/server";
 import { uuidOfNull } from "@/lib/formulier";
 import { BEWAAR_KANDIDATEN_MAANDEN, BRONNEN, faseLabel, faseToon, isSoort, korteDatum, leadDatum, opvolgStand } from "@/lib/leads";
 
@@ -26,16 +31,21 @@ export default async function Lead({ params, searchParams }: { params: Promise<{
   if (!id) notFound();
   const { fout } = await searchParams;
   const sb = await supabaseServer();
-  const [{ data: l, error }, { data: notities }, { data: historiek }, { data: profielen }] = await Promise.all([
+  const [{ data: l, error }, { data: notities }, { data: historiek }, { data: profielen }, contacten, bijlagen] = await Promise.all([
     sb.from("leads").select("*").eq("id", id).maybeSingle(),
     sb.from("lead_notities").select("id, auteur_naam, tekst, aangemaakt").eq("lead_id", id).order("aangemaakt", { ascending: false }).limit(300),
     sb.from("lead_activiteiten").select("id, auteur_naam, actie, van, naar, aangemaakt").eq("lead_id", id).order("aangemaakt", { ascending: false }).limit(300),
     sb.from("profielen").select("id, naam, rol").in("rol", ["creator", "beheerder"]).order("naam"),
+    sessie.tweestapAan ? sb.from("lead_contactmomenten").select("id, kanaal, richting, onderwerp, tekst, op, auteur_naam")
+      .eq("lead_id", id).order("op", { ascending: false }).order("aangemaakt", { ascending: false }).limit(200) : null,
+    sessie.tweestapAan ? sb.from("lead_bijlagen").select("id, naam, bytes, auteur_naam, aangemaakt")
+      .eq("lead_id", id).order("aangemaakt", { ascending: false }).limit(200) : null,
   ]);
   if (error) return <p role="alert" className="paneel">De lead kon niet geladen worden. Vernieuw de pagina of probeer het later opnieuw.</p>;
   if (!l || !isSoort(l.soort)) notFound();
   const personen = (profielen ?? []).map((p) => ({ id: p.id as string, naam: (p.naam as string) || "Teamlid" }));
   const st = opvolgStand(l.opvolgen_op, l.fase);
+  const whatsapp = whatsappLink(l.telefoon);
   const extra = Object.entries((l.velden ?? {}) as Record<string, string>);
 
   return (
@@ -51,7 +61,14 @@ export default async function Lead({ params, searchParams }: { params: Promise<{
             Bel
           </a>
         )}
+        {whatsapp && l.whatsapp_toestaan && <a className="knop knop-stil" href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a>}
       </Paginakop>
+
+      <nav className="flex flex-wrap gap-4 mb-5 text-sm" aria-label="Contactfiche">
+        <a className="tekstknop" href="#contactverkeer">Contactverkeer</a>
+        <a className="tekstknop" href="#bijlagen">Bijlagen</a>
+        <a className="tekstknop" href="#notities">Notities</a>
+      </nav>
 
       {fout && (
         <p role="alert" className="paneel mb-6 veld-fout">
@@ -59,7 +76,11 @@ export default async function Lead({ params, searchParams }: { params: Promise<{
             ? "Het cv kon niet verwijderd worden uit de opslag, dus de lead blijft staan. Probeer het later opnieuw."
             : fout === "toestemming"
               ? "Intrekken lukte niet. Probeer het opnieuw."
-              : "Verwijderen lukte niet. Probeer het opnieuw."}
+              : fout === "dossier"
+                ? "Dit item kon niet worden verwijderd. Vernieuw de fiche en probeer het opnieuw."
+                : fout === "whatsapp"
+                  ? "De WhatsApp-instelling kon niet worden opgeslagen."
+                  : "Verwijderen lukte niet. Probeer het opnieuw."}
         </p>
       )}
 
@@ -101,11 +122,6 @@ export default async function Lead({ params, searchParams }: { params: Promise<{
                   </div>
                 ))}
             </dl>
-            {l.cv_sleutel && (
-              <a href={`/leads/${id}/cv`} className="knop knop-stil mt-6">
-                Cv downloaden{l.cv_naam ? ` (${l.cv_naam})` : ""}
-              </a>
-            )}
             {l.bericht && (
               <div className="mt-6 pt-5 border-t border-[var(--lijn)]">
                 <h2 className="etiket mb-2">Bericht</h2>
@@ -118,7 +134,21 @@ export default async function Lead({ params, searchParams }: { params: Promise<{
             </details>
           </section>
 
-          <section className="paneel">
+          <LeadDossier
+            id={id}
+            naam={sessie.naam}
+            email={outlookAdres(l.email)}
+            outlook={Boolean(outlookInstellingen())}
+            toegang={sessie.tweestapAan}
+            whatsappBeschikbaar={Boolean(whatsapp)}
+            whatsappActief={Boolean(l.whatsapp_toestaan)}
+            upload={r2Ingesteld() && adminIngesteld() && bijlagen?.data != null}
+            contacten={contacten?.data ?? null}
+            bijlagen={bijlagen?.data ?? null}
+            cv={l.cv_sleutel ? l.cv_naam ?? "" : null}
+          />
+
+          <section id="notities" className="paneel scroll-mt-6">
             <h2 className="text-3xl mb-5">Notities</h2>
             {!notities?.length ? (
               <p className="stil">Nog geen notities. Noteer hier telefoontjes, afspraken en wat er beslist is, zodat iedereen mee is.</p>
@@ -187,10 +217,10 @@ export default async function Lead({ params, searchParams }: { params: Promise<{
             <h2 className="etiket mb-3">Privacy</h2>
             <p className="stil text-sm mb-4">
               {l.soort === "kandidaat"
-                ? `Kandidaten worden ${BEWAAR_KANDIDATEN_MAANDEN} maanden na de laatste activiteit automatisch verwijderd, met hun cv.`
+                ? `Kandidaten worden ${BEWAAR_KANDIDATEN_MAANDEN} maanden na de laatste activiteit automatisch verwijderd, met hun cv, bijlagen en handmatig geregistreerd contactverkeer.`
                 : "Vraagt iemand om zijn gegevens te wissen, verwijder dan de lead."}
             </p>
-            <VerwijderKnop actie={verwijderLead} id={id} wat={`${l.naam}, met alle notities${l.cv_sleutel ? " en het cv" : ""}`} label="Lead verwijderen" />
+            <VerwijderKnop actie={verwijderLead} id={id} wat={`${l.naam}, met notities, geregistreerd contactverkeer, bijlagen en eventuele cv’s`} label="Lead verwijderen" />
           </section>
         </aside>
       </div>

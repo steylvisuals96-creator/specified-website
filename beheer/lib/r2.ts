@@ -47,7 +47,8 @@ export async function ondertekendeLink(sleutel: string, seconden = 3600, downloa
   const url = new URL(adres(sleutel));
   url.searchParams.set("X-Amz-Expires", String(seconden));
   if (downloadNaam) {
-    url.searchParams.set("response-content-disposition", `attachment; filename*=UTF-8''${encodeURIComponent(downloadNaam)}`);
+    const naam = encodeURIComponent(downloadNaam).replace(/['()*]/g, (c) => `%${c.charCodeAt(0).toString(16)}`);
+    url.searchParams.set("response-content-disposition", `attachment; filename*=UTF-8''${naam}`);
     url.searchParams.set("response-cache-control", "private, no-store");
   }
   const ondertekend = await r2().sign(url.toString(), { method: "GET", aws: { signQuery: true } });

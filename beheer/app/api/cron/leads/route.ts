@@ -39,7 +39,33 @@ export async function GET(req: Request) {
     const { error: weg } = await sb.from("leads").delete().eq("id", lead.id);
     if (!weg) verwijderd++;
   }
-  return Response.json({ status: "klaar", verwijderd }, { headers: { "Cache-Control": "no-store" } });
+  const tot = new Date();
+  const onaf = new Date(tot.getTime() - 60 * 60 * 1000).toISOString();
+  const { error: tijd } = await sb.from("lead_bijlagen").delete().eq("klaar", false).lt("aangemaakt", onaf);
+  const { data: opruimen, error: lees } = await sb.from("lead_bijlagen_opruimen")
+    .select("sleutel").lte("vanaf", tot.toISOString()).order("vanaf").limit(100);
+  if (tijd || lees || (opruimen?.length && !r2Ingesteld())) {
+    return Response.json({ status: "bijlagenopruiming mislukt", verwijderd }, { status: 500 });
+  }
+
+  let bijlagenVerwijderd = 0;
+  let bijlagenMislukt = 0;
+  // De wachtrij blijft bestaan na het verwijderen van een lead. Een fout is veilig opnieuw te proberen.
+  if (opruimen?.length) {
+    const signaal = AbortSignal.timeout(12_000);
+    for (const bestand of opruimen) {
+      if (signaal.aborted) break;
+      try {
+        await verwijderBestand(bestand.sleutel, signaal);
+        const { error: weg } = await sb.from("lead_bijlagen_opruimen").delete().eq("sleutel", bestand.sleutel);
+        if (weg) bijlagenMislukt++;
+        else bijlagenVerwijderd++;
+      } catch {
+        bijlagenMislukt++;
+      }
+    }
+  }
+  return Response.json({ status: "klaar", verwijderd, bijlagenVerwijderd, bijlagenMislukt }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export function HEAD() {

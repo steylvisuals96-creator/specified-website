@@ -193,6 +193,7 @@ Menu Contacten > Leads (`/leads`), **alleen voor beheerders** (rol creator of be
 - **Bord**: kolom per fase met tellers. Zachte fasekleuren in licht en donker verbinden de kolomkop, teller en rand. Nieuw is olijf, screening en contact zijn leisteenblauw, gesprek is petrol, voorstel is zand, gewonnen of geplaatst is salie en verloren of afgewezen is gedempt roest. Verplaatsen door te slepen (muis) of met de keuzelijst op de kaart (toetsenbord en aanraakscherm, 44 px). De kaart verhuist meteen en springt terug als opslaan mislukt. Zoeken op naam, bedrijf, e-mail of vacature; knop "Op te volgen" toont wat vandaag of eerder opgevolgd moest worden. Teller in het menu: aantal leads in Nieuw. Leads staan ook in het zoekpalet (⌘K).
 - **Overzicht en lijst**: alle zes fases passen naast elkaar als het werkvlak minstens 1140 px breed is. Op een smaller scherm kan je horizontaal schuiven of wisselen naar Lijst, met de fases onder elkaar. Beide weergaven tonen aantallen voor open leads, opvolging voor vandaag en achterstallige opvolging, plus de geplande actie en datum op de kaart. Weergave, zoekterm en opvolgfilter staan in de URL. Ook lege fases blijven zichtbaar.
 - **Detail** (`/leads/[id]`): gegevens en ingevulde velden, cv downloaden, bericht, gegevens wijzigen, notities, en rechts opvolging (fase, eigenaar, opvolgen op, volgende stap), historiek en verwijderen. Fase wijzigen op de detailpagina controleert of iemand anders intussen iets wijzigde.
+- **Contactfiche (2026-12-08)**: privébijlagen tot 4 MB, geregistreerd contactverkeer met kanaal, datum, richting en auteur, en optionele WhatsApp-knop per lead. Cv en extra bestanden staan samen bij Bijlagen. Extra bestanden gaan naar R2, zichtbaar voor beheerders met tweestapsverificatie, met een downloadlink van één minuut. De leadcron ruimt verwijderde en onafgewerkte bestanden op. Outlook kan na configuratie recente ontvangen en verzonden mails met het exacte leadadres tonen vanuit de zakelijke mailboxen die Simon en Tom zelf verbinden. Handmatig koppelen kan via een contactmoment of een .eml-bestand. Zie `beheer/README.md`. Migratie `20261208_02_lead_dossier.sql` op productie toegepast en gecontroleerd op 2026-12-08.
 - **Zelf toevoegen** (`/leads/nieuw`): na een telefoontje, beurs of doorverwijzing.
 - **Instroom van de website**: na de mail stuurt `app/api/formulier/route.ts` het formulier (multipart, cv als bestand) naar `beheer/app/api/leads`, beveiligd met `LEADS_GEHEIM` (minstens 32 tekens, gelijk in beide Vercel-projecten). Het beheer controleert alles opnieuw (ook de eerste bytes van het cv) en bewaart met de geheime Supabase-sleutel; de auteur wordt dan "Website". De proxy laat `/api/leads` en `/api/cron/leads` door zonder login.
 - **Cv's in R2** onder `cv/<lead-id>/`, met `private, no-store`, nooit in de tabel `media` (dus niet bereikbaar via `/m/`). Downloaden via `/leads/[id]/cv`: alleen ingelogde beheerder, ondertekende link van 60 seconden als bijlage. Verwijderen van een lead verwijdert eerst het cv; lukt dat niet, dan blijft de lead staan.
@@ -436,6 +437,7 @@ Rechtstreeks in `public.blog` gezet als **concept** (adres `engineering-consulta
 - [x] **Aangezet in productie (2026-12-07, op vraag van Sam):** `LEADS_GEHEIM` staat in `specified-website` en `specified-beheer`, alleen Production, als geheime variabele. Beide opnieuw gedeployed vanaf een schone kopie van main met `vercel deploy --prod`, want een gewone herdeploy wordt overgeslagen door de Ignored Build Step (geen codewijziging).
 - [ ] **Testomleiding bevestigingsmail (2026-12-07, op vraag van Sam):** `FORMULIER_TEST_NAAR=steylvisuals96@gmail.com` in het websiteproject (Production). Zolang die staat, gaat de bevestiging aan de bezoeker naar dat adres, met "[Test, bevestiging voor <adres bezoeker>]" in het onderwerp, want Resend bezorgt zonder geverifieerd domein alleen bij de eigenaar van het account. Als afzender kan een gmail-adres niet (Resend verstuurt alleen vanaf een geverifieerd domein); die blijft `onboarding@resend.dev`. **Weghalen zodra `specified.be` geverifieerd is**, anders krijgen bezoekers nooit hun bevestiging.
 - [ ] **Mail bij formulieren in productie:** sinds 2026-12-07 staan `FORMULIER_AAN` (voorlopig steylvisuals96@gmail.com, de eigenaar van het Resend-account, want zonder geverifieerd domein bezorgt Resend alleen daar) en `FORMULIER_VAN` (`onboarding@resend.dev`) in het websiteproject, Production. Na de DNS-verificatie: `FORMULIER_AAN` naar Simon en `FORMULIER_VAN` naar een adres op `specified.be`. `RESEND_API_KEY` door Sam gezet op 2026-12-07 (Production, geheim). **Live getest 2026-12-07:** contactformulier geeft "Verstuurd", de melding komt aan bij steylvisuals96@gmail.com en de lead staat in het beheer. De bevestiging aan de bezoeker wordt door Resend geweigerd (422) tot `specified.be` geverifieerd is; dat geeft telkens een foutmelding per mail aan SteylVisuals. Testlead verwijderd (de sleutel in het oude CMS-project is geheim en niet meer uit te lezen; een nieuwe sleutel uit het Resend-account van SteylVisuals is nodig). Sinds 2026-12-07 komen aanvragen wel binnen als lead in het beheer, maar Simon krijgt nog geen mail en bezoekers geen bevestiging. Zonder geverifieerd domein bezorgt Resend alleen bij de eigenaar van het account; voor echte mail naar Simon moeten de DNS-records voor `specified.be` bij Cronos staan.
+- [ ] **Outlook activeren:** de appregistratie in de Microsoft Entra-tenant van Specified instellen en daarna Simon en Tom hun mailboxen laten verbinden. Vercel-variabelen en aanmeldroute staan in `beheer/README.md`. WhatsApp opent alleen het gekozen gesprek. Automatisch WhatsApp-verkeer bewaren is een latere keuze met Specified.
 - [ ] **Bullhorn-koppeling** (later): de REST API is betalend; eerst vragen naar de public/career-portal API. Velden `extern_bron`/`extern_id` liggen klaar.
 - [ ] **Opvolgsysteem** (later): herinneringen of een dagelijkse mail met wat vandaag opgevolgd moet worden, taken per lead. Basis (`opvolgen_op`, volgende stap, historiek) staat er.
 - [ ] **Toestemming nieuws en vacatures** (2026-12-07): in de privacyverklaring opnemen (doel, hoe intrekken). Bij een latere nieuwsbrief of vacature-alert: alleen leads met `marketing_toestemming` gebruiken, in elke mail een uitschrijflink die de toestemming intrekt, en afzender op `specified.be`. Let op: de bewaartermijn verwijdert kandidaten na 24 maanden zonder activiteit, ook met toestemming; als Specified ze langer wil houden voor vacature-alerts, moet dat in de privacyverklaring en de cron.
@@ -604,16 +606,19 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-08 00:04_
+_Bijgewerkt: 2026-12-08 00:09_
 
 ### Nog niet op main
 
 - branch `preview/audit-fixes-2`: 4 commit(s) voor op main
+- branch `preview/hero-beweging`: 1 commit(s) voor op main
+- branch `preview/streepjes-nav`: 1 commit(s) voor op main
 
 ### Op main
 
 **2026-12-08**
 
+- website: Verwijs /admin door naar het Specified-beheer (`2f73b4a`)
 - website: Maak LinkedIn-postconcepten bij vacatures (`28d7220`)
 
 **2026-12-07**
