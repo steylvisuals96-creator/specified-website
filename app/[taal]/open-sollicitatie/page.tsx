@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { metDelen } from "@/lib/seo-metadata";
 import { OpenSollicitatieWeergave } from "@/components/paginas/Weergaven";
 import { getPagina } from "@/lib/paginas";
 import { getSettings } from "@/lib/settings";
@@ -14,7 +15,7 @@ const META = {
 
 export async function generateMetadata(): Promise<Metadata> {
   const taal = await huidigeTaal();
-  return { ...META[taal], alternates: taalAlternates(taal, "/open-sollicitatie") };
+  return metDelen({ ...META[taal], alternates: taalAlternates(taal, "/open-sollicitatie") });
 }
 
 export default async function OpenSollicitatie() {

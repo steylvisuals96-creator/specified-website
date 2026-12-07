@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { jsonLdTekst, kruimelpad, metDelen } from "@/lib/seo-metadata";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import ArtikelWeergave from "@/components/ArtikelWeergave";
@@ -28,8 +29,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const nl = `/blog/${post.slug}`;
   const eigen = taal === "en" && post.heeftEngels ? lokaalPad("en", nl) : nl;
 
-  return {
-    title: titel,
+  // Merknaam erbij zolang de titel in Google (ongeveer 60 tekens) past.
+  return metDelen({
+    title: { absolute: titel.length <= 48 ? `${titel} | Specified` : titel },
     description: beschrijving,
     alternates: { canonical: eigen, languages: { "nl-BE": nl, en: lokaalPad("en", nl) } },
     openGraph: {
@@ -46,7 +48,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       description: beschrijving,
       images: post.coverUrl ? [post.coverUrl] : undefined,
     },
-  };
+  });
 }
 
 export default async function BlogArtikel({ params }: { params: Promise<{ slug: string }> }) {
@@ -66,13 +68,25 @@ export default async function BlogArtikel({ params }: { params: Promise<{ slug: 
     author: post.auteurNaam
       ? { "@type": "Person", name: post.auteurNaam }
       : { "@type": "Organization", name: settings.naam || "Specified" },
-    publisher: { "@type": "Organization", name: settings.naam || "Specified" },
+    publisher: { "@type": "Organization", "@id": `${SITE_URL}/#organisatie`, name: settings.naam || "Specified" },
     mainEntityOfPage: `${SITE_URL}${lokaalPad(post.heeftEngels ? taal : "nl", `/blog/${post.slug}`)}`,
   };
 
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLdTekst(
+            kruimelpad([
+              ["Specified", lokaalPad(taal, "/")],
+              ["Blog", lokaalPad(taal, "/blog")],
+              [post.titel, lokaalPad(post.heeftEngels ? taal : "nl", `/blog/${post.slug}`)],
+            ]),
+          ),
+        }}
+      />
       <Nav />
       <main id="inhoud">
         <ArtikelWeergave post={post} taal={taal} />

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { metDelen } from "@/lib/seo-metadata";
 import LegalPage from "@/components/LegalPage";
 import { huidigeTaal } from "@/lib/taal-server";
 import { taalAlternates } from "@/lib/taal";
@@ -16,7 +17,7 @@ const META_EN = {
 export async function generateMetadata() {
   const taal = await huidigeTaal();
   const meta = taal === "en" ? META_EN : META_NL;
-  return { ...meta, alternates: taalAlternates(taal, "/cookies") };
+  return metDelen({ ...meta, alternates: taalAlternates(taal, "/cookies") });
 }
 
 function CookiesPageNl() {

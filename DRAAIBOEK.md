@@ -374,6 +374,14 @@ In België verbiedt de wet van 24 juli 1987 in principe het ter beschikking stel
 
 De FAQ was alleen gelinkt vanuit de footer. Nu staat er een korte verwijzing ("Nog vragen? Lees de veelgestelde vragen voor …") onder het aanvraagformulier op Voor bedrijven, in het slotblok van Voor engineers en onder het sollicitatieformulier op elke vacature, in NL en EN. De link springt naar de juiste groep: de FAQ-groepen hebben de ankers `#specified`, `#engineers` en `#bedrijven`, met dezelfde scroll-margin als de andere ankers. Component `FaqVerwijzing` in `components/paginas/Weergaven.tsx`, teksten in `lib/teksten.ts` (`faqLink`). Niet in het hoofdmenu, zodat dat kort blijft. Nagekeken met typecheck, lint en productiebuild, en lokaal op Voor bedrijven, Voor engineers, een vacature (NL en EN) en de sprong naar `/faq#bedrijven`.
 
+### Delen, beschrijvingen en kruimelpaden (2026-12-07, uit het SEO-onderzoek)
+
+- **Delen:** Next vervangt `openGraph` van de layout in plaats van het samen te voegen. Daardoor had elke pagina behalve de blog geen `og:image`, en wees `og:url` overal naar de homepage. Nieuw: `metDelen()` in `lib/seo-metadata.ts` vult Open Graph en Twitter aan op basis van titel, beschrijving en canonical, met `app/opengraph-image.jpg` (1200 × 630) als standaardbeeld. Wat een pagina zelf meegeeft (blogcover, type article) gaat voor. `paginaMetadata()` gebruikt het automatisch. De juridische pagina's, open sollicitatie, vacatures en blogartikels roepen het zelf aan.
+- **Beschrijvingen:** langer dan 158 tekens wordt automatisch op een woordgrens ingekort, met "…" (`kortBeschrijving`). Dat geldt ook voor teksten uit het beheer, zoals vacatures en Engelse blogvertalingen. Voor bedrijven en `/en/jobs` hebben een kortere vaste beschrijving.
+- **Blogtitels:** krijgen "| Specified" erbij als de titel kort genoeg is (48 tekens of minder).
+- **Kruimelpaden:** BreadcrumbList op vacatures (Specified > Vacatures > titel) en blogartikels (Specified > Blog > titel). De publisher van een blogartikel verwijst naar `/#organisatie`.
+- **Nagekeken:** typecheck, productiebuild en lokale controle op 13 pagina's (NL en EN), met de user-agent van Facebook. Alle pagina's hebben de juiste `og:url`, een deelbeeld en een Twitter-beeld. Geen beschrijving is langer dan 158 tekens. Blogartikels houden hun eigen cover. De lintfout in de voorbeeldweergave (`react-hooks/refs`, `setHero`) bestond al en hoort niet bij deze wijziging.
+
 ## 8. Open punten
 
 **FAQ (2026-12-06)**
@@ -536,7 +544,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-07 18:36_
+_Bijgewerkt: 2026-12-07 21:26_
 
 ### Nog niet op main
 
@@ -548,7 +556,7 @@ _Bijgewerkt: 2026-12-07 18:36_
 
 **2026-12-07**
 
-- website: Verwijder dagen online uit de vacaturelijsten (`0c8a37e`)
+- website: SEO: deelbeeld en og:url per pagina, kortere beschrijvingen, kruimelpaden (`d1ffdf7`)
 - website: Beheer: wissel inloglinks pas in na bevestiging (`2e386f5`)
 
 **2026-12-06**

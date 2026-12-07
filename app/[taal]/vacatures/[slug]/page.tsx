@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { jsonLdTekst, kruimelpad, metDelen } from "@/lib/seo-metadata";
 import { notFound, permanentRedirect } from "next/navigation";
 import VacatureWeergave from "@/components/paginas/VacatureWeergave";
 import { getSettings } from "@/lib/settings";
@@ -19,8 +20,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const v = await getVacature(slug, taal);
   if (!v) return { title: taal === "en" ? "Job not found | Specified" : "Vacature niet gevonden | Specified" };
   const standaard = taal === "en" ? `Job ${v.titel} at Specified in ${v.locatie}.` : `Vacature ${v.titel} bij Specified in ${v.locatie}.`;
-  const beschrijving = (v.beschrijving[0] ?? standaard).slice(0, 160);
-  return {
+  const beschrijving = v.beschrijving[0] ?? standaard; // metDelen kort in op een woordgrens
+  return metDelen({
     title: `${v.titel}, ${v.locatie} | Specified`,
     description: beschrijving,
     // Met een vertaling is de Engelse pagina een eigen pagina; anders is de Nederlandse de echte.
@@ -32,7 +33,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     // Een ingevulde vacature blijft bereikbaar, maar hoort niet meer in Google.
     robots: v.ingevuld ? { index: false } : undefined,
     openGraph: { type: "website", title: v.titel, description: beschrijving, url: `${SITE_URL}${lokaalPad(taal, `/vacatures/${v.slug}`)}` },
-  };
+  });
 }
 
 const escapeHtml = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -91,10 +92,22 @@ export default async function VacaturePagina({ params }: { params: Promise<{ slu
       taal={taal}
       footer={{ linkedin: settings.linkedin, footerTekst: settings.footer_tekst }}
       voorKop={
-        // Google for Jobs alleen op de Nederlandse pagina: één vacature, één vermelding.
-        !v.ingevuld && taal === "nl" && (
-          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jobPosting(v)).replace(/</g, "\\u003c") }} />
-        )
+        <>
+          {/* Google for Jobs alleen op de Nederlandse pagina: één vacature, één vermelding. */}
+          {!v.ingevuld && taal === "nl" && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdTekst(jobPosting(v)) }} />}
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: jsonLdTekst(
+                kruimelpad([
+                  ["Specified", lokaalPad(taal, "/")],
+                  [taal === "en" ? "Jobs" : "Vacatures", lokaalPad(taal, "/vacatures")],
+                  [v.titel, lokaalPad(taal, `/vacatures/${v.slug}`)],
+                ]),
+              ),
+            }}
+          />
+        </>
       }
     />
   );
