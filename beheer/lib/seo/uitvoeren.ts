@@ -21,7 +21,7 @@ function leesHtmlTekst(fragment: string) {
   }).replace(/\s+/g, " ").trim();
 }
 
-async function leesPagina(adres: string) {
+export async function leesPagina(adres: string) {
   const response = await fetch(adres, { redirect: "error", cache: "no-store", signal: AbortSignal.timeout(7000) });
   if (!response.ok || !response.headers.get("content-type")?.includes("text/html")) return null;
   const html = await response.text();
@@ -53,10 +53,13 @@ async function metadataKandidaten(sb: Database, site: string, signalen: ZoekSign
   return kandidaten.filter((rij): rij is Kandidaat => rij !== null).slice(0, 3);
 }
 
-export async function voerSeoUit() {
+export async function voerSeoUit(bron: "cron" | "beheer") {
   const config = seoConfig();
   if (!config.actief) return { status: "uit" } as const;
-  if (config.ontbreekt.length) return { status: "configuratie ontbreekt" } as const;
+  const { site, google: toegang } = config;
+  if (!site || !toegang || !config.kanStarten || (bron === "cron" && !config.planning)) {
+    return { status: "configuratie ontbreekt" } as const;
+  }
 
   const sleutel = await vertaalSleutel();
   if (!sleutel) {
@@ -67,20 +70,18 @@ export async function voerSeoUit() {
   const sb = supabaseAdmin({ timeout: 9000 });
   const nu = new Date();
   const week = weekStart(nu);
-  const { data: run, error } = await sb.from("seo_runs").insert({ week }).select("id").single();
+  const meldingen: string[] = [];
+  const rapport: Rapport = { gestartVia: bron, meldingen };
+  const { data: run, error } = await sb.from("seo_runs").insert({ week, rapport }).select("id").single();
   if (error?.code === "23505") return { status: "deze week al gestart" } as const;
   if (error || !run) {
     console.error("[seo] Run kon niet worden geregistreerd.", error?.code);
     return { status: "mislukt" } as const;
   }
 
-  const meldingen: string[] = [];
-  const rapport: Rapport = { meldingen };
   let opslag: string | null = null;
   try {
-    const google = await zoekSignalen(config.site!, {
-      property: config.google.property!, email: config.google.email!, sleutel: config.google.sleutel!,
-    }, nu).catch((fout: unknown) => {
+    const google = await zoekSignalen(site, toegang, nu).catch((fout: unknown) => {
       meldingen.push(foutmelding(fout, "Google Search Console was niet beschikbaar."));
       return null;
     });
@@ -94,7 +95,7 @@ export async function voerSeoUit() {
         meldingen.push(foutmelding(fout, "Het vakonderzoek is mislukt."));
         return null;
       }),
-      metadataKandidaten(sb, config.site!, signalen, nu, meldingen),
+      metadataKandidaten(sb, site, signalen, nu, meldingen),
       sb.from("blog").select("titel, slug").order("aangemaakt", { ascending: false }).limit(150),
     ]);
     const bronnen = gevonden ?? [];
@@ -118,7 +119,7 @@ export async function voerSeoUit() {
     if (kandidaten.length && !voorstellen.length) meldingen.push("Er is geen bruikbare metadatawijziging voorgesteld.");
 
     let media = null;
-    if (concept && config.beeld) {
+    if (concept && config.beeld && bron === "cron") {
       if (!r2Ingesteld()) meldingen.push("De blogcover is overgeslagen omdat R2 nog niet is ingesteld.");
       else if (!concept.beeldPrompt || !concept.beeldAlt) meldingen.push("Het concept bevatte onvoldoende informatie voor een blogcover.");
       else {
@@ -137,7 +138,7 @@ export async function voerSeoUit() {
     if (concept) rapport.cover = Boolean(media);
     const { data: gewijzigd, error: voltooiFout } = await sb.rpc("seo_voltooi", {
       p_run: run.id, p_rapport: rapport, p_artikel: concept?.rij ?? null, p_media: media,
-      p_voorstellen: voorstellen, p_automatisch: config.automatisch,
+      p_voorstellen: voorstellen, p_automatisch: config.automatisch && bron === "cron",
     });
     if (voltooiFout) {
       console.error("[seo] Resultaten konden niet worden bevestigd.", voltooiFout.code);

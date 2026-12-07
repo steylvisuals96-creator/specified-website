@@ -206,6 +206,8 @@ Menu Contacten > Leads (`/leads`), **alleen voor beheerders** (rol creator of be
 
 In het beheer staat SEO-bot voor beheerders. Hij gebruikt Belgische zoekdata uit Google Search Console en vakonderzoek via Parallel Search om SEO-titels en beschrijvingen voor zeven vaste pagina's te verbeteren. Na het onderzoek schrijft een model maximaal één Vlaams blogconcept per week over industriële engineering. Sinds 2026-12-07 loopt alles behalve Search Console via Vercel AI Gateway, net als het vertalen. Er zijn geen accounts of sleutels bij OpenAI of Apify meer nodig. Het zoeken gebeurt in fast mode (gratis tot 31 januari 2027, daarna ongeveer $0,015 per ronde). De bronnen komen rechtstreeks uit de zoekresultaten en nooit uit tekst van het model. Het tekstmodel volgt de modelrij van het vertalen. De cover is een WebP van GPT Image 2. Het concept krijgt aanklikbare bronnen en optioneel een AI-cover in de R2-mediabibliotheek. Publicatie loopt via de blogeditor. Het beheerscherm bewaart de rapporten en toont de vorige en nieuwe metadata. Een beheerder kan voorstellen toepassen of verwerpen. Automatisch toepassen staat standaard uit.
 
+Het dashboard toont de planning, de laatste ronde en de te beoordelen voorstellen in de laatste acht rondes. De creator ziet de ingestelde koppelingen en kan de homepage en Search Console zonder AI-verbruik controleren. Als de bot aanstaat, kan de creator na akkoord op het AI-verbruik één ronde starten vanuit het beheer. De handmatige ronde deelt de wekelijkse limiet met Cron, bewaart metadata als voorstel en slaat beeldgeneratie over. Zie `beheer/README.md` voor de koppelingen.
+
 Op 2026-11-16 is de goedgekeurde SEO-migratie uitgevoerd op het Supabase-productieproject. RLS staat op alle drie SEO-tabellen. De publieke Data API kan toegepaste metadata lezen en weigert toegang tot rapporten en voorstellen. Bij de controle waren er nul uitgevoerde rondes.
 
 ### Automatisch vertalen (2026-11-29)
@@ -595,18 +597,17 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-07 23:34_
+_Bijgewerkt: 2026-12-07 23:35_
 
 ### Nog niet op main
 
-- branch `preview/audit-fixes-2`: 4 commit(s) voor op main
-- branch `preview/hero-beweging`: 1 commit(s) voor op main
-- branch `preview/streepjes-nav`: 1 commit(s) voor op main
+Niets: alles staat op main.
 
 ### Op main
 
 **2026-12-07**
 
+- website: Geef leadfasen zachte kleuren in het beheer (`7f45309`)
 - website: SEO-bot via Vercel AI Gateway: Parallel Search, tekst en cover zonder Apify en OpenAI (`d263b25`)
 - website: Formulier: bevestigingsmail tijdelijk omleiden met FORMULIER_TEST_NAAR (`223003b`)
 - website: Formulieren: keuzelijst in de huisstijl en keuze Anders bij Ik ben een (`345476f`)

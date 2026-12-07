@@ -14,6 +14,7 @@ export type ZoekSignaal = {
 
 export type Bron = { url: string; titel: string; fragment: string };
 export type Rapport = {
+  gestartVia?: "cron" | "beheer";
   periode?: { start: string; einde: string };
   signalen?: ZoekSignaal[];
   bronnen?: Pick<Bron, "url" | "titel">[];
@@ -31,26 +32,24 @@ const geldigAdres = (waarde: string | undefined) => {
 };
 
 export function seoConfig() {
-  const google = {
-    property: process.env.SEO_GSC_PROPERTY?.trim(),
-    email: process.env.SEO_GSC_CLIENT_EMAIL?.trim(),
-    sleutel: process.env.SEO_GSC_PRIVATE_KEY?.replace(/\\n/g, "\n").trim(),
-  };
+  const property = process.env.SEO_GSC_PROPERTY?.trim();
+  const email = process.env.SEO_GSC_CLIENT_EMAIL?.trim();
+  const sleutel = process.env.SEO_GSC_PRIVATE_KEY?.replace(/\\n/g, "\n").trim();
+  const google = property && email && sleutel ? { property, email, sleutel } : null;
   const site = geldigAdres(process.env.SEO_SITE_URL);
   // Zoeken, schrijven en beeld lopen via Vercel AI Gateway: op Vercel met het token van het project, lokaal met AI_GATEWAY_API_KEY.
   const gateway = Boolean(process.env.VERCEL || process.env.AI_GATEWAY_API_KEY?.trim());
-  const ontbreekt = [
-    ...(!site ? ["Publieke website (SEO_SITE_URL)"] : []),
-    ...(!google.property || !google.email || !google.sleutel ? ["Google Search Console"] : []),
-    ...(!gateway ? ["Vercel AI Gateway (AI_GATEWAY_API_KEY, alleen buiten Vercel)"] : []),
-    ...(!process.env.CRON_SECRET || !process.env.SUPABASE_SECRET_KEY ? ["Vercel Cron / Supabase"] : []),
-  ];
+  const opslag = Boolean(process.env.SUPABASE_SECRET_KEY?.trim());
+  const planning = Boolean(process.env.CRON_SECRET?.trim());
   return {
     actief: process.env.SEO_BOT_ENABLED === "1",
     automatisch: process.env.SEO_BOT_AUTO_METADATA === "1",
     beeld: process.env.SEO_BOT_IMAGES === "1",
     site,
     google,
-    ontbreekt,
+    gateway,
+    opslag,
+    planning,
+    kanStarten: Boolean(site && google && gateway && opslag),
   };
 }

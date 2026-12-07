@@ -12,7 +12,7 @@ export async function GET(req: Request) {
     return Response.json({ status: "niet toegestaan" }, { status: 401 });
   }
 
-  const resultaat = await voerSeoUit();
+  const resultaat = await voerSeoUit("cron");
   const status = resultaat.status === "mislukt" ? 500 : resultaat.status === "configuratie ontbreekt" ? 503 : 200;
   return Response.json(resultaat, { status, headers: { "Cache-Control": "no-store" } });
 }
