@@ -26,12 +26,13 @@ function r2() {
 const adres = (sleutel: string) =>
   `https://${ACCOUNT}.r2.cloudflarestorage.com/${BUCKET}/${sleutel.split("/").map(encodeURIComponent).join("/")}`;
 
-export async function zetBestand(sleutel: string, inhoud: ArrayBuffer, type: string, signal?: AbortSignal) {
+/** `prive`: voor persoonsgegevens zoals cv's; niets mag ze onderweg bewaren. */
+export async function zetBestand(sleutel: string, inhoud: ArrayBuffer, type: string, signal?: AbortSignal, opties: { prive?: boolean } = {}) {
   const res = await r2().fetch(adres(sleutel), {
     method: "PUT",
     body: inhoud,
     signal,
-    headers: { "content-type": type, "cache-control": "public, max-age=31536000, immutable" },
+    headers: { "content-type": type, "cache-control": opties.prive ? "private, no-store" : "public, max-age=31536000, immutable" },
   });
   if (!res.ok) throw new Error(`R2 weigerde de upload (${res.status}).`);
 }
@@ -42,9 +43,13 @@ export async function verwijderBestand(sleutel: string, signal?: AbortSignal) {
 }
 
 /** Ondertekende leeslink, standaard een uur geldig. */
-export async function ondertekendeLink(sleutel: string, seconden = 3600): Promise<string> {
+export async function ondertekendeLink(sleutel: string, seconden = 3600, downloadNaam?: string): Promise<string> {
   const url = new URL(adres(sleutel));
   url.searchParams.set("X-Amz-Expires", String(seconden));
+  if (downloadNaam) {
+    url.searchParams.set("response-content-disposition", `attachment; filename*=UTF-8''${encodeURIComponent(downloadNaam)}`);
+    url.searchParams.set("response-cache-control", "private, no-store");
+  }
   const ondertekend = await r2().sign(url.toString(), { method: "GET", aws: { signQuery: true } });
   return ondertekend.url;
 }

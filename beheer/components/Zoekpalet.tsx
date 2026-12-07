@@ -8,7 +8,7 @@ import { createPortal } from "react-dom";
 import { groepenVoor } from "@/lib/menu";
 import Icoon from "./Iconen";
 
-export type ZoekItem = { soort: "Vacature" | "Artikel" | "Revisie"; titel: string; href: string; extra?: string };
+export type ZoekItem = { soort: "Vacature" | "Artikel" | "Revisie" | "Lead"; titel: string; href: string; extra?: string };
 
 const OPEN = "zoekpalet-open";
 export const openZoekpalet = () => dispatchEvent(new Event(OPEN));
@@ -63,8 +63,9 @@ export default function Zoekpalet({ beheerder, items }: { beheerder: boolean; it
       { groep: "Nieuw", titel: "Nieuwe vacature", href: "/vacatures/nieuw", icoon: "plus" },
       { groep: "Nieuw", titel: "Nieuw artikel", href: "/blog/nieuw", icoon: "plus" },
       { groep: "Nieuw", titel: "Nieuwe revisie", href: "/revisies/nieuw", icoon: "plus" },
+      ...(beheerder ? [{ groep: "Nieuw", titel: "Nieuwe lead", href: "/leads/nieuw", icoon: "plus" as const }] : []),
     ];
-    const icoon = { Vacature: "vacatures", Artikel: "blog", Revisie: "revisies" } as const;
+    const icoon = { Vacature: "vacatures", Artikel: "blog", Revisie: "revisies", Lead: "leads" } as const;
     const inhoud: Regel[] = items.map((i) => ({ groep: `${i.soort}s`, titel: i.titel, href: i.href, extra: i.extra, icoon: icoon[i.soort] }));
     const q = plat(vraag.trim());
     const alles = [...paginas, ...acties, ...inhoud];

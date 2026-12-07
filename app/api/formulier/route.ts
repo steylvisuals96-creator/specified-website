@@ -2,6 +2,7 @@ import { NextResponse, after } from "next/server";
 import { meldFout } from "@/lib/foutmelding";
 import { CV_EXTENSIES, CV_MAX_BYTES, FORMULIEREN, SOORT_TITEL, formulieren, isSoort } from "@/lib/formulieren";
 import { isTaal, type Taal } from "@/lib/taal";
+import { stuurNaarBeheer } from "@/lib/leads-doorsturen";
 
 /** Meldingen aan de bezoeker, in de taal van het formulier. De melding aan Specified blijft Nederlands. */
 const M = {
@@ -60,13 +61,16 @@ const M = {
  *    formulier misbruikt met andermans adres, kan zo geen eigen boodschap
  *    vanaf het domein van Specified laten versturen.
  *
- * Er wordt niets opgeslagen: Specified wil aanvragen alleen in de mail
- * (invullijst 2026-11-12). Daarom geldt een formulier pas als verstuurd als
- * Resend de melding aanvaard heeft.
+ * Daarnaast gaat een kopie naar het beheer, dat er een lead van maakt in de
+ * pipeline (sinds 2026-12-06; daarvoor werd niets opgeslagen). De mail blijft
+ * de hoofdzaak: een formulier geldt pas als verstuurd als Resend de melding
+ * aanvaard heeft, en lukt het doorsturen niet, dan krijgt de bezoeker toch
+ * "verstuurd" en volgt een foutmelding naar SteylVisuals (lib/foutmelding).
  *
  * Nodig in Vercel: RESEND_API_KEY, FORMULIER_AAN en FORMULIER_VAN (een adres
  * op een in Resend geverifieerd domein; zonder dat bezorgt Resend alleen bij
- * de eigenaar van het account).
+ * de eigenaar van het account). Voor de leads: LEADS_GEHEIM (gelijk aan dat in
+ * het beheer) en NEXT_PUBLIC_BEHEER_URL; zonder die twee wordt niets bewaard.
  */
 export const runtime = "nodejs";
 
@@ -163,6 +167,7 @@ export async function POST(req: Request) {
   const { velden } = formulieren(taal)[soort];
   const nlVelden = FORMULIEREN[soort].velden;
   const waarden: [string, string][] = [];
+  const ingevuld: { naam: string; label: string; waarde: string }[] = [];
   let cv: File | null = null;
 
   for (const v of velden) {
@@ -196,6 +201,7 @@ export async function POST(req: Request) {
     const nl = nlVelden.find((x) => x.naam === v.naam) ?? v;
     const keuze = v.type === "select" ? nl.opties?.[v.opties!.indexOf(waarde)] ?? waarde : waarde;
     waarden.push([nl.label, keuze]);
+    ingevuld.push({ naam: v.naam, label: nl.label, waarde: keuze });
   }
 
   const veld = (naam: string) => {
@@ -207,6 +213,16 @@ export async function POST(req: Request) {
   const vacature = eenRegel(String(data.get("vacature") ?? "")).slice(0, 200);
   const pagina = eenRegel(String(data.get("pagina") ?? "")).slice(0, 200);
 
+  // Kopie naar de pipeline in het beheer, na het antwoord aan de bezoeker.
+  const bewaarLead = () =>
+    after(async () => {
+      try {
+        await stuurNaarBeheer({ soort, taal, velden: ingevuld, vacature, pagina, cv });
+      } catch (err) {
+        await meldFout(err, { bron: "lead-doorsturen", route: "/api/formulier", methode: "POST" });
+      }
+    });
+
   const sleutel = process.env.RESEND_API_KEY;
   const aan = process.env.FORMULIER_AAN;
   if (!sleutel || !aan) {
@@ -214,6 +230,7 @@ export async function POST(req: Request) {
     // testen, maar er vertrekt niets. In productie is dit een echte fout.
     if (process.env.VERCEL_ENV !== "production" && process.env.NODE_ENV !== "production") {
       console.info(`[formulier] ${soort} van ${email} (niet gemaild: RESEND_API_KEY of FORMULIER_AAN ontbreekt)`);
+      bewaarLead();
       return NextResponse.json({ ok: true, test: true });
     }
     after(() => meldFout(new Error("Formulier ontvangen, maar RESEND_API_KEY of FORMULIER_AAN ontbreekt"), { bron: "route", route: "/api/formulier", methode: "POST" }));
@@ -250,6 +267,8 @@ export async function POST(req: Request) {
     after(() => meldFout(err, { bron: "route", route: "/api/formulier", methode: "POST" }));
     return fout(m.mislukt, 502);
   }
+
+  bewaarLead();
 
   // De bevestiging mag het formulier niet laten mislukken: de aanvraag is binnen.
   after(async () => {

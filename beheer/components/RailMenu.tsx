@@ -16,7 +16,7 @@ import { openZoekpalet } from "./Zoekpalet";
 
 export type Tellers = Partial<Record<string, number>>;
 /** Welke tellers om aandacht vragen (limoen badge). */
-const AANDACHT = new Set(["/revisies"]);
+const AANDACHT = new Set(["/revisies", "/leads"]);
 
 const OPEN_NA = 70; // ms: niet openklappen als je er alleen langs schuift
 const DICHT_NA = 220; // ms: even speling om de muis naar de kolom te brengen

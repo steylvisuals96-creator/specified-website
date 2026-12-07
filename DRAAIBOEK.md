@@ -4,7 +4,7 @@ Dit is de ene plek waar staat wat de website van Specified is, hoe die in elkaar
 
 **Bijhouden:** de delen 1 tot en met 8 schrijft Claude bij zodra iets verandert (regel staat in `CLAUDE.md`). Deel 9 (wijzigingslog) wordt automatisch uit git gebouwd bij elke commit, via `scripts/draaiboek-bijwerken.sh`. Buiten de markeringen in deel 9 niets met de hand wijzigen in dat deel.
 
-Laatst handmatig nagekeken: 2026-12-06 (hero-intro en scrollinstructie verfijnd; UI/UX-standaard van twintig punten toegepast op website en beheer; automatisch vertalen gebouwd, wacht op de sleutel; seizoensthema uit het beheer; beheer in de UI van een dashboardkit met zoekpalet, licht en donker; revisietabblad met opslaanbalk, revisies aanduiden op de website; 2026-11-26 revisietool toegevoegd, offerte getekend, opkuis, animaties, Engelse versie getest).
+Laatst handmatig nagekeken: 2026-12-07 (leads en contacten met pipeline in het beheer; formulieren bewaren een kopie als lead; hero-intro en scrollinstructie verfijnd; UI/UX-standaard van twintig punten toegepast op website en beheer; automatisch vertalen gebouwd, wacht op de sleutel; seizoensthema uit het beheer; beheer in de UI van een dashboardkit met zoekpalet, licht en donker; revisietabblad met opslaanbalk, revisies aanduiden op de website; 2026-11-26 revisietool toegevoegd, offerte getekend, opkuis, animaties, Engelse versie getest).
 
 De ingevulde invullijst van de klant (2026-11-12) staat uitgewerkt in `BRIEFING.md`: wensen per pagina en functie, tegenstrijdigheden en gevolgen voor wat er nu staat.
 
@@ -79,7 +79,7 @@ Verder beeldwerk:
 
 ### Formulieren (2026-11-12)
 
-Vier formulieren uit één beschrijving (`lib/formulieren.ts`): sollicitatie bij een vacature, open sollicitatie, contact en aanvraag consultant. `components/Formulier.tsx` tekent ze, `app/api/formulier/route.ts` controleert opnieuw en mailt via Resend: een melding naar Specified (cv als bijlage, antwoorden gaat naar de bezoeker) en een bevestiging naar de bezoeker. Er wordt niets opgeslagen. Beveiliging: alleen eigen origin (de Origin-header is verplicht, sinds 2026-11-24), verborgen valkuilveld, minimale invultijd, 5 per 10 minuten per IP (per server), cv alleen pdf of Word tot 4 MB en sinds 2026-11-24 ook gecontroleerd op de eerste bytes van het bestand. De bevestiging aan de bezoeker bevat sinds 2026-11-24 alleen vaste tekst ("Hallo," en de bedanktekst), niet meer de ingevulde naam of de vacature.
+Vier formulieren uit één beschrijving (`lib/formulieren.ts`): sollicitatie bij een vacature, open sollicitatie, contact en aanvraag consultant. `components/Formulier.tsx` tekent ze, `app/api/formulier/route.ts` controleert opnieuw en mailt via Resend: een melding naar Specified (cv als bijlage, antwoorden gaat naar de bezoeker) en een bevestiging naar de bezoeker. Er wordt niets opgeslagen. Beveiliging: alleen eigen origin (de Origin-header is verplicht, sinds 2026-11-24), verborgen valkuilveld, minimale invultijd, 5 per 10 minuten per IP (per server), cv alleen pdf of Word tot 4 MB en sinds 2026-11-24 ook gecontroleerd op de eerste bytes van het bestand. **Sinds 2026-12-07 gaat er na de mail ook een kopie naar het beheer** (`lib/leads-doorsturen.ts` naar `beheer/app/api/leads`), dat er een lead van maakt in de pipeline; zie deel 4, Leads en contacten. Daarvoor werd niets opgeslagen. Lukt het doorsturen niet, dan krijgt de bezoeker toch "verstuurd" (de mail is al weg) en gaat er een foutmelding naar SteylVisuals. De bevestiging aan de bezoeker bevat sinds 2026-11-24 alleen vaste tekst ("Hallo," en de bedanktekst), niet meer de ingevulde naam of de vacature.
 
 Het LinkedIn-veld aanvaardt ook een adres zonder `https://` (de server vult het aan, sinds 2026-11-30); de browser blokkeert de sollicitatie daar niet meer op.
 
@@ -179,6 +179,22 @@ Gebouwd naast de oude CMS, in `beheer/` (uitleg en overstapstappen in `beheer/RE
 - **Verbeterd na de livegang** (2026-11-15): blogvoorbeeld al vanaf 1280 px en blog en team tonen meteen de huidige inhoud in het voorbeeld; tijden in Belgische tijd (Vercel draait in UTC); de proxy controleert alleen nog het token (3 ms in plaats van tot 200 ms) en de tweede stap en rol gebeuren in `lib/sessie.ts` met de geverifieerde gebruiker, zonder de Supabase-waarschuwing bij elke pagina; een account zonder profiel wordt uitgelogd met een melding in plaats van heen en weer te springen; het inlogscherm toont "link verlopen" en "geen toegang".
 - Het script `gebruiker-maken` toonde het wachtwoord bij het typen (fout, hersteld op 2026-11-15: invoer nu echt onzichtbaar). Het eerste wachtwoord van Sam is daardoor op het scherm verschenen en moet gewijzigd worden.
 
+### Leads en contacten (2026-12-07, wens Sam)
+
+Menu Contacten > Leads (`/leads`), **alleen voor beheerders** (rol creator of beheerder; RLS weigert redacteurs ook). Twee pipelines in één tabel `leads` (migratie `beheer/supabase/migrations/20261206_01_leads.sql`):
+
+- **Bedrijven**: Nieuw, Contact gelegd, Behoefte besproken, Voorstel gedaan, Gewonnen, Verloren. Gevoed door het contactformulier en de aanvraag consultant.
+- **Kandidaten**: Nieuw, Screening, Gesprek, Voorgesteld aan klant, Geplaatst, Afgewezen. Gevoed door sollicitaties en open sollicitaties, met het cv.
+- **Bord**: kolom per fase met tellers. Verplaatsen door te slepen (muis) of met de keuzelijst op de kaart (toetsenbord en aanraakscherm, 44 px). De kaart verhuist meteen en springt terug als opslaan mislukt. Zoeken op naam, bedrijf, e-mail of vacature; knop "Op te volgen" toont wat vandaag of eerder opgevolgd moest worden. Teller in het menu: aantal leads in Nieuw. Leads staan ook in het zoekpalet (⌘K).
+- **Detail** (`/leads/[id]`): gegevens en ingevulde velden, cv downloaden, bericht, gegevens wijzigen, notities, en rechts opvolging (fase, eigenaar, opvolgen op, volgende stap), historiek en verwijderen. Fase wijzigen op de detailpagina controleert of iemand anders intussen iets wijzigde.
+- **Zelf toevoegen** (`/leads/nieuw`): na een telefoontje, beurs of doorverwijzing.
+- **Instroom van de website**: na de mail stuurt `app/api/formulier/route.ts` het formulier (multipart, cv als bestand) naar `beheer/app/api/leads`, beveiligd met `LEADS_GEHEIM` (minstens 32 tekens, gelijk in beide Vercel-projecten). Het beheer controleert alles opnieuw (ook de eerste bytes van het cv) en bewaart met de geheime Supabase-sleutel; de auteur wordt dan "Website". De proxy laat `/api/leads` en `/api/cron/leads` door zonder login.
+- **Cv's in R2** onder `cv/<lead-id>/`, met `private, no-store`, nooit in de tabel `media` (dus niet bereikbaar via `/m/`). Downloaden via `/leads/[id]/cv`: alleen ingelogde beheerder, ondertekende link van 60 seconden als bijlage. Verwijderen van een lead verwijdert eerst het cv; lukt dat niet, dan blijft de lead staan.
+- **Bewaartermijn**: Vercel Cron `/api/cron/leads` (elke nacht 03.30 UTC) verwijdert kandidaten zonder activiteit sinds 24 maanden (`BEWAAR_KANDIDATEN_MAANDEN` in `beheer/lib/leads.ts`), met cv, notities en historiek. Een notitie telt als activiteit. Voorlopige termijn: zie open punten.
+- **Niet in het logboek**: leads hangen bewust niet aan `privaat.log_wijziging`, anders blijven namen in het algemene logboek achter na de bewaartermijn. De eigen historiek staat in `lead_activiteiten`.
+- **Voorbereid op later**: Bullhorn via `extern_bron`/`extern_id`/`extern_gesynct` (unieke koppeling per record), en een opvolgsysteem op basis van `opvolgen_op`, `opvolg_actie` en de historiek (herinneringen, taken of een dagelijkse mail zijn nog niet gebouwd).
+- **Getest** (2026-12-07, lokaal tegen de echte Supabase en R2): endpoint weigert zonder of met fout geheim (401) en een vals cv (400); websiteformulier contact komt als lead binnen; sollicitatie met cv; verplaatsen op het bord; opvolging met achterstallige datum (rood etiket, teller "Op te volgen"); notitie; historiek; cv-link (302 naar R2); verwijderen met cv; zelf toevoegen; mobiel 375 px. Testleads daarna verwijderd.
+
 ### SEO-bot
 
 In het beheer staat SEO-bot voor beheerders. Hij gebruikt Belgische zoekdata uit Google Search Console en vakonderzoek via Apify om SEO-titels en beschrijvingen voor zeven vaste pagina's te verbeteren. OpenAI schrijft na onderzoek maximaal één Vlaams blogconcept per week over industriële engineering. Het concept krijgt aanklikbare bronnen en optioneel een AI-cover in de R2-mediabibliotheek. Publicatie loopt via de blogeditor. Het beheerscherm bewaart de rapporten en toont de vorige en nieuwe metadata. Een beheerder kan voorstellen toepassen of verwerpen. Automatisch toepassen staat standaard uit.
@@ -268,6 +284,8 @@ In `/dashboard` zijn Homepage, Blog en Team te bewerken met de website ernaast (
 | `/api/make-callback` | Make.com, allowlist van collecties | geheim `MAKE_SECRET`, weigert zonder |
 | `/api/health`, `/api/health-check` | Uptime en databasecheck | geven alleen ok of fout |
 | `/api/upload-media` | Uploads naar R2 | ingelogd, alleen rasterbeelden |
+| `beheer/api/leads` (nieuw beheer) | Formulieren van de website als lead bewaren | geheim `LEADS_GEHEIM` (Bearer), alles opnieuw gecontroleerd |
+| `beheer/api/cron/leads` (nieuw beheer) | Bewaartermijn kandidaten | `CRON_SECRET` van Vercel Cron |
 
 ---
 
@@ -287,7 +305,7 @@ Volledige handleiding: `cms/docs/MONITORING.md`.
 
 ### Omgevingsvariabelen
 
-Website: `NEXT_PUBLIC_CMS_URL` (optioneel), later `NEXT_PUBLIC_SITE_URL`; voor de formulieren `RESEND_API_KEY`, `FORMULIER_AAN`, `FORMULIER_VAN` en optioneel `FORMULIER_ANTWOORD`. Voor het nieuwe beheer: `NEXT_PUBLIC_DATABRON=supabase`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_BEHEER_URL` (zonder deze vertrouwt de site geen beheer als frame of beeldhost) en `VERVERS_GEHEIM`. CMS: `DATABASE_URI`, `PAYLOAD_SECRET`, `R2_*`, `EMAIL_WEBHOOK_SECRET`, `MAKE_SECRET`, Resend-sleutel. Beheer: zie `beheer/.env.example` (`SUPABASE_SECRET_KEY`, dezelfde `R2_*`, `WEBSITE_VERVERS_GEHEIM`, `MFA_VERPLICHT`). Waarden staan nooit in git of in dit document.
+Website: `NEXT_PUBLIC_CMS_URL` (optioneel), later `NEXT_PUBLIC_SITE_URL`; voor de formulieren `RESEND_API_KEY`, `FORMULIER_AAN`, `FORMULIER_VAN` en optioneel `FORMULIER_ANTWOORD`; voor de leads `LEADS_GEHEIM` (gelijk aan dat in `specified-beheer`) naast `NEXT_PUBLIC_BEHEER_URL`. Beheer: `LEADS_GEHEIM` (sinds 2026-12-07). Voor het nieuwe beheer: `NEXT_PUBLIC_DATABRON=supabase`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_BEHEER_URL` (zonder deze vertrouwt de site geen beheer als frame of beeldhost) en `VERVERS_GEHEIM`. CMS: `DATABASE_URI`, `PAYLOAD_SECRET`, `R2_*`, `EMAIL_WEBHOOK_SECRET`, `MAKE_SECRET`, Resend-sleutel. Beheer: zie `beheer/.env.example` (`SUPABASE_SECRET_KEY`, dezelfde `R2_*`, `WEBSITE_VERVERS_GEHEIM`, `MFA_VERPLICHT`). Waarden staan nooit in git of in dit document.
 
 - **SEO-bot**: Vercel Cron op `specified-beheer` (maandag om 07.00 UTC), een geheime Bearer-token en een unieke week in Supabase. Verbruik inschakelen en controleren zoals beschreven in `beheer/README.md`. Nieuwe tabellen en toegangsregels staan in migratie `20261115_06_seo_bot.sql`.
 
@@ -329,14 +347,15 @@ Website: `NEXT_PUBLIC_CMS_URL` (optioneel), later `NEXT_PUBLIC_SITE_URL`; voor d
 | Livegang op 2027-01-11 in plaats van domeinverhuis in november | Wens van de klant in de invullijst (nieuw jaar), 2026-11-12 |
 | Geen klantlogo's of projectnamen op de site | Klant mag ze niet tonen (invullijst); cases alleen anoniem |
 | Geen salaris bij vacatures, ingevulde vacatures blijven zichtbaar als ingevuld | Invullijst, 2026-11-12 |
-| Sollicitaties en aanvragen per mail naar Simon, niet in een overzicht in het beheer | Invullijst: "alleen in mijn mail" |
+| Sollicitaties en aanvragen per mail naar Simon, niet in een overzicht in het beheer | Invullijst: "alleen in mijn mail". **Herzien op 2026-12-07** (zie Leads en contacten): de mail blijft, met daarnaast een overzicht in het beheer |
 | Licht en donker thema, bezoeker kiest; donker is de standaard | Invullijst. Donker blijft de huisstijl, de keuze wordt onthouden (gebouwd 2026-11-12) |
 | Pagina per vacature meteen gebouwd, detailpaneel geschrapt | Nodig voor Google for Jobs; elke vacature een eigen adres. Lost ook animatieplan 009 op |
 | Eén filter (vakgebied) op de vacaturelijst | Specified vroeg geen filters op regio en uren |
-| Formulieren mailen via Resend vanaf de website, niets opslaan | Specified wil aanvragen alleen in de mail |
+| Formulieren mailen via Resend vanaf de website, ~~niets opslaan~~ | Specified wil aanvragen alleen in de mail. Herzien op 2026-12-07: een kopie wordt als lead bewaard |
+| Leads en contacten met pipeline in het beheer, gevoed door de formulieren en zelf aan te vullen (2026-12-07) | Wens Sam: bedrijven en kandidaten opvolgen in een pipeline, later koppelen aan Bullhorn en uitbreiden met een opvolgsysteem. Alleen beheerders zien leads (persoonsgegevens, cv's). Kandidaten met cv mee opgenomen op vraag van Sam, met bewaartermijn en verwijderen inclusief cv. Mail blijft de hoofdzaak: lukt het bewaren niet, dan is de aanvraag toch binnen |
 | Recruitmentmodules uit het klantmenu | Specified beheert alleen vacatures en blog |
 | Nieuwe back-end rechtstreeks op Supabase en R2, zonder Payload | Projectregel en wens Sam (2026-11-15): minder lagen, login en tweestapslogin uit Supabase, RLS als laatste slot. Gebouwd naast de oude CMS in `beheer/`, overstap met één variabele op de website |
-| Alleen wat Specified gebruikt in het nieuwe beheer; recruitment-CRM niet mee | Specified beheert volgens de invullijst alleen vacatures en blog, sollicitaties gaan per mail. Oude tabellen blijven als archief in `payload`. Later uitbreiden kan, op vraag van Specified (2026-11-15) |
+| Alleen wat Specified gebruikt in het nieuwe beheer; recruitment-CRM niet mee (deels herzien op 2026-12-07: een eenvoudige leads-pipeline is terug, het oude CRM blijft weg) | Specified beheert volgens de invullijst alleen vacatures en blog, sollicitaties gaan per mail. Oude tabellen blijven als archief in `payload`. Later uitbreiden kan, op vraag van Specified (2026-11-15) |
 | Look van de SteylVisuals-studio in de Specified-huisstijl | Sam vindt de studio mooi ogen; matglas en beweging overgenomen, kleuren, letters en radius van Specified (2026-11-15) |
 | Seizoensthema helemaal weg (beheer, website en tabel) | Wens Sam (2026-11-29): niet nodig. Tabel met migratie verwijderd; logboekregels bewaard |
 | Beheer in de UI van een dashboardkit, met eigen UI-regels los van de website: pills, afgeronde panelen, invulvakken, mono-etiketten, zoekpalet; licht standaard, donker als keuze | Wens Sam (2026-11-28/29): eerst alleen kleuren, daarna "de UI volledig zo", niet elk detail. De huisregels van de website (radius 0, geen pills, geen kapitalen-labels, geen monospace) gelden daarom niet voor het beheer. Van Specified blijven de kleuren, het beeldmerk, IBM Plex en Bebas voor grote cijfers. Geen verzonnen cijfers; glitch-overgangen niet gebouwd |
@@ -383,6 +402,15 @@ De FAQ was alleen gelinkt vanuit de footer. Nu staat er een korte verwijzing ("N
 - **Nagekeken:** typecheck, productiebuild en lokale controle op 13 pagina's (NL en EN), met de user-agent van Facebook. Alle pagina's hebben de juiste `og:url`, een deelbeeld en een Twitter-beeld. Geen beschrijving is langer dan 158 tekens. Blogartikels houden hun eigen cover. De lintfout in de voorbeeldweergave (`react-hooks/refs`, `setHero`) bestond al en hoort niet bij deze wijziging.
 
 ## 8. Open punten
+
+**Leads en contacten (2026-12-07)**
+- [ ] **Akkoord van Specified.** De invullijst zei "alleen in mijn mail, geen overzicht in het beheer". Sam besliste nu anders; Simon en Tom moeten dat weten en goedkeuren voor het in productie aangaat.
+- [ ] **Privacyverklaring van de website aanpassen vóór het aanzetten:** dat formulieren en cv's bewaard worden in het beheer (Supabase in de EU, R2), waarom, wie erbij kan, en hoe lang. Blokkeert het aanzetten in productie.
+- [ ] **Bewaartermijn kandidaten bevestigen:** nu 24 maanden na de laatste activiteit (`BEWAAR_KANDIDATEN_MAANDEN`). Specified beslist (juridische keuze); bedrijfsleads hebben nog geen automatische termijn.
+- [ ] **Aanzetten in productie:** `LEADS_GEHEIM` (zelfde willekeurige waarde, minstens 32 tekens) in de Vercel-projecten `specified-website` en `specified-beheer` zetten en beide opnieuw deployen. Zonder die variabele wordt er niets bewaard en werkt alles zoals voorheen (alleen mail).
+- [ ] **Bullhorn-koppeling** (later): de REST API is betalend; eerst vragen naar de public/career-portal API. Velden `extern_bron`/`extern_id` liggen klaar.
+- [ ] **Opvolgsysteem** (later): herinneringen of een dagelijkse mail met wat vandaag opgevolgd moet worden, taken per lead. Basis (`opvolgen_op`, volgende stap, historiek) staat er.
+- [ ] Wie met de rol redacteur werkt, ziet geen leads. Als Specified dat anders wil: policies in de migratie aanpassen.
 
 **FAQ (2026-12-06)**
 - [ ] Specified laat de nieuwe FAQ-antwoorden nalezen, vooral het verschil met een uitzendkantoor, de uitleg bij de attesten en de formulering rond detachering (liefst ook door hun sociaal secretariaat). De homepage zegt bij de consultants nog "in dienst van Specified": laten bevestigen of dat voor alle consultants klopt, ook de freelancers. Vragen over prijzen, contractvorm en voordelen pas toevoegen als Specified daar tekst voor aanlevert.
@@ -544,7 +572,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-07 21:26_
+_Bijgewerkt: 2026-12-07 21:34_
 
 ### Nog niet op main
 
@@ -556,7 +584,9 @@ _Bijgewerkt: 2026-12-07 21:26_
 
 **2026-12-07**
 
-- website: SEO: deelbeeld en og:url per pagina, kortere beschrijvingen, kruimelpaden (`d1ffdf7`)
+- website: SEO: deelbeeld en og:url per pagina, kortere beschrijvingen, kruimelpaden (`d2b3a63`)
+- website: Laat het navigatielogo naar het eindbeeld van de hero gaan (`aec94d1`)
+- website: Verwijder dagen online uit de vacaturelijsten (`0c8a37e`)
 - website: Beheer: wissel inloglinks pas in na bevestiging (`2e386f5`)
 
 **2026-12-06**

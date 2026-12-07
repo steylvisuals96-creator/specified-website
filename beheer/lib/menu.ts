@@ -9,6 +9,7 @@ export type Icoon =
   | "team"
   | "media"
   | "revisies"
+  | "leads"
   | "gebruikers"
   | "logboek"
   | "account"
@@ -25,6 +26,11 @@ export type Groep = { naam: string; icoon: Icoon; links: MenuLink[]; kruimel?: b
 
 export const GROEPEN: Groep[] = [
   { naam: "Start", icoon: "overzicht", kruimel: false, links: [{ href: "/", label: "Overzicht", icoon: "overzicht" }] },
+  {
+    naam: "Contacten",
+    icoon: "leads",
+    links: [{ href: "/leads", label: "Leads", icoon: "leads", alleenBeheerder: true }],
+  },
   {
     naam: "Inhoud",
     icoon: "inhoud",

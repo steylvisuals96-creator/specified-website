@@ -49,6 +49,11 @@ const PADEN: Record<Icoon | "meer" | "zoek" | "uit" | "plus", React.ReactNode> =
     </>
   ),
   revisies: <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H11l-4.5 3.5V16H5.5A1.5 1.5 0 0 1 4 14.5zM8 8.5h8M8 11.5h5" />,
+  leads: (
+    <>
+      <path d="M3.5 5.5h17l-6.5 7.5v5.5l-4 2v-7.5z" />
+    </>
+  ),
   gebruikers: (
     <>
       <circle cx="12" cy="8.5" r="3.5" />

@@ -13,7 +13,8 @@ async function gegevens(beheerder: boolean): Promise<{ tellers: Tellers; zoek: Z
     const { count, error } = await q;
     return error ? undefined : (count ?? undefined);
   };
-  const [vacatures, concepten, revisies, vac, blog, rev] = await Promise.all([
+  const leeg = Promise.resolve({ count: null, error: null, data: null });
+  const [vacatures, concepten, revisies, vac, blog, rev, nieuweLeads, leadLijst] = await Promise.all([
     tel(sb.from("vacatures").select("id", { count: "exact", head: true }).eq("zichtbaar", true).eq("status", "actief")),
     tel(sb.from("blog").select("id", { count: "exact", head: true }).eq("status", "concept")),
     // De beheerder werkt de open opmerkingen af; de klant kijkt na wat klaar is.
@@ -21,13 +22,17 @@ async function gegevens(beheerder: boolean): Promise<{ tellers: Tellers; zoek: Z
     sb.from("vacatures").select("id, titel, status").order("aangemaakt", { ascending: false }).limit(60),
     sb.from("blog").select("id, titel, status").order("publicatiedatum", { ascending: false }).limit(60),
     sb.from("revisies").select("id, titel, status").neq("status", "afgerond").order("aangemaakt", { ascending: false }).limit(40),
+    // Leads zijn persoonsgegevens: alleen voor beheerders (RLS weigert de rest ook).
+    beheerder ? tel(sb.from("leads").select("id", { count: "exact", head: true }).eq("fase", "nieuw")) : undefined,
+    beheerder ? sb.from("leads").select("id, naam, bedrijf, fase").order("gewijzigd", { ascending: false }).limit(60) : leeg,
   ]);
   const zoek: ZoekItem[] = [
     ...((vac.data ?? []) as { id: string; titel: string; status: string }[]).map((v) => ({ soort: "Vacature" as const, titel: v.titel, href: `/vacatures/${v.id}`, extra: v.status })),
     ...((blog.data ?? []) as { id: string; titel: string; status: string }[]).map((a) => ({ soort: "Artikel" as const, titel: a.titel || "Naamloos artikel", href: `/blog/${a.id}`, extra: a.status })),
     ...((rev.data ?? []) as { id: string; titel: string; status: string }[]).map((r) => ({ soort: "Revisie" as const, titel: r.titel, href: `/revisies/${r.id}`, extra: r.status })),
+    ...((leadLijst.data ?? []) as { id: string; naam: string; bedrijf: string | null; fase: string }[]).map((l) => ({ soort: "Lead" as const, titel: l.bedrijf ? `${l.naam}, ${l.bedrijf}` : l.naam, href: `/leads/${l.id}`, extra: l.fase })),
   ];
-  return { tellers: { "/vacatures": vacatures, "/blog": concepten, "/revisies": revisies }, zoek };
+  return { tellers: { "/vacatures": vacatures, "/blog": concepten, "/revisies": revisies, "/leads": nieuweLeads || undefined }, zoek };
 }
 
 export default async function BeheerLayout({ children }: { children: React.ReactNode }) {
