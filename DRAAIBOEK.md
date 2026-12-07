@@ -204,7 +204,7 @@ Menu Contacten > Leads (`/leads`), **alleen voor beheerders** (rol creator of be
 
 ### SEO-bot
 
-In het beheer staat SEO-bot voor beheerders. Hij gebruikt Belgische zoekdata uit Google Search Console en vakonderzoek via Apify om SEO-titels en beschrijvingen voor zeven vaste pagina's te verbeteren. OpenAI schrijft na onderzoek maximaal één Vlaams blogconcept per week over industriële engineering. Het concept krijgt aanklikbare bronnen en optioneel een AI-cover in de R2-mediabibliotheek. Publicatie loopt via de blogeditor. Het beheerscherm bewaart de rapporten en toont de vorige en nieuwe metadata. Een beheerder kan voorstellen toepassen of verwerpen. Automatisch toepassen staat standaard uit.
+In het beheer staat SEO-bot voor beheerders. Hij gebruikt Belgische zoekdata uit Google Search Console en vakonderzoek via Parallel Search om SEO-titels en beschrijvingen voor zeven vaste pagina's te verbeteren. Na het onderzoek schrijft een model maximaal één Vlaams blogconcept per week over industriële engineering. Sinds 2026-12-07 loopt alles behalve Search Console via Vercel AI Gateway, net als het vertalen. Er zijn geen accounts of sleutels bij OpenAI of Apify meer nodig. Het zoeken gebeurt in fast mode (gratis tot 31 januari 2027, daarna ongeveer $0,015 per ronde). De bronnen komen rechtstreeks uit de zoekresultaten en nooit uit tekst van het model. Het tekstmodel volgt de modelrij van het vertalen. De cover is een WebP van GPT Image 2. Het concept krijgt aanklikbare bronnen en optioneel een AI-cover in de R2-mediabibliotheek. Publicatie loopt via de blogeditor. Het beheerscherm bewaart de rapporten en toont de vorige en nieuwe metadata. Een beheerder kan voorstellen toepassen of verwerpen. Automatisch toepassen staat standaard uit.
 
 Op 2026-11-16 is de goedgekeurde SEO-migratie uitgevoerd op het Supabase-productieproject. RLS staat op alle drie SEO-tabellen. De publieke Data API kan toegepaste metadata lezen en weigert toegang tot rapporten en voorstellen. Bij de controle waren er nul uitgevoerde rondes.
 
@@ -518,8 +518,8 @@ Rapport lokaal bij Sam, niet in git. De snelle codepunten zijn op 2026-11-24 doo
 - [x] Permanente doorverwijzingen (308, door Google behandeld als 301) van de 18 oude URL's op `specified.be` naar de nieuwe, in `next.config.ts` (2026-11-22): about-us naar `/#over-ons`, services en engineering-partner naar Voor bedrijven, career-partner naar Voor engineers, jobs naar Vacatures, spontaneous-application naar Open sollicitatie, alle `/job/...` naar het vacatureoverzicht (oude vacatures hebben andere adressen), privacy- en cookiepolicy naar de nieuwe pagina's, bedankpagina's naar Contact en Vacatures, test-slider-home naar de homepage. Lokaal alle 18 getest: elk eindigt op een 200. Met slash achteraan zijn het twee sprongen (Next haalt eerst de slash weg). Werkt pas echt na de domeinverhuis; daarna in Search Console de oude adressen nakijken.
 - [ ] Analytics en Search Console op een account van Specified zetten (huidige eigenaar onbekend).
 - [x] SEO-bot: productiemigratie `20261115_06_seo_bot.sql` uitgevoerd en publieke toegangsrechten gecontroleerd (2026-11-16).
-- [ ] SEO-bot: productievariabelen en Search Console-toegang toevoegen, verbruik bevestigen en na livegang de eerste ronde op `specified.be` uitvoeren.
-- [ ] Later wil Sam Vercel AI Gateway koppelen voor tekst en optioneel beeld. [Parallel Search via AI Gateway](https://vercel.com/changelog/parallel-web-search-is-now-on-ai-gateway) is een mogelijke vervanger voor het Apify-vakonderzoek. Eerst de bruikbaarheid van Vlaamse vakbronnen en bronlinks vergelijken; Search Console blijft de bron voor Google-prestaties van Specified.
+- [ ] SEO-bot: na livegang `SEO_SITE_URL`, Search Console (`SEO_GSC_*`) en `CRON_SECRET` zetten, dan `SEO_BOT_ENABLED=1` en de eerste ronde op `specified.be` controleren. Zonder Search Console draait de bot niet. Of blogconcepten al vóór de livegang mogen draaien, beslist Sam.
+- [x] SEO-bot omgezet naar Vercel AI Gateway (2026-12-07): Parallel Search in plaats van Apify, tekst en cover via de gateway in plaats van OpenAI. Getest met losse aanroepen (zoeken, Sonnet 5.5 en Gemini op het SEO-schema, WebP-cover). Er is nog geen volledige ronde gedraaid, want die schrijft in productie.
 - [ ] Aanlevering van de klant: logo in vector, huisstijlgids, teksten, vacaturelijst, quotes en cases, cijfers en certificaten (zegt klaar te hebben). Teamfoto's en bio's ontbreken, komen uit de shootdag.
 - [ ] Echte cijfers voor de statistieken: 32 consultants en 4 sectoren zijn bekend, klanten in cijfers en jaren ervaring nog niet. Bevestiging van de teksten uit `lib/inhoud.ts` (CMS bevat nog voorbeeldteksten uit de recruitment-richting).
 - [ ] Concurrentie bekijken (Abylsen, TEC, TMC, ENGIE Talents, Pauwels Consulting) en het goede meenemen, op vraag van de klant.
@@ -595,7 +595,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-07 23:09_
+_Bijgewerkt: 2026-12-07 23:14_
 
 ### Nog niet op main
 
@@ -607,6 +607,7 @@ _Bijgewerkt: 2026-12-07 23:09_
 
 **2026-12-07**
 
+- website: Formulier: bevestigingsmail tijdelijk omleiden met FORMULIER_TEST_NAAR (`223003b`)
 - website: Formulieren: keuzelijst in de huisstijl en keuze Anders bij Ik ben een (`345476f`)
 - website: Contactformulier: keuzelijst bedrijf of sollicitant in plaats van het veld bedrijf (`3252416`)
 - website: Formulieren: optionele toestemming voor nieuws en vacatures, bewaard op de lead (`0900055`)

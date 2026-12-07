@@ -37,13 +37,12 @@ export function seoConfig() {
     sleutel: process.env.SEO_GSC_PRIVATE_KEY?.replace(/\\n/g, "\n").trim(),
   };
   const site = geldigAdres(process.env.SEO_SITE_URL);
-  const apify = process.env.SEO_APIFY_TOKEN?.trim();
-  const openai = process.env.SEO_OPENAI_API_KEY?.trim();
+  // Zoeken, schrijven en beeld lopen via Vercel AI Gateway: op Vercel met het token van het project, lokaal met AI_GATEWAY_API_KEY.
+  const gateway = Boolean(process.env.VERCEL || process.env.AI_GATEWAY_API_KEY?.trim());
   const ontbreekt = [
     ...(!site ? ["Publieke website (SEO_SITE_URL)"] : []),
     ...(!google.property || !google.email || !google.sleutel ? ["Google Search Console"] : []),
-    ...(!apify ? ["Apify"] : []),
-    ...(!openai ? ["OpenAI"] : []),
+    ...(!gateway ? ["Vercel AI Gateway (AI_GATEWAY_API_KEY, alleen buiten Vercel)"] : []),
     ...(!process.env.CRON_SECRET || !process.env.SUPABASE_SECRET_KEY ? ["Vercel Cron / Supabase"] : []),
   ];
   return {
@@ -52,8 +51,6 @@ export function seoConfig() {
     beeld: process.env.SEO_BOT_IMAGES === "1",
     site,
     google,
-    apify,
-    openai,
     ontbreekt,
   };
 }

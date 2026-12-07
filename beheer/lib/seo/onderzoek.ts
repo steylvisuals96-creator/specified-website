@@ -1,5 +1,6 @@
 import "server-only";
 import { createSign } from "node:crypto";
+import { createGateway, generateText } from "ai";
 import { SEO_PAGINAS, type Bron, type ZoekSignaal } from "./config";
 
 const DAG = 86_400_000;
@@ -9,6 +10,10 @@ const VAKBRONNEN = [
   "imec.be", "vdab.be", "vlaanderen.be", "economie.fgov.be", "indumation.be",
   "food.be", "europa.eu", "flux50.com",
 ];
+/** Vacaturesites en vacatureportalen leveren geen vakinhoud. */
+const GEEN_VAKINHOUD = /\/eures\/|jv-details|\/vacature|\/jobs?\//i;
+/** Modellen die de zoekopdrachten uitvoeren: goedkoop, want ze schrijven niets. */
+const ZOEKMODELLEN = ["openai/gpt-5.4-mini", "google/gemini-3-flash", "openai/gpt-5-mini"];
 const ZOEKRONDES = [
   ["industriële automatisering PLC retrofit", "elektromechanisch onderhoud betrouwbaarheid"],
   ["engineering farmaceutische productie validatie", "onderhoud voedingsindustrie productie"],
@@ -97,6 +102,7 @@ function bronUrl(input: string) {
     const url = new URL(input);
     if (url.protocol !== "https:" || url.username || url.password || url.port || url.pathname === "/") return null;
     if (!VAKBRONNEN.some((domein) => url.hostname === domein || url.hostname.endsWith(`.${domein}`))) return null;
+    if (GEEN_VAKINHOUD.test(url.pathname)) return null;
     url.hash = "";
     for (const key of [...url.searchParams.keys()]) {
       if (/^(utm_|gclid$|fbclid$)/i.test(key)) url.searchParams.delete(key);
@@ -112,36 +118,66 @@ export function organisatie(bron: Pick<Bron, "url">) {
   return VAKBRONNEN.find((domein) => host === domein || host.endsWith(`.${domein}`)) ?? host;
 }
 
-type ApifyRij = { organicResults?: { url?: string; title?: string; description?: string }[] };
+type ZoekResultaat = { url?: string; title?: string | null; excerpts?: string[] };
 
-export async function vakOnderzoek(token: string, week: string, signalen: ZoekSignaal[], nu: Date) {
+/** Zoekfragment zonder Markdown en menuresten, op één regel. */
+const fragmentTekst = (excerpts: string[] = []) =>
+  excerpts.join(" ").replace(/[#*_>`|[\]]+/g, " ").replace(/\s+/g, " ").trim();
+
+/**
+ * Vakonderzoek via Parallel Search in Vercel AI Gateway. Het model voert alleen
+ * de zoekopdrachten uit; de bronnen komen rechtstreeks uit de zoekresultaten,
+ * nooit uit tekst van het model, en gaan daarna nog door bronUrl.
+ */
+export async function vakOnderzoek(sleutel: string, week: string, signalen: ZoekSignaal[], nu: Date) {
   const ronde = Math.floor(Date.parse(week) / (7 * DAG)) % ZOEKRONDES.length;
   const [eerste, tweede] = ZOEKRONDES[ronde];
-  const vakSites = "(site:sirris.be OR site:vlaio.be OR site:agoria.be OR site:buildwise.be OR site:essenscia.be OR site:imec.be OR site:europa.eu)";
-  const sinds = datum(nu.getTime() - 365 * DAG);
   const zoekterm = signalen.find((s) => /engineer|elektro|automati|industr|mechan|onderhoud|project/i.test(s.zoekterm))?.zoekterm
     .replace(/[^\p{L}\p{N} -]/gu, "").split(/\s+/).slice(0, 7).join(" ").trim();
-  const queries = [
-    `${eerste} ${vakSites} after:${sinds}`,
-    `${eerste} ${vakSites}`,
-    `${tweede} ${vakSites}`,
-    `${zoekterm || tweede} Vlaanderen ${vakSites}`,
-  ];
-  const rijen = await providerJson<ApifyRij[]>("Apify",
-    "https://api.apify.com/v2/actors/apify~google-search-scraper/run-sync-get-dataset-items?timeout=65&maxTotalChargeUsd=0.05", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ queries: [...new Set(queries)].join("\n"), countryCode: "be", languageCode: "nl", maxPagesPerQuery: 1 }),
-    }, 70_000);
-  if (!Array.isArray(rijen)) throw new Error("Apify gaf geen lijst met zoekresultaten.");
+  const opdrachten = [...new Set([eerste, tweede, `${zoekterm || tweede} Vlaanderen`])];
+  const gateway = createGateway({ apiKey: sleutel });
+  const zoek = gateway.tools.parallelSearch({
+    // Alleen een modus in de configuratie maakt de zoekopdracht gratis (tot 31 januari 2027, daarna $5 per 1.000).
+    mode: "fast",
+    maxResults: 10,
+    location: "be",
+    sourcePolicy: { includeDomains: VAKBRONNEN.filter((d) => d !== "vdab.be"), afterDate: datum(nu.getTime() - 2 * 365 * DAG) },
+    excerpts: { maxCharsPerResult: 700 },
+  });
+
+  let rijen: ZoekResultaat[] | null = null;
+  let laatste: unknown;
+  for (const model of ZOEKMODELLEN) {
+    try {
+      const uit = await generateText({
+        model: gateway(model),
+        system: "Je voert zoekopdrachten uit voor vakonderzoek. Doe voor elk gevraagd onderwerp precies één zoekopdracht, in het Nederlands, naar vakartikels en praktijkuitleg van Vlaamse en Europese vakorganisaties. Antwoord daarna alleen met: klaar.",
+        prompt: opdrachten.map((o, i) => `${i + 1}. ${o}`).join("\n"),
+        tools: { zoek },
+        toolChoice: "required",
+        stopWhen: ({ steps }) => steps.length >= 2,
+        maxOutputTokens: 400,
+        abortSignal: AbortSignal.timeout(70_000),
+      });
+      rijen = uit.steps.flatMap((stap) => stap.content)
+        .filter((deel) => deel.type === "tool-result")
+        .flatMap((deel) => ((deel.output as { results?: ZoekResultaat[] } | undefined)?.results ?? []));
+      break;
+    } catch (fout) {
+      laatste = fout;
+    }
+  }
+  if (!rijen) {
+    console.error("[seo] Zoeken via AI Gateway mislukt.", laatste instanceof Error ? laatste.message.slice(0, 300) : laatste);
+    throw new Error("Het zoeken naar vakbronnen via Vercel AI Gateway is mislukt.");
+  }
 
   const bronnen = new Map<string, Bron>();
-  for (const rij of rijen) {
-    for (const item of rij.organicResults ?? []) {
-      const url = bronUrl(item.url ?? "");
-      if (!url || bronnen.has(url.href) || !item.title?.trim() || !item.description?.trim()) continue;
-      bronnen.set(url.href, { url: url.href, titel: item.title.trim().slice(0, 180), fragment: item.description.trim().slice(0, 480) });
-    }
+  for (const item of rijen) {
+    const url = bronUrl(item.url ?? "");
+    const fragment = fragmentTekst(item.excerpts);
+    if (!url || bronnen.has(url.href) || !item.title?.trim() || fragment.length < 40) continue;
+    bronnen.set(url.href, { url: url.href, titel: item.title.trim().slice(0, 180), fragment: fragment.slice(0, 480) });
   }
 
   // Bewaar genoeg verschillende organisaties als een zoekopdracht één site domineert.

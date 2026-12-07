@@ -140,7 +140,8 @@ async function vraag<T>(model: string, sleutel: string, v: Verzoek): Promise<T> 
 /** Eén vraag met een vast antwoordformaat, aan het eerste model dat gratis mag. */
 export async function gatewayJson<T>(sleutel: string, verzoek: Verzoek): Promise<T> {
   let laatste: unknown;
-  for (const model of werkend ? [werkend] : MODELLEN) {
+  // Eerst het model dat vorige keer werkte; weigert dat nu (ander soort vraag), dan de rest van de rij.
+  for (const model of werkend ? [werkend, ...MODELLEN.filter((m) => m !== werkend)] : MODELLEN) {
     try {
       const uit = await vraag<T>(model, sleutel, verzoek);
       if (werkend !== model) console.log("AI Gateway model:", model, gebruiktModel().geweigerd ? `| geweigerd: ${gebruiktModel().geweigerd}` : "");

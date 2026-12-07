@@ -1,6 +1,7 @@
 import "server-only";
 import { r2Ingesteld, verwijderBestand, zetBestand } from "../r2";
 import { supabaseAdmin } from "../supabase/server";
+import { vertaalSleutel } from "../vertaal/gateway";
 import { verversWebsite } from "../website";
 import { seoConfig, type Rapport, type ZoekSignaal } from "./config";
 import { organisatie, vakOnderzoek, weekStart, zoekSignalen } from "./onderzoek";
@@ -57,6 +58,12 @@ export async function voerSeoUit() {
   if (!config.actief) return { status: "uit" } as const;
   if (config.ontbreekt.length) return { status: "configuratie ontbreekt" } as const;
 
+  const sleutel = await vertaalSleutel();
+  if (!sleutel) {
+    console.error("[seo] Geen toegang tot Vercel AI Gateway (geen OIDC-token of AI_GATEWAY_API_KEY).");
+    return { status: "configuratie ontbreekt" } as const;
+  }
+
   const sb = supabaseAdmin({ timeout: 9000 });
   const nu = new Date();
   const week = weekStart(nu);
@@ -83,7 +90,7 @@ export async function voerSeoUit() {
     if (google && !signalen.length) meldingen.push("Google Search Console gaf geen pagina’s die aan de drempels voldoen.");
 
     const [gevonden, kandidaten, bestaande] = await Promise.all([
-      vakOnderzoek(config.apify!, week, signalen, nu).catch((fout: unknown) => {
+      vakOnderzoek(sleutel, week, signalen, nu).catch((fout: unknown) => {
         meldingen.push(foutmelding(fout, "Het vakonderzoek is mislukt."));
         return null;
       }),
@@ -101,7 +108,7 @@ export async function voerSeoUit() {
     }
 
     const resultaat = schrijfBlog || kandidaten.length
-      ? await schrijfSeo(config.openai!, kandidaten, schrijfBlog ? bronnen : [],
+      ? await schrijfSeo(sleutel, kandidaten, schrijfBlog ? bronnen : [],
         (bestaande.data ?? []).slice(0, 60).map((a) => a.titel), signalen.slice(0, 12).map((s) => s.zoekterm))
       : { voorstellen: [], artikel: null };
     const voorstellen = maakVoorstellen(resultaat.voorstellen, kandidaten);
@@ -116,7 +123,7 @@ export async function voerSeoUit() {
       else if (!concept.beeldPrompt || !concept.beeldAlt) meldingen.push("Het concept bevatte onvoldoende informatie voor een blogcover.");
       else {
         try {
-          const bytes = await genereerCover(config.openai!, concept.beeldPrompt);
+          const bytes = await genereerCover(sleutel, concept.beeldPrompt);
           opslag = `media/seo/${run.id}.webp`;
           await zetBestand(opslag, bytes.buffer, "image/webp", AbortSignal.timeout(10_000));
           media = { sleutel: opslag, bestandsnaam: `${concept.rij.slug}-ai.webp`, grootte: bytes.length, alt: concept.beeldAlt };
