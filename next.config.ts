@@ -121,7 +121,15 @@ const nextConfig: NextConfig = {
       ["/cookie-policy", "/en/cookies"],
       ["/test-slider-home", "/en"],
     ];
-    return oud.map(([source, destination]) => ({ source, destination, permanent: true }));
+    return [
+      {
+        source: "/admin",
+        has: [{ type: "host", value: "(?:www\\.)?specified\\.be" }],
+        destination: "https://beheer.specified.be/",
+        permanent: false,
+      },
+      ...oud.map(([source, destination]) => ({ source, destination, permanent: true })),
+    ];
   },
   async headers() {
     // De voorbeeldpagina krijgt dezelfde headers, behalve frame-ancestors en
