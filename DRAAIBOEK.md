@@ -409,6 +409,10 @@ De FAQ was alleen gelinkt vanuit de footer. Nu staat er een korte verwijzing ("N
 - **PageSpeed** (7 december, `specified-website.vercel.app`, via pagespeed.web.dev). Mobiel: prestaties 99, toegankelijkheid 100, praktische tips 100, LCP 0,9 s, CLS 0,001, TBT 120 ms. Desktop: 100, 100 en 100. SEO staat op beide op 69 door de bewuste `noindex` op het Vercel-adres. Op 23 november, vóór die header, was het 100. Na de livegang opnieuw meten op het echte domein.
 - **Nagekeken:** typecheck, productiebuild en lokale controle van de koppen en de JSON-LD op home, Voor bedrijven (NL en EN), Vacatures en Voor engineers.
 
+### Conceptartikel "Engineering consultant worden in België" (2026-12-07, uit het SEO-onderzoek)
+
+Rechtstreeks in `public.blog` gezet als **concept** (adres `engineering-consultant-worden-in-belgie`, 889 woorden), dus niet online. Nagekeken: de publieke API geeft het niet terug, en het adres geeft 404. Het artikel behandelt wat een engineering consultant doet, het verschil met een vaste job, de opleiding, de attesten (VCA VOL, BA4, BA5), de sectoren en de stappen naar een eerste opdracht. Het sluit af met Specified, met links naar vacatures, Voor engineers, open sollicitatie en `/faq#engineers`. SEO-titel en -beschrijving zijn ingevuld. Specified-feiten komen alleen uit `lib/inhoud.ts`. Het is geschreven als bron voor AI-assistenten (GEO): elke sectie beantwoordt één vraag en begint met het antwoord.
+
 ## 8. Open punten
 
 **Leads en contacten (2026-12-07)**
@@ -421,6 +425,7 @@ De FAQ was alleen gelinkt vanuit de footer. Nu staat er een korte verwijzing ("N
 - [ ] Wie met de rol redacteur werkt, ziet geen leads. Als Specified dat anders wil: policies in de migratie aanpassen.
 
 **FAQ (2026-12-06)**
+- [ ] Conceptartikel "Engineering consultant worden in België" laten nalezen door Simon (Beheer > Blog). Nog een coverbeeld kiezen, en "gespecialiseerd in elektromechanica" laten bevestigen. Bij publiceren maakt het beheer zelf de Engelse vertaling.
 - [ ] Specified laat de nieuwe FAQ-antwoorden nalezen, vooral het verschil met een uitzendkantoor, de uitleg bij de attesten en de formulering rond detachering (liefst ook door hun sociaal secretariaat). De homepage zegt bij de consultants nog "in dienst van Specified": laten bevestigen of dat voor alle consultants klopt, ook de freelancers. Vragen over prijzen, contractvorm en voordelen pas toevoegen als Specified daar tekst voor aanlevert.
 - [ ] Na de livegang de Rich Results Test en Search Console nakijken op de FAQPage- en organisatiegegevens, en nagaan of `/llms.txt` de links van het echte domein toont.
 
@@ -580,7 +585,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-07 21:38_
+_Bijgewerkt: 2026-12-07 21:47_
 
 ### Nog niet op main
 
@@ -592,6 +597,7 @@ _Bijgewerkt: 2026-12-07 21:38_
 
 **2026-12-07**
 
+- website: Leads: eigenaar blijft bewaard als een beheerder het creator-profiel niet ziet (`b1b2ad1`)
 - website: SEO: zoektermen in koppen, WebSite-, Service- en ItemList-gegevens (`809d69a`)
 - website: Leads en contacten: pipeline voor bedrijven en kandidaten in het beheer (`a44fdcd`)
 - website: SEO: deelbeeld en og:url per pagina, kortere beschrijvingen, kruimelpaden (`d2b3a63`)
