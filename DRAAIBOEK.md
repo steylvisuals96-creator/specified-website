@@ -81,6 +81,8 @@ Verder beeldwerk:
 
 Vier formulieren uit één beschrijving (`lib/formulieren.ts`): sollicitatie bij een vacature, open sollicitatie, contact en aanvraag consultant. `components/Formulier.tsx` tekent ze, `app/api/formulier/route.ts` controleert opnieuw en mailt via Resend: een melding naar Specified (cv als bijlage, antwoorden gaat naar de bezoeker) en een bevestiging naar de bezoeker. Er wordt niets opgeslagen. Beveiliging: alleen eigen origin (de Origin-header is verplicht, sinds 2026-11-24), verborgen valkuilveld, minimale invultijd, 5 per 10 minuten per IP (per server), cv alleen pdf of Word tot 4 MB en sinds 2026-11-24 ook gecontroleerd op de eerste bytes van het bestand. **Sinds 2026-12-07 gaat er na de mail ook een kopie naar het beheer** (`lib/leads-doorsturen.ts` naar `beheer/app/api/leads`), dat er een lead van maakt in de pipeline; zie deel 4, Leads en contacten. Daarvoor werd niets opgeslagen. Lukt het doorsturen niet, dan krijgt de bezoeker toch "verstuurd" (de mail is al weg) en gaat er een foutmelding naar SteylVisuals. **Sinds 2026-12-07 ook omgekeerd:** vertrekt de mail niet (Resend weigert of is niet ingesteld), dan bewaart het beheer de lead meteen en krijgt de bezoeker toch "verstuurd"; alleen als ook dat mislukt, ziet hij de foutmelding met het e-mailadres. Getest lokaal met een ongeldige Resend-sleutel. De bevestiging aan de bezoeker bevat sinds 2026-11-24 alleen vaste tekst ("Hallo," en de bedanktekst), niet meer de ingevulde naam of de vacature.
 
+**Mails in de huisstijl (2026-12-07, wens Sam):** melding en bevestiging zijn HTML-mails (`lib/mail-sjabloon.ts`), met de tekstversie ernaast. Olijfzwart canvas, kaart `#1D1E16`, bot-witte tekst, logo bovenaan (`public/mail/specified-logo.png`, uit `logo_specified.svg`). De kop is een afbeelding in Bebas Neue (`public/mail/kop-*.png`), omdat Gmail geen webfonts laadt; bij geblokkeerde beelden toont de alt-tekst de kop. Opnieuw maken na een tekstwijziging: `node scripts/mail-koppen.mjs` (lettertype en OFL-licentie in `scripts/fonts/`). Alleen vaste koppen, geen beelden met tekst van bezoekers. Melding aan Specified: kop in bot-wit, vacature eronder, velden als tabel, limoen knop "Open bij Leads in het beheer". Bevestiging: kop "Goed ontvangen." of "Well received." in limoen, zoals "Verstuurd." op de site. Lopende tekst in IBM Plex Sans, met Helvetica of Arial als terugval waar het mailprogramma geen webfonts laadt.
+
 Het LinkedIn-veld aanvaardt ook een adres zonder `https://` (de server vult het aan, sinds 2026-11-30); de browser blokkeert de sollicitatie daar niet meer op.
 
 Nodig in Vercel (website): `RESEND_API_KEY`, `FORMULIER_AAN` (ontvanger, later `Simon.claeys@specified.be`), `FORMULIER_VAN` (afzender op een in Resend geverifieerd domein). **Zonder geverifieerd domein bezorgt Resend alleen bij de eigenaar van het account**: de melding naar Simon en de bevestiging naar bezoekers werken dus pas na verificatie van `specified.be` in Resend (DNS-records). Zonder sleutels geeft het formulier in productie een nette foutmelding met het e-mailadres.
@@ -586,7 +588,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-07 22:14_
+_Bijgewerkt: 2026-12-07 22:20_
 
 ### Nog niet op main
 
@@ -598,6 +600,7 @@ _Bijgewerkt: 2026-12-07 22:14_
 
 **2026-12-07**
 
+- website: Draaiboek: formulieren mailen live via Resend, bevestiging wacht op DNS (`aac7303`)
 - website: Draaiboek: ontvanger en afzender formulieren gezet, Resend-sleutel volgt (`b806acb`)
 - website: Formulieren: lead meteen bewaren als de mail niet vertrekt (`b07d5f1`)
 - website: Draaiboek: LEADS_GEHEIM in productie, formulieren wachten op Resend (`d007a5e`)

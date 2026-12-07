@@ -3,6 +3,8 @@ import { meldFout } from "@/lib/foutmelding";
 import { CV_EXTENSIES, CV_MAX_BYTES, FORMULIEREN, SOORT_TITEL, formulieren, isSoort } from "@/lib/formulieren";
 import { isTaal, type Taal } from "@/lib/taal";
 import { stuurNaarBeheer } from "@/lib/leads-doorsturen";
+import { bevestigingHtml, meldingHtml } from "@/lib/mail-sjabloon";
+import { BEHEER_URL } from "@/lib/beheer";
 
 /** Meldingen aan de bezoeker, in de taal van het formulier. De melding aan Specified blijft Nederlands. */
 const M = {
@@ -25,6 +27,7 @@ const M = {
     mislukt: "Versturen lukt nu niet. Probeer het later opnieuw of mail ons op info@specified.be.",
     onderwerp: (soort: string) => `We hebben je ${soort === "contact" ? "bericht" : soort === "aanvraag" ? "aanvraag" : "sollicitatie"} ontvangen`,
     dag: "Hallo,",
+    kop: "Goed ontvangen.",
     automatisch: "Dit is een automatische bevestiging. Heb je nog een vraag, antwoord dan gewoon op deze mail.",
     adres: "Veldkant 31a, 2550 Kontich",
   },
@@ -47,6 +50,7 @@ const M = {
     mislukt: "Sending is not possible right now. Please try again later or email us at info@specified.be.",
     onderwerp: (soort: string) => `We have received your ${soort === "contact" ? "message" : soort === "aanvraag" ? "request" : "application"}`,
     dag: "Hello,",
+    kop: "Well received.",
     automatisch: "This is an automatic confirmation. If you have any questions, simply reply to this email.",
     adres: "Veldkant 31a, 2550 Kontich, Belgium",
   },
@@ -255,6 +259,9 @@ export async function POST(req: Request) {
   }
 
   const van = process.env.FORMULIER_VAN || "Specified website <onboarding@resend.dev>";
+  // Logo en links in de mail wijzen naar de site waarop het formulier ingevuld is.
+  const site = `https://${req.headers.get("host")}`;
+  const tijdstip = new Date().toLocaleString("nl-BE", { timeZone: "Europe/Brussels" });
   const titel = SOORT_TITEL[soort] + (vacature ? `: ${vacature}` : "");
   const regels = [
     titel,
@@ -264,7 +271,7 @@ export async function POST(req: Request) {
     cv ? `Cv in bijlage: ${cv.name}` : null,
     pagina ? `Verstuurd vanaf: ${pagina}` : null,
     taal === "en" ? "Taal: Engels (de bezoeker gebruikte de Engelse site; antwoord liefst in het Engels)" : null,
-    `Tijdstip: ${new Date().toLocaleString("nl-BE", { timeZone: "Europe/Brussels" })}`,
+    `Tijdstip: ${tijdstip}`,
     "",
     "Antwoorden op deze mail gaat rechtstreeks naar de afzender.",
   ].filter((r) => r !== null);
@@ -276,6 +283,7 @@ export async function POST(req: Request) {
       reply_to: email,
       subject: eenRegel(`${titel}, ${naam}`).slice(0, 180),
       text: regels.join("\n"),
+      html: meldingHtml({ soort, titel: SOORT_TITEL[soort], vacature, naam, waarden, cvNaam: cv?.name ?? null, pagina, engels: taal === "en", tijdstip, site, beheer: BEHEER_URL }),
       ...(cv
         ? { attachments: [{ filename: cv.name.replace(/[^\w.\- ]+/g, "_").slice(-120), content: Buffer.from(await cv.arrayBuffer()).toString("base64") }] }
         : {}),
@@ -306,6 +314,7 @@ export async function POST(req: Request) {
           m.adres,
           "specified.be",
         ].filter((r) => r !== null).join("\n"),
+        html: bevestigingHtml({ taal, kop: m.kop, dag: m.dag, bedankt: formulieren(taal)[soort].bedankt, automatisch: m.automatisch, adres: m.adres, site }),
       });
     } catch (err) {
       await meldFout(err, { bron: "bevestigingsmail", route: "/api/formulier", methode: "POST" });
