@@ -549,22 +549,16 @@ html:not(.js) .tekening .tekening__intro { display: none; }
 }
 .jobs__rij:focus-visible::before { transform: scaleX(1); }
 .jobs__rij:focus-visible { color: var(--on-lime); }
-.jobs__rij:focus-visible .jobs__meta, .jobs__rij:focus-visible .jobs__vers-label,
-.jobs__rij:focus-visible .jobs__getal { color: var(--on-lime); }
+.jobs__rij:focus-visible .jobs__meta { color: var(--on-lime); }
 @media (hover: hover) and (pointer: fine) {
   .jobs__rij:hover::before { transform: scaleX(1); }
   .jobs__rij:hover { color: var(--on-lime); }
-  .jobs__rij:hover .jobs__meta, .jobs__rij:hover .jobs__vers-label,
-  .jobs__rij:hover .jobs__getal { color: var(--on-lime); }
+  .jobs__rij:hover .jobs__meta { color: var(--on-lime); }
 }
 .jobs__veeg {
   position: absolute; inset: 0 calc(var(--gutter) * -1); z-index: -1; pointer-events: none;
   background: var(--lime-vlak); transform: scaleX(0);
 }
-.jobs__vers { flex-basis: 100%; display: flex; align-items: baseline; gap: 0.5rem; }
-.jobs__vers[data-leeg="true"] { display: none; }
-.jobs__getal { font-size: 2.75rem; line-height: 0.9; color: var(--lime-300); }
-.jobs__vers-label { font-size: 0.75rem; font-weight: 500; color: var(--bone-400); }
 .jobs__titel { font-size: 1.5rem; font-weight: 600; line-height: 1.15; }
 .jobs__rij > .jobs__titel, .jobs__kopcel { flex-basis: 100%; }
 /* Titel met, bij een ingevulde vacature, het label ernaast. */
@@ -575,9 +569,6 @@ html:not(.js) .tekening .tekening__intro { display: none; }
 .jobs__alle { margin-top: clamp(32px, 4vw, 56px); }
 @media (min-width: 1000px) {
   .jobs__rij { display: grid; grid-template-columns: minmax(0, 1.6fr) 1.2fr 1fr 1fr 0.6fr; align-items: center; padding: 1.5rem 0; }
-  .jobs__lijst[data-vers] .jobs__rij { grid-template-columns: 6rem minmax(0, 1.6fr) 1.2fr 1fr 1fr 0.6fr; }
-  .jobs__vers { flex-direction: column; gap: 0; }
-  .jobs__vers[data-leeg="true"] { display: flex; }
   .jobs__meta:empty { display: block; }
 }
 

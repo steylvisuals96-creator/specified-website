@@ -15,7 +15,7 @@ import {
 } from "@/components/paginas/Weergaven";
 import { getPagina, paginaDef, samenvoegenPagina, type PaginaTeksten } from "@/lib/paginas";
 import { getSettings, type SiteSettings } from "@/lib/settings";
-import { getVacatures, dagenOnline } from "@/lib/vacatures";
+import { getVacatures } from "@/lib/vacatures";
 import { getBlogPosts, type BlogPost } from "@/lib/blog";
 import { CONTACT } from "@/lib/inhoud";
 import { useVoorbeeld } from "@/lib/useVoorbeeld";
@@ -63,7 +63,7 @@ export default function PaginaVoorbeeld({ toon }: { toon: string }) {
     getSettings(taal).then(setSettings);
     if (toon === "vacatures")
       getVacatures(100, taal).then((l) =>
-        setVacatures(l.map((v) => ({ slug: v.slug, titel: v.titel, vakgebied: v.vakgebied, locatie: v.locatie, uren: v.uren, ervaring: v.ervaring, ingevuld: v.ingevuld, heeftEngels: v.heeftEngels, dagen: dagenOnline(v) }))),
+        setVacatures(l.map((v) => ({ slug: v.slug, titel: v.titel, vakgebied: v.vakgebied, locatie: v.locatie, uren: v.uren, ervaring: v.ervaring, ingevuld: v.ingevuld, heeftEngels: v.heeftEngels }))),
       );
     if (toon === "blog") getBlogPosts(taal).then(setPosts);
   }, [toon, taal]);

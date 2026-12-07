@@ -275,15 +275,6 @@ export async function getVacature(slug: string, taal: Taal = "nl"): Promise<Vaca
   return vorm(v, taal);
 }
 
-const DAG = 24 * 60 * 60 * 1000;
-
-/** Aantal dagen online, of undefined zonder datum. */
-export function dagenOnline(v: Vacature): number | undefined {
-  if (!v.geplaatst) return undefined;
-  const t = new Date(v.geplaatst).getTime();
-  return Number.isNaN(t) ? undefined : Math.max(0, Math.floor((Date.now() - t) / DAG));
-}
-
 export function datumVoluit(iso?: string, taal: Taal = "nl"): string {
   if (!iso) return "";
   const d = new Date(iso);

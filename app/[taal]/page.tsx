@@ -14,7 +14,7 @@ import Footer from "@/components/Footer";
 import Disciplines from "@/components/Disciplines";
 import ScrollMomenten from "@/components/ScrollMomenten";
 import { getSettings, getTeam } from "@/lib/settings";
-import { getVacatures, dagenOnline } from "@/lib/vacatures";
+import { getVacatures } from "@/lib/vacatures";
 import type { Metadata } from "next";
 
 export const revalidate = 60;
@@ -38,7 +38,6 @@ async function getRecentJobs(taal: Taal) {
     location: v.locatie,
     sector: v.vakgebied,
     ervaring: v.ervaring,
-    dagen: dagenOnline(v),
   }));
 }
 

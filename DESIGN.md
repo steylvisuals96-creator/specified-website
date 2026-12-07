@@ -96,8 +96,7 @@ CONTACT (gecentreerd, e-mail groot, 1 knop) + FOOTER
 (`title`, tabulaire cijfers) + één regel `meta`. Alleen echte gegevens uit de CMS; geen verzonnen cijfers.
 
 **Vacaturerij** — haarlijn boven/onder, hoogte ≥ 88px. Kolommen: titel (`title`), regio, discipline,
-niveau, contract (`meta`, `--bone-400`). Links in de rij het aantal dagen online in Bebas limoen
-("3d", "12d") in plaats van 01/02/03: vacatures zijn geen volgorde, versheid is wel informatie.
+niveau, contract (`meta`, `--bone-400`).
 Hover/focus: limoen balk over de volle breedte, tekst `--ink-900`. De hele rij is één link.
 
 **Sfeerbeelden** — De diensten op de homepage tonen een pompinstallatie en een consultant van op de rug tijdens de inbedrijfstelling. De AI-beelden volgen dezelfde fotografische stijl, met olijfgrijs staal, natuurlijk licht en een klein groen statuslicht. Ze staan in de mediabibliotheek van het beheer. De hero blijft een technische tekening.

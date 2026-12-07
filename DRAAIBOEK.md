@@ -50,7 +50,7 @@ Richting **Signatuurmerk**. Alles staat in `DESIGN.md`; hier de kern.
 | Route | Inhoud |
 |---|---|
 | `/` | Hero als technische tekening, disciplines, diensten, vacatures, team, contact |
-| `/vacatures` | Lijst met één filter op vakgebied; elke rij linkt naar de vacaturepagina. Ingevulde vacatures staan onderaan, gemarkeerd naast de titel. Onder 900 px is het filter één rij die je opzij schuift, met zachte randen. De kolom "dagen online" bestaat alleen als een open vacature jonger is dan 31 dagen |
+| `/vacatures` | Lijst met één filter op vakgebied; elke rij linkt naar de vacaturepagina. Ingevulde vacatures staan onderaan, gemarkeerd naast de titel. Onder 900 px is het filter één rij die je opzij schuift, met zachte randen. Op 2026-12-07 is de teller “dagen online” verwijderd uit de Nederlandse en Engelse vacaturerijen op de homepage en het vacatureoverzicht |
 | `/vacatures/[slug]` | Pagina per vacature: tekst, kenmerken (vakgebied, locatie, uren, ervaring, opleiding, talen, plaatsingsdatum, geen salaris), sollicitatieformulier en JobPosting voor Google. Onder 1000 px staat er ook een knop Solliciteer onder de titel. Ingevuld: geen formulier, `noindex` |
 | `/voor-bedrijven`, `/voor-engineers` | Diensten, profielen, sectoren, werkwijze, cijfers en attesten; aanvraagformulier voor een consultant |
 | `/open-sollicitatie`, `/contact`, `/faq` | Formulieren en veelgestelde vragen (21 vragen in drie groepen met ankers `#specified`, `#engineers` en `#bedrijven`, met FAQPage-gegevens die via `@id` naar de organisatie op de homepage verwijzen) |
@@ -534,7 +534,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-07 18:09_
+_Bijgewerkt: 2026-12-07 18:11_
 
 ### Nog niet op main
 
@@ -543,6 +543,10 @@ _Bijgewerkt: 2026-12-07 18:09_
 - branch `preview/streepjes-nav`: 1 commit(s) voor op main
 
 ### Op main
+
+**2026-12-07**
+
+- website: Beheer: wissel inloglinks pas in na bevestiging (`2e386f5`)
 
 **2026-12-06**
 

@@ -48,10 +48,6 @@ const nl = {
     leeg: "Er staan op dit moment geen vacatures online. Stuur ons gerust je cv: we zoeken ook buiten de openstaande jobs.",
     open: "Stuur een open sollicitatie",
     alle: "Bekijk alle vacatures",
-    nieuw: "Nieuw",
-    vandaag: "vandaag online",
-    dag: "dag online",
-    dagen: "dagen online",
     alleFilter: "Alle",
     vakgebied: "Vakgebied",
     getoond: (n: number, ingevuld = 0) => `${n} vacature${n === 1 ? "" : "s"} getoond${ingevuld ? `, waarvan ${ingevuld} ingevuld` : ""}`,
@@ -160,10 +156,6 @@ const en: Teksten = {
     leeg: "There are no job openings online right now. Feel free to send us your resume: we also recruit beyond the open positions.",
     open: "Send a general application",
     alle: "View all jobs",
-    nieuw: "New",
-    vandaag: "online today",
-    dag: "day online",
-    dagen: "days online",
     alleFilter: "All",
     vakgebied: "Field",
     getoond: (n: number, ingevuld = 0) => `${n} job${n === 1 ? "" : "s"} shown${ingevuld ? `, ${ingevuld} of them filled` : ""}`,
@@ -229,12 +221,3 @@ const en: Teksten = {
 
 export const UI: Record<Taal, Teksten> = { nl, en };
 export const ui = (taal: Taal) => UI[taal];
-
-/** "3 dagen online", alleen als het nieuws is: "90 dagen online" leest als oud, niet als vers. */
-export function versheid(dagen: number | undefined, taal: Taal = "nl") {
-  if (dagen === undefined || dagen > 30) return null;
-  const t = UI[taal].jobs;
-  // De sleutels erbij, zodat de weergave de aangepaste tekst uit het beheer kan tonen (UiTekst).
-  if (dagen < 1) return { getal: t.nieuw, label: t.vandaag, getalSleutel: "jobs.nieuw", labelSleutel: "jobs.vandaag" };
-  return { getal: String(dagen), label: dagen === 1 ? t.dag : t.dagen, getalSleutel: undefined, labelSleutel: dagen === 1 ? "jobs.dag" : "jobs.dagen" };
-}

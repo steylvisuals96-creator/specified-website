@@ -150,7 +150,7 @@ export function VoorEngineersWeergave({ t, a, footer, taal = "nl" }: MetAlgemeen
   );
 }
 
-export type VacatureRij = { slug: string; titel: string; vakgebied: string; locatie: string; uren: string; ervaring: string; ingevuld: boolean; dagen?: number; heeftEngels?: boolean };
+export type VacatureRij = { slug: string; titel: string; vakgebied: string; locatie: string; uren: string; ervaring: string; ingevuld: boolean; heeftEngels?: boolean };
 
 export function VacaturesWeergave({ t, footer, vacatures, taal = "nl" }: Basis & { vacatures: VacatureRij[] }) {
   const open = vacatures.filter((v) => !v.ingevuld).length;

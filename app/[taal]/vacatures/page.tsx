@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { VacaturesWeergave } from "@/components/paginas/Weergaven";
 import { getPagina } from "@/lib/paginas";
 import { getSettings } from "@/lib/settings";
-import { getVacatures, dagenOnline } from "@/lib/vacatures";
+import { getVacatures } from "@/lib/vacatures";
 import { huidigeTaal } from "@/lib/taal-server";
 import { lokaalPad, taalAlternates } from "@/lib/taal";
 
@@ -44,7 +44,6 @@ export default async function VacaturesPage() {
         ervaring: v.ervaring,
         ingevuld: v.ingevuld,
         heeftEngels: v.heeftEngels,
-        dagen: dagenOnline(v),
       }))}
     />
   );
