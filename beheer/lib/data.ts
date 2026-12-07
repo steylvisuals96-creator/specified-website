@@ -79,13 +79,13 @@ export async function vacatures(): Promise<Vacature[]> {
   return (data ?? []) as Vacature[];
 }
 
-export async function vacature(id: string): Promise<(Vacature & { salaris: string }) | null> {
+export async function vacature(id: string): Promise<(Vacature & { salaris: string; linkedinConcept: string | null }) | null> {
   const sb = await supabaseServer();
   const [{ data: v }, { data: intern }] = await Promise.all([
     sb.from("vacatures").select("*").eq("id", id).maybeSingle(),
-    sb.from("vacatures_intern").select("salaris").eq("vacature_id", id).maybeSingle(),
+    sb.from("vacatures_intern").select("salaris, linkedin_concept").eq("vacature_id", id).maybeSingle(),
   ]);
-  return v ? { ...(v as Vacature), salaris: intern?.salaris ?? "" } : null;
+  return v ? { ...(v as Vacature), salaris: intern?.salaris ?? "", linkedinConcept: intern?.linkedin_concept ?? null } : null;
 }
 
 export async function artikels(): Promise<Artikel[]> {

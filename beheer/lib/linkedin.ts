@@ -1,0 +1,1 @@
+export const LINKEDIN_CONCEPT_MAX = 2600;

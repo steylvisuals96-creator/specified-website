@@ -8,6 +8,7 @@ import { datum, dbFout, lijst, slugify, tekst, uuidOfNull, vinkje, type Resultaa
 import { CONTRACTEN, ERVARING, OPLEIDING, STATUSSEN, TALEN, UREN, VAKGEBIEDEN, toegestaan } from "../opties";
 import { schoonDocument } from "../richtekst";
 import { verversWebsite } from "../website";
+import { LINKEDIN_CONCEPT_MAX } from "../linkedin";
 import { vertaalNaOpslaan } from "../vertaal/uitvoeren";
 
 const keuzeOfNull = (lijstOpties: typeof UREN, v: string) => (v && toegestaan(lijstOpties, v) ? v : null);
@@ -71,6 +72,25 @@ export async function slaVacatureOp(_: Resultaat, fd: FormData): Promise<Resulta
   revalidatePath("/");
   if (!id) redirect(`/vacatures/${vacatureId}?nieuw=1`);
   return { ok: true, melding: `Opgeslagen${engels}`, opgeslagen: new Date().toISOString(), id: vacatureId ?? undefined };
+}
+
+export async function slaLinkedInConceptOp(id: string, _: Resultaat, fd: FormData): Promise<Resultaat> {
+  await vereisSessie();
+  if (!uuidOfNull(id)) return { ok: false, melding: "Deze vacature bestaat niet." };
+
+  const concept = tekst(fd, "concept", LINKEDIN_CONCEPT_MAX + 1);
+  if (!concept || concept.length > LINKEDIN_CONCEPT_MAX) {
+    return { ok: false, melding: `Gebruik 1 tot ${LINKEDIN_CONCEPT_MAX} tekens voor het concept.` };
+  }
+
+  const sb = await supabaseServer();
+  const { error } = await sb.from("vacatures_intern").upsert({
+    vacature_id: id,
+    linkedin_concept: concept,
+  });
+  if (error) return { ok: false, melding: dbFout(error) };
+  revalidatePath(`/vacatures/${id}`);
+  return { ok: true, melding: "Concept opgeslagen" };
 }
 
 export async function verwijderVacature(fd: FormData) {

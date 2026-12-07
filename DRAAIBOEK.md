@@ -253,6 +253,10 @@ Via **Website > Seizoensthema** in het beheer kiezen beheerders Standaard, Kerst
 
 De website leest de instelling publiek uit `public.seizoensthema`; alleen beheerders en creators kunnen wijzigen. Opslaan ververst de site met het bestaande cachemechanisme en schrijft een regel in het logboek. Migratie `20261115_05_seizoensthema.sql` is toegepast op Supabase met **Standaard** als startwaarde. De licht/donkerkeuze blijft bij de bezoeker.
 
+### LinkedIn bij vacatures (2026-12-08)
+
+Bij een actieve, zichtbare vacature staat op het Nederlandstalige beheerscherm automatisch een LinkedIn-postconcept. De standaardtekst gebruikt de functietitel en locatie. Een bewerkt concept wordt opgeslagen in `vacatures_intern.linkedin_concept`, onder dezelfde toegangsregels als de andere interne vacaturegegevens. **Kopieer bericht en link** voegt het actuele websiteadres toe. De redacteur plaatst of plant het bericht op de bedrijfspagina. Na het sluiten van een vacature blijft een opgeslagen concept bewerkbaar. Migratie `20261208_01_vacatures_linkedin_concept.sql` op productie toegepast op 2026-12-08.
+
 ### Oude CMS op Payload (gepauzeerd sinds 2026-11-22)
 
 In de week na de overstap kwam er geen enkel verzoek meer binnen (Vercel-logboek, 7 dagen), ook niet op de koppelingen voor inkomende mail en Make. De website roept de oude CMS alleen aan zonder `NEXT_PUBLIC_DATABRON=supabase`. Daarom is het project gepauzeerd: het ging om afhankelijkheden die niet meer bijgewerkt worden. Opnieuw activeren kan in Vercel (Settings > General). De beschrijving hieronder blijft als naslag.
@@ -506,6 +510,7 @@ Rapport lokaal bij Sam, niet in git. De snelle codepunten zijn op 2026-11-24 doo
 - [x] Pagina per vacature en één filter op vakgebied: gebouwd (2026-11-12), nog te bevestigen door Simon.
 - [x] NL en EN gevraagd. Engelse versie gebouwd (2026-11-23): Nederlands op de huidige adressen, Engels onder `/en` met Engelse adressen. Nog door Simon na te lezen: Engelse standaardteksten en vertaalde juridische pagina's.
 - [ ] Bullhorn-koppeling die sollicitaties doorstuurt: staat in de getekende offerte, nog niet gebouwd. Wacht op API-toegang via Bullhorn.
+- [ ] LinkedIn Jobs: bij publicatie in het Specified-beheer de gekoppelde vacature in Bullhorn aanmaken of bijwerken. Sluiten en verbergen ook doorgeven. Daarna synchroniseert Bullhorn via Apply Connect. Wacht op Bullhorn API-schrijfrechten voor vacatures en bevestiging dat Automatic Sync voor Specified geactiveerd kan worden. Het LinkedIn-postconcept staat los van die synchronisatie.
 - [ ] Privacyverklaring bestaat "actueel" maar privacy- en cookieteksten en algemene voorwaarden "heb ik niet": bestaande teksten opvragen of laten opstellen. Wie is verantwoordelijk voor privacy? Stand 2026-11-26: hun huidige privacybeleid noemt `dpo@cronos.be` als contact, bewaart sollicitaties 1 jaar (wervingsreserve tot 3 jaar met toestemming) en contactvragen 1 jaar. De nieuwe privacypagina (NL en EN) volgt dat nu (was 2 jaar en info@). Door Simon te bevestigen. Algemene voorwaarden: de oude site heeft er geen, en de offerte belooft een basistekst; nog te maken.
 - [ ] Bewaartermijn sollicitatiegegevens (advies: 1 jaar, 2 met toestemming).
 - [ ] Betaalwijze: toelichting ontbrak in de invullijst.
@@ -598,7 +603,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-07 23:46_
+_Bijgewerkt: 2026-12-08 00:02_
 
 ### Nog niet op main
 
@@ -610,6 +615,7 @@ _Bijgewerkt: 2026-12-07 23:46_
 
 **2026-12-07**
 
+- website: Vervolledig het leadbord met opvolging en lijstweergave (`570218e`)
 - website: Bouw het SEO-dashboard uit met koppelingscontrole en handmatige rondes (`1a29cdb`)
 - website: Geef leadfasen zachte kleuren in het beheer (`7f45309`)
 - website: SEO-bot via Vercel AI Gateway: Parallel Search, tekst en cover zonder Apify en OpenAI (`d263b25`)

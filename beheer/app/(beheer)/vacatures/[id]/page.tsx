@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Paginakop from "@/components/Paginakop";
+import LinkedInConcept from "@/components/LinkedInConcept";
 import VacatureFormulier from "@/components/VacatureFormulier";
 import VerwijderKnop from "@/components/VerwijderKnop";
 import EngelsPaneel from "@/components/EngelsPaneel";
@@ -23,6 +24,14 @@ export default async function VacaturePagina({ params, searchParams }: { params:
   const v = uuidOfNull(id) ? await vacature(id) : null;
   if (!v) notFound();
 
+  const actief = v.zichtbaar && v.status === "actief";
+  const vacatureLink = new URL(`/vacatures/${v.slug}`, WEBSITE_URL).href;
+  const concept = v.linkedinConcept ?? [
+    `Specified zoekt een ${v.titel}.`,
+    v.locatie && `Locatie: ${v.locatie}`,
+    "Interesse? Bekijk de vacature en solliciteer via onze website.",
+  ].filter(Boolean).join("\n\n");
+
   return (
     <>
       <Paginakop titel={v.titel} terug={{ href: "/vacatures", label: "Alle vacatures" }} vul={40}>
@@ -32,7 +41,12 @@ export default async function VacaturePagina({ params, searchParams }: { params:
       {taal === "en" ? (
         <EngelsPaneel tabel="vacatures" id={v.id} velden={RIJ_VELDEN.vacatures} en={v.en} model={zietTechniek(s) ? v.en?.model : undefined} />
       ) : (
-        <VacatureFormulier vacature={v} websiteUrl={WEBSITE_URL} nieuwOpgeslagen={Boolean(nieuw)} />
+        <>
+          <VacatureFormulier vacature={v} websiteUrl={WEBSITE_URL} nieuwOpgeslagen={Boolean(nieuw)} />
+          {(actief || v.linkedinConcept !== null) && (
+            <LinkedInConcept id={v.id} tekst={concept} vacatureLink={vacatureLink} actief={actief} />
+          )}
+        </>
       )}
     </>
   );
