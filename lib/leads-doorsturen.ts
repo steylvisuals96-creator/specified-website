@@ -21,6 +21,8 @@ export type Doorsturen = {
   vacature: string;
   pagina: string;
   cv: File | null;
+  /** Vakje "nieuws en vacatures" aangevinkt, met de letterlijke zin als bewijs. */
+  toestemming: string | null;
 };
 
 /**
@@ -46,6 +48,10 @@ export async function stuurNaarBeheer(f: Doorsturen): Promise<boolean> {
   if (f.pagina) fd.set("pagina", f.pagina);
   // Als bestand (multipart), niet als base64: dat zou een cv van 4 MB boven de limiet van Vercel duwen.
   if (f.cv) fd.set("cv", f.cv, f.cv.name);
+  if (f.toestemming) {
+    fd.set("marketing", "ja");
+    fd.set("marketing_tekst", f.toestemming);
+  }
 
   const res = await fetch(`${BEHEER_URL.replace(/\/$/, "")}/api/leads`, {
     method: "POST",

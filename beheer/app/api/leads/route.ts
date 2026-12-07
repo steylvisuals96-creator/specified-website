@@ -104,6 +104,9 @@ export async function POST(req: Request) {
       velden,
       cv_sleutel: cvSleutel,
       cv_naam: cvSleutel ? cvNaam : null,
+      // Tijdstip zet de database zelf (trigger lead_toestemming).
+      marketing_toestemming: tekst("marketing", 3) === "ja",
+      marketing_tekst: tekst("marketing", 3) === "ja" ? tekst("marketing_tekst", 400) : null,
     });
   if (error) {
     if (cvSleutel) await verwijderBestand(cvSleutel).catch(() => {});

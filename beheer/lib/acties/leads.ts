@@ -133,3 +133,18 @@ export async function verwijderLead(fd: FormData) {
   ververs();
   redirect(`/leads?soort=${data.soort}&verwijderd=1`);
 }
+
+/**
+ * Trekt de toestemming voor nieuws en vacatures in (bv. op vraag van de persoon).
+ * Opnieuw aanzetten kan alleen de persoon zelf, via een formulier op de website.
+ */
+export async function trekToestemmingIn(fd: FormData) {
+  await vereisBeheerder();
+  const id = uuidOfNull(tekst(fd, "id", 40));
+  if (!id) redirect("/leads");
+  const sb = await supabaseServer();
+  const { error } = await sb.from("leads").update({ marketing_toestemming: false }).eq("id", id);
+  if (error) redirect(`/leads/${id}?fout=toestemming`);
+  ververs(id);
+  redirect(`/leads/${id}`);
+}

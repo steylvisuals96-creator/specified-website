@@ -196,6 +196,7 @@ Menu Contacten > Leads (`/leads`), **alleen voor beheerders** (rol creator of be
 - **Niet in het logboek**: leads hangen bewust niet aan `privaat.log_wijziging`, anders blijven namen in het algemene logboek achter na de bewaartermijn. De eigen historiek staat in `lead_activiteiten`.
 - **Voorbereid op later**: Bullhorn via `extern_bron`/`extern_id`/`extern_gesynct` (unieke koppeling per record), en een opvolgsysteem op basis van `opvolgen_op`, `opvolg_actie` en de historiek (herinneringen, taken of een dagelijkse mail zijn nog niet gebouwd).
 - **Getest** (2026-12-07, lokaal tegen de echte Supabase en R2): endpoint weigert zonder of met fout geheim (401) en een vals cv (400); websiteformulier contact komt als lead binnen; sollicitatie met cv via het websiteformulier (cv in R2, woonplaats in de extra velden); verplaatsen op het bord; opvolging met achterstallige datum (rood etiket, teller "Op te volgen"); notitie; historiek; cv-link (302 naar R2); verwijderen met cv; zelf toevoegen; mobiel 375 px; licht en donker thema. Testleads daarna verwijderd, de cv's via de knop (dus ook uit R2).
+- **Toestemming voor nieuws en vacatures** (2026-12-07, wens Sam; migratie `beheer/supabase/migrations/20261207_01_leads_toestemming.sql`): elk websiteformulier heeft onder het akkoordvakje een optioneel vakje "Houd me op de hoogte van nieuws en nieuwe vacatures. Uitschrijven kan altijd." (Engels: "Keep me posted on news and new vacancies. You can unsubscribe at any time."), **nooit vooraf aangevinkt** en geen voorwaarde om te versturen. Tekst aanpasbaar in de live editor (`ui.formulier.nieuws`). Aangevinkt: de lead krijgt `marketing_toestemming`, het tijdstip (gezet door de database, niet door de website) en de letterlijke zin die de bezoeker zag, met de taal (`marketing_tekst`, bv. "[nl] Houd me ..."), als bewijs. De melding aan Specified vermeldt het ook. In het beheer: etiket "Nieuws en vacatures" en een blok met datum en zin op de detailpagina, met "Toestemming intrekken" (bv. als iemand vraagt om niets meer te sturen). Intrekken bewaart het oorspronkelijke tijdstip en de zin, zet `marketing_ingetrokken_op` en komt in de historiek. Toestemming aanzetten kan alleen de website (trigger `privaat.lead_toestemming`); een beheerder kan ze niet zelf aanvinken, ook niet bij een lead die hij zelf toevoegt. Er is nog geen mailinglijst of nieuwsbrief: dit verzamelt alleen geldige toestemming voor later. Getest lokaal 2026-12-07: aanvinken, bewaren, tonen, intrekken (bewijs blijft), testlead verwijderd.
 - **Eigenaar en rollen**: een beheerder ziet het creator-profiel niet (RLS op `profielen`). Is de creator eigenaar, dan toont de keuzelijst "Huidige eigenaar", zodat opslaan de eigenaar niet wist (hersteld 2026-12-07).
 
 ### SEO-bot
@@ -356,6 +357,7 @@ Website: `NEXT_PUBLIC_CMS_URL` (optioneel), later `NEXT_PUBLIC_SITE_URL`; voor d
 | Eén filter (vakgebied) op de vacaturelijst | Specified vroeg geen filters op regio en uren |
 | Formulieren mailen via Resend vanaf de website, ~~niets opslaan~~ | Specified wil aanvragen alleen in de mail. Herzien op 2026-12-07: een kopie wordt als lead bewaard |
 | Leads en contacten met pipeline in het beheer, gevoed door de formulieren en zelf aan te vullen (2026-12-07) | Wens Sam: bedrijven en kandidaten opvolgen in een pipeline, later koppelen aan Bullhorn en uitbreiden met een opvolgsysteem. Alleen beheerders zien leads (persoonsgegevens, cv's). Kandidaten met cv mee opgenomen op vraag van Sam, met bewaartermijn en verwijderen inclusief cv. Mail blijft de hoofdzaak: lukt het bewaren niet, dan is de aanvraag toch binnen |
+| Toestemming voor nieuws en vacatures verzamelen, nog geen volledige mailinglijst (2026-12-07) | Advies aan Sam: een nieuwsbrief vraagt een vaste afzender, inhoud en opvolging die Specified nog niet heeft. Wel nu al geldige toestemming vastleggen (optioneel, niet aangevinkt, met tijdstip en zin als bewijs), zodat er later een lijst is zonder iedereen opnieuw te moeten vragen |
 | Recruitmentmodules uit het klantmenu | Specified beheert alleen vacatures en blog |
 | Nieuwe back-end rechtstreeks op Supabase en R2, zonder Payload | Projectregel en wens Sam (2026-11-15): minder lagen, login en tweestapslogin uit Supabase, RLS als laatste slot. Gebouwd naast de oude CMS in `beheer/`, overstap met één variabele op de website |
 | Alleen wat Specified gebruikt in het nieuwe beheer; recruitment-CRM niet mee (deels herzien op 2026-12-07: een eenvoudige leads-pipeline is terug, het oude CRM blijft weg) | Specified beheert volgens de invullijst alleen vacatures en blog, sollicitaties gaan per mail. Oude tabellen blijven als archief in `payload`. Later uitbreiden kan, op vraag van Specified (2026-11-15) |
@@ -425,6 +427,7 @@ Rechtstreeks in `public.blog` gezet als **concept** (adres `engineering-consulta
 - [ ] **Mail bij formulieren in productie:** sinds 2026-12-07 staan `FORMULIER_AAN` (voorlopig steylvisuals96@gmail.com, de eigenaar van het Resend-account, want zonder geverifieerd domein bezorgt Resend alleen daar) en `FORMULIER_VAN` (`onboarding@resend.dev`) in het websiteproject, Production. Na de DNS-verificatie: `FORMULIER_AAN` naar Simon en `FORMULIER_VAN` naar een adres op `specified.be`. `RESEND_API_KEY` door Sam gezet op 2026-12-07 (Production, geheim). **Live getest 2026-12-07:** contactformulier geeft "Verstuurd", de melding komt aan bij steylvisuals96@gmail.com en de lead staat in het beheer. De bevestiging aan de bezoeker wordt door Resend geweigerd (422) tot `specified.be` geverifieerd is; dat geeft telkens een foutmelding per mail aan SteylVisuals. Testlead verwijderd (de sleutel in het oude CMS-project is geheim en niet meer uit te lezen; een nieuwe sleutel uit het Resend-account van SteylVisuals is nodig). Sinds 2026-12-07 komen aanvragen wel binnen als lead in het beheer, maar Simon krijgt nog geen mail en bezoekers geen bevestiging. Zonder geverifieerd domein bezorgt Resend alleen bij de eigenaar van het account; voor echte mail naar Simon moeten de DNS-records voor `specified.be` bij Cronos staan.
 - [ ] **Bullhorn-koppeling** (later): de REST API is betalend; eerst vragen naar de public/career-portal API. Velden `extern_bron`/`extern_id` liggen klaar.
 - [ ] **Opvolgsysteem** (later): herinneringen of een dagelijkse mail met wat vandaag opgevolgd moet worden, taken per lead. Basis (`opvolgen_op`, volgende stap, historiek) staat er.
+- [ ] **Toestemming nieuws en vacatures** (2026-12-07): in de privacyverklaring opnemen (doel, hoe intrekken). Bij een latere nieuwsbrief of vacature-alert: alleen leads met `marketing_toestemming` gebruiken, in elke mail een uitschrijflink die de toestemming intrekt, en afzender op `specified.be`. Let op: de bewaartermijn verwijdert kandidaten na 24 maanden zonder activiteit, ook met toestemming; als Specified ze langer wil houden voor vacature-alerts, moet dat in de privacyverklaring en de cron.
 - [ ] Wie met de rol redacteur werkt, ziet geen leads. Als Specified dat anders wil: policies in de migratie aanpassen.
 
 **FAQ (2026-12-06)**
@@ -588,7 +591,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-07 22:20_
+_Bijgewerkt: 2026-12-07 22:42_
 
 ### Nog niet op main
 
@@ -600,6 +603,7 @@ _Bijgewerkt: 2026-12-07 22:20_
 
 **2026-12-07**
 
+- website: Formuliermails in de huisstijl van Specified: HTML met logo en Bebas-koppen (`53eee5e`)
 - website: Draaiboek: formulieren mailen live via Resend, bevestiging wacht op DNS (`aac7303`)
 - website: Draaiboek: ontvanger en afzender formulieren gezet, Resend-sleutel volgt (`b806acb`)
 - website: Formulieren: lead meteen bewaren als de mail niet vertrekt (`b07d5f1`)

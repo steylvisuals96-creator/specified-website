@@ -5,6 +5,7 @@ import { isTaal, type Taal } from "@/lib/taal";
 import { stuurNaarBeheer } from "@/lib/leads-doorsturen";
 import { bevestigingHtml, meldingHtml } from "@/lib/mail-sjabloon";
 import { BEHEER_URL } from "@/lib/beheer";
+import { ui } from "@/lib/teksten";
 
 /** Meldingen aan de bezoeker, in de taal van het formulier. De melding aan Specified blijft Nederlands. */
 const M = {
@@ -218,7 +219,13 @@ export async function POST(req: Request) {
   const vacature = eenRegel(String(data.get("vacature") ?? "")).slice(0, 200);
   const pagina = eenRegel(String(data.get("pagina") ?? "")).slice(0, 200);
 
-  const naarBeheer = () => stuurNaarBeheer({ soort, taal, velden: ingevuld, vacature, pagina, cv });
+  // Toestemming voor nieuws en vacatures: optioneel; de zin die de bezoeker zag gaat mee als bewijs.
+  const toestemming =
+    data.get("nieuws") === "ja"
+      ? `[${taal}] ${eenRegel(String(data.get("nieuws_tekst") ?? "")).slice(0, 300) || ui(taal).formulier.nieuws}`
+      : null;
+
+  const naarBeheer = () => stuurNaarBeheer({ soort, taal, velden: ingevuld, vacature, pagina, cv, toestemming });
   /**
    * Als de mail niet vertrekt: de lead meteen bewaren. Lukt dat, dan is de
    * aanvraag toch binnen (in het beheer) en hoeft de bezoeker niets opnieuw te doen.
@@ -270,6 +277,7 @@ export async function POST(req: Request) {
     "",
     cv ? `Cv in bijlage: ${cv.name}` : null,
     pagina ? `Verstuurd vanaf: ${pagina}` : null,
+    toestemming ? "Nieuws en vacatures: ja, toestemming gegeven" : null,
     taal === "en" ? "Taal: Engels (de bezoeker gebruikte de Engelse site; antwoord liefst in het Engels)" : null,
     `Tijdstip: ${tijdstip}`,
     "",
@@ -283,7 +291,7 @@ export async function POST(req: Request) {
       reply_to: email,
       subject: eenRegel(`${titel}, ${naam}`).slice(0, 180),
       text: regels.join("\n"),
-      html: meldingHtml({ soort, titel: SOORT_TITEL[soort], vacature, naam, waarden, cvNaam: cv?.name ?? null, pagina, engels: taal === "en", tijdstip, site, beheer: BEHEER_URL }),
+      html: meldingHtml({ soort, titel: SOORT_TITEL[soort], vacature, naam, waarden: toestemming ? [...waarden, ["Nieuws en vacatures", "Ja, toestemming gegeven"]] : waarden, cvNaam: cv?.name ?? null, pagina, engels: taal === "en", tijdstip, site, beheer: BEHEER_URL }),
       ...(cv
         ? { attachments: [{ filename: cv.name.replace(/[^\w.\- ]+/g, "_").slice(-120), content: Buffer.from(await cv.arrayBuffer()).toString("base64") }] }
         : {}),

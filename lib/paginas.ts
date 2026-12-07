@@ -603,6 +603,7 @@ export const PAGINAS: PaginaDef[] = [
           vast("formulier.optioneel", "Toevoeging bij een niet-verplicht veld", 20),
           vastVak("formulier.akkoordVoor", "Akkoordzin (voor de link)", 200),
           vast("formulier.akkoordLink", "Linktekst naar de privacyverklaring"),
+          vastVak("formulier.nieuws", "Vakje voor nieuws en vacatures (optioneel, niet aangevinkt)", 200),
           vast("formulier.bezig", "Tekst op de knop tijdens het versturen", 40, GEEN_VOORBEELD),
           vast("formulier.verstuurd", "Kop na het versturen", 30, GEEN_VOORBEELD),
           vastVak("formulier.bevestiging", "Zin over de bevestigingsmail", 200, GEEN_VOORBEELD),

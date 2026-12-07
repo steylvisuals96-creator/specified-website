@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Paginakop from "@/components/Paginakop";
 import VerwijderKnop from "@/components/VerwijderKnop";
 import { LeadGegevens, LeadNotitie, LeadOpvolgen } from "@/components/LeadFormulieren";
-import { verwijderLead } from "@/lib/acties/leads";
+import { trekToestemmingIn, verwijderLead } from "@/lib/acties/leads";
 import { vereisBeheerder } from "@/lib/sessie";
 import { supabaseServer } from "@/lib/supabase/server";
 import { uuidOfNull } from "@/lib/formulier";
@@ -16,6 +16,7 @@ function Historieregel({ a, soort }: { a: { actie: string; van: string | null; n
   if (a.actie === "notitie") return <>Notitie toegevoegd</>;
   if (a.actie === "fase") return <>Fase: {faseLabel(soort, a.van ?? "")} naar {faseLabel(soort, a.naar ?? "")}</>;
   if (a.actie === "eigenaar") return <>Eigenaar: {a.naar ?? "niemand"}</>;
+  if (a.actie === "toestemming") return <>{a.naar === "ja" ? "Toestemming voor nieuws en vacatures gegeven" : "Toestemming voor nieuws en vacatures ingetrokken"}</>;
   return <>Opvolgen: {a.naar ? a.naar.replace(/^(\d{4}-\d{2}-\d{2})/, (d) => korteDatum(d)) : "geen datum meer"}</>;
 }
 
@@ -54,7 +55,11 @@ export default async function Lead({ params, searchParams }: { params: Promise<{
 
       {fout && (
         <p role="alert" className="paneel mb-6 veld-fout">
-          {fout === "cv" ? "Het cv kon niet verwijderd worden uit de opslag, dus de lead blijft staan. Probeer het later opnieuw." : "Verwijderen lukte niet. Probeer het opnieuw."}
+          {fout === "cv"
+            ? "Het cv kon niet verwijderd worden uit de opslag, dus de lead blijft staan. Probeer het later opnieuw."
+            : fout === "toestemming"
+              ? "Intrekken lukte niet. Probeer het opnieuw."
+              : "Verwijderen lukte niet. Probeer het opnieuw."}
         </p>
       )}
 
@@ -67,6 +72,11 @@ export default async function Lead({ params, searchParams }: { params: Promise<{
               </span>
               <span className="label">{BRONNEN[l.bron as keyof typeof BRONNEN] ?? l.bron}</span>
               {l.taal === "en" && <span className="label">Engelstalig</span>}
+              {l.marketing_toestemming && (
+                <span className="label" data-toon="goed">
+                  Nieuws en vacatures
+                </span>
+              )}
               {st && (
                 <span className="label" data-toon={st === "achterstallig" ? "fout" : st === "vandaag" ? "let-op" : undefined}>
                   {st === "achterstallig" ? "Opvolging te laat" : st === "vandaag" ? "Vandaag opvolgen" : `Opvolgen op ${korteDatum(l.opvolgen_op)}`}
@@ -147,6 +157,31 @@ export default async function Lead({ params, searchParams }: { params: Promise<{
                 </li>
               ))}
             </ol>
+          </section>
+          <section className="paneel">
+            <h2 className="etiket mb-3">Nieuws en vacatures</h2>
+            {l.marketing_toestemming ? (
+              <>
+                <p className="text-sm mb-2">
+                  <strong>Toestemming gegeven</strong> <span className="stil">op {leadDatum(l.marketing_toestemming_op)} via de website.</span>
+                </p>
+                {l.marketing_tekst && <p className="stil text-sm mb-4 break-words">Aangevinkte zin: “{l.marketing_tekst.replace(/^\[(nl|en)\]\s*/, "")}”</p>}
+                <details>
+                  <summary className="tekstknop">Toestemming intrekken</summary>
+                  <form action={trekToestemmingIn} className="mt-3">
+                    <input type="hidden" name="id" value={id} />
+                    <p className="stil text-sm mb-3">Doe dit als de persoon geen nieuws of vacatures meer wil ontvangen. Opnieuw aanzetten kan alleen de persoon zelf, via een formulier op de website.</p>
+                    <button className="knop knop-stil">Ja, intrekken</button>
+                  </form>
+                </details>
+              </>
+            ) : (
+              <p className="stil text-sm">
+                {l.marketing_ingetrokken_op
+                  ? `Geen toestemming meer: ingetrokken op ${leadDatum(l.marketing_ingetrokken_op)}. Stuur geen nieuws of vacatures.`
+                  : "Geen toestemming. Stuur geen nieuws of vacatures, alleen antwoord op deze aanvraag."}
+              </p>
+            )}
           </section>
           <section className="paneel">
             <h2 className="etiket mb-3">Privacy</h2>

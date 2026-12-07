@@ -52,6 +52,8 @@ export default function Formulier({ soort, vacature }: { soort: Soort; vacature?
     data.set("gestart", String(gestart.current));
     data.set("pagina", window.location.pathname);
     if (vacature) data.set("vacature", vacature);
+    // De zin die de bezoeker zag, als bewijs bij de toestemming.
+    if (data.get("nieuws") === "ja") data.set("nieuws_tekst", t.nieuws);
 
     setBezig(true);
     setFout(null);
@@ -112,6 +114,12 @@ export default function Formulier({ soort, vacature }: { soort: Soort; vacature?
           </Link>
           .
         </span>
+      </label>
+
+      {/* Optioneel en nooit vooraf aangevinkt: toestemming voor nieuws en vacatures. */}
+      <label className="form__akkoord">
+        <input type="checkbox" name="nieuws" value="ja" />
+        <span data-bewerk="ui.formulier.nieuws">{t.nieuws}</span>
       </label>
 
       <div className="form__actie">
