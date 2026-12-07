@@ -69,6 +69,7 @@ export default function LeadBord({ soort, fasen, leads: begin }: { soort: Soort;
               role="listitem"
               aria-labelledby={`kolom-${fase}`}
               className="bord-kolom"
+              data-fase={fase}
               data-boven={boven === fase || undefined}
               data-afgesloten={AFGESLOTEN.has(fase) || undefined}
               onDragOver={(e) => {
