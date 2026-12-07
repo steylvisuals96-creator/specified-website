@@ -601,6 +601,7 @@ export const PAGINAS: PaginaDef[] = [
         titel: "Rond het formulier",
         velden: [
           vast("formulier.kies", "Lege keuze in een lijst", 20),
+          vast("formulier.kiesEen", "Foutmelding bij een lege keuzelijst (gevolgd door de vraag)", 60, GEEN_VOORBEELD),
           vast("formulier.optioneel", "Toevoeging bij een niet-verplicht veld", 20),
           vastVak("formulier.akkoordVoor", "Akkoordzin (voor de link)", 200),
           vast("formulier.akkoordLink", "Linktekst naar de privacyverklaring"),

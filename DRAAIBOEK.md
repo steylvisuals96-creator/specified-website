@@ -91,6 +91,8 @@ Nodig in Vercel (website): `RESEND_API_KEY`, `FORMULIER_AAN` (ontvanger, later `
 
 Alle teksten op de nieuwe pagina's zijn voorlopig (bron: invullijst, `lib/inhoud.ts`). Zelf geschreven en door Specified na te kijken: de drie stappen op Voor bedrijven, de FAQ-antwoorden, de omschrijvingen bij diensten en waarden, disclaimer en toegankelijkheidsverklaring.
 
+
+**Keuzelijsten in de huisstijl (2026-12-07, wens Sam):** de keuzevelden in de formulieren (Ik ben een, Hoe ben je bij ons terechtgekomen, Welk profiel zoek je) zijn geen gewone `<select>` meer, want die opent een menu van het besturingssysteem (blauw op de Mac) dat niet te stylen is. `Keuzelijst` in `components/Formulier.tsx` is een combobox volgens het ARIA-patroon: zelfde vak als de andere velden, menu in de kleuren van de site met limoen voor de actieve keuze en een vinkje bij de gekozen, in licht en donker thema. Bediening met muis, aanraking en toetsenbord (pijltjes, Home/End, Enter/spatie, Escape, typen op de eerste letter), klikdoelen van 44 px. De waarde gaat mee in een verborgen veld; verplicht zijn controleert het formulier zelf ("Maak een keuze bij ...", aanpasbaar als `ui.formulier.kiesEen`) en de server opnieuw. Getest lokaal op desktop en 375 px, licht en donker.
 ### De hero (technische tekening)
 
 De scrollhint volgt de bestaande motionafspraken in `DESIGN.md` en `~/.claude/design/ui-ux-tips.md`: sterke ease-out via het gedeelde token, uitsluitend transform, statische tekst en een pad voor beperkte beweging. De bestaande GSAP ScrollTrigger pauzeert de CSS-animatie zodra de bezoeker scrolt en hervat haar bij terugkeer bovenaan. De tijdelijke toestand wordt bij afbreken of opnieuw opbouwen van de hero opgeruimd.
@@ -186,7 +188,7 @@ Gebouwd naast de oude CMS, in `beheer/` (uitleg en overstapstappen in `beheer/RE
 Menu Contacten > Leads (`/leads`), **alleen voor beheerders** (rol creator of beheerder; RLS weigert redacteurs ook). Twee pipelines in één tabel `leads` (migratie `beheer/supabase/migrations/20261206_01_leads.sql`):
 
 - **Bedrijven**: Nieuw, Contact gelegd, Behoefte besproken, Voorstel gedaan, Gewonnen, Verloren. Gevoed door het contactformulier en de aanvraag consultant.
-- **Contactformulier: bedrijf of sollicitant** (2026-12-07, wens Sam): het vrije veld "Bedrijf (optioneel)" is vervangen door een verplichte keuzelijst "Ik ben een": Bedrijf of Sollicitant (Engels: Company, Job seeker; namen aanpasbaar in de live editor, de waarde blijft de Nederlandse). Kiest iemand Sollicitant, dan komt het bericht als kandidaat in de pipeline van de kandidaten (bron Contact); anders als bedrijf. De keuze staat ook in de mail en bij de extra velden van de lead. Een bedrijfsnaam vraagt het contactformulier niet meer; de aanvraag consultant wel. Getest lokaal 2026-12-07.
+- **Contactformulier: bedrijf of sollicitant** (2026-12-07, wens Sam): het vrije veld "Bedrijf (optioneel)" is vervangen door een verplichte keuzelijst "Ik ben een": Bedrijf, Sollicitant of Anders (Engels: Company, Job seeker, Other; "Anders" sinds 2026-12-07 en gaat naar de pipeline van de bedrijven; namen aanpasbaar in de live editor, de waarde blijft de Nederlandse). Kiest iemand Sollicitant, dan komt het bericht als kandidaat in de pipeline van de kandidaten (bron Contact); anders als bedrijf. De keuze staat ook in de mail en bij de extra velden van de lead. Een bedrijfsnaam vraagt het contactformulier niet meer; de aanvraag consultant wel. Getest lokaal 2026-12-07.
 - **Kandidaten**: Nieuw, Screening, Gesprek, Voorgesteld aan klant, Geplaatst, Afgewezen. Gevoed door sollicitaties en open sollicitaties, met het cv.
 - **Bord**: kolom per fase met tellers. Verplaatsen door te slepen (muis) of met de keuzelijst op de kaart (toetsenbord en aanraakscherm, 44 px). De kaart verhuist meteen en springt terug als opslaan mislukt. Zoeken op naam, bedrijf, e-mail of vacature; knop "Op te volgen" toont wat vandaag of eerder opgevolgd moest worden. Teller in het menu: aantal leads in Nieuw. Leads staan ook in het zoekpalet (⌘K).
 - **Detail** (`/leads/[id]`): gegevens en ingevulde velden, cv downloaden, bericht, gegevens wijzigen, notities, en rechts opvolging (fase, eigenaar, opvolgen op, volgende stap), historiek en verwijderen. Fase wijzigen op de detailpagina controleert of iemand anders intussen iets wijzigde.
@@ -592,7 +594,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-07 22:48_
+_Bijgewerkt: 2026-12-07 22:54_
 
 ### Nog niet op main
 
@@ -604,6 +606,7 @@ _Bijgewerkt: 2026-12-07 22:48_
 
 **2026-12-07**
 
+- website: Contactformulier: keuzelijst bedrijf of sollicitant in plaats van het veld bedrijf (`3252416`)
 - website: Formulieren: optionele toestemming voor nieuws en vacatures, bewaard op de lead (`0900055`)
 - website: Formuliermails in de huisstijl van Specified: HTML met logo en Bebas-koppen (`53eee5e`)
 - website: Draaiboek: formulieren mailen live via Resend, bevestiging wacht op DNS (`aac7303`)

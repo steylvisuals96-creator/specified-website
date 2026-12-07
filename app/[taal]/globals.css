@@ -876,6 +876,41 @@ html.vizier-aan textarea, html.vizier-aan [contenteditable="true"] { cursor: tex
   background: none; color: var(--bone-100); font: 600 0.875rem/1.4 var(--font-sans), sans-serif; cursor: pointer;
 }
 .form__veld input[type="date"] { color-scheme: dark; }
+/* Keuzelijst (Keuzelijst in components/Formulier.tsx): zelfde vak als de andere velden, menu in de huisstijl. */
+.keuze { position: relative; }
+/* Open lijst boven de volgende velden, ook als die een eigen stapellaag hebben (bv. door een animatie). */
+.form__veld:has(.keuze[data-open]) { position: relative; z-index: 30; }
+.keuze__knop {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  width: 100%; min-height: 52px; padding: 0.8rem 0.9rem; border-radius: 0; cursor: pointer; text-align: left;
+  background: var(--ink-800); color: var(--bone-100); border: 1px solid var(--line-strong);
+  font: 400 1.0625rem/1.4 var(--font-sans), system-ui, sans-serif;
+  transition: border-color 160ms ease-out;
+}
+.keuze__knop[data-leeg] span { color: var(--bone-400); }
+.keuze__knop:hover { border-color: var(--bone-400); }
+.keuze__knop:focus-visible, .keuze[data-open] .keuze__knop { outline-offset: 0; border-color: var(--lime-300); }
+.keuze__knop[aria-invalid="true"] { border-color: var(--fout); }
+.keuze__pijl { width: 16px; height: 16px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.6; transition: transform 160ms ease-out; }
+.keuze[data-open] .keuze__pijl { transform: rotate(180deg); color: var(--lime-300); }
+.keuze__lijst {
+  position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; right: 0;
+  margin: 0; padding: 4px; list-style: none;
+  background: var(--ink-800); border: 1px solid var(--line-strong);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.35);
+  animation: keuze-in 140ms ease-out;
+}
+.keuze__lijst li {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  min-height: 44px; padding: 0.55rem 0.75rem; cursor: pointer;
+  font-size: 1.0625rem; color: var(--bone-100);
+}
+.keuze__lijst li[data-actief] { background: var(--lime-vlak); color: var(--on-lime); }
+.keuze__vink { width: 16px; height: 16px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.8; visibility: hidden; }
+.keuze__lijst li[aria-selected="true"] .keuze__vink { visibility: visible; }
+.keuze__lijst li[aria-selected="true"]:not([data-actief]) { color: var(--lime-300); }
+@keyframes keuze-in { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .keuze__lijst { animation: none; } .keuze__pijl { transition: none; } }
 .form__hint { font-size: 0.875rem; color: var(--bone-400); }
 .form__fout, .form__melding { font-size: 0.9375rem; font-weight: 500; color: var(--fout); }
 .form__melding:empty { display: none; }

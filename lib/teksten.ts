@@ -100,6 +100,7 @@ const nl = {
     noscript: "Dit formulier heeft JavaScript nodig. Je kan ons ook mailen op info@specified.be.",
     optioneel: " (optioneel)",
     kies: "Kies",
+    kiesEen: "Maak een keuze bij",
   },
   nietGevonden: {
     titel: "Pagina niet gevonden | Specified",
@@ -209,6 +210,7 @@ const en: Teksten = {
     noscript: "This form needs JavaScript. You can also email us at info@specified.be.",
     optioneel: " (optional)",
     kies: "Choose",
+    kiesEen: "Please choose an option for",
   },
   nietGevonden: {
     titel: "Page not found | Specified",

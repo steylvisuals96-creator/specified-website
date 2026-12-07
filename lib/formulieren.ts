@@ -49,7 +49,7 @@ function maak(taal: Taal): Formulieren {
     label: en ? "I am a" : "Ik ben een",
     type: "select",
     verplicht: true,
-    opties: en ? ["Company", "Job seeker"] : ["Bedrijf", "Sollicitant"],
+    opties: en ? ["Company", "Job seeker", "Other"] : ["Bedrijf", "Sollicitant", "Anders"],
     half: true,
   };
   const bedrijf: Veld = { naam: "bedrijf", label: en ? "Company" : "Bedrijf", type: "text", autocomplete: "organization", max: 160, half: true };
