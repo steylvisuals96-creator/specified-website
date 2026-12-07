@@ -1,4 +1,5 @@
-import { paginaMetadata } from "@/lib/seo-metadata";
+import { jsonLdTekst, paginaMetadata } from "@/lib/seo-metadata";
+import { SITE_URL } from "@/lib/site";
 import type { Metadata } from "next";
 import { VacaturesWeergave } from "@/components/paginas/Weergaven";
 import { getPagina } from "@/lib/paginas";
@@ -17,34 +18,52 @@ const META = {
   },
   en: {
     title: "Engineering jobs | Specified",
-    description:
-      "Engineering jobs in Flanders: become an engineering consultant at Specified. Openings for civil, electrical, automation and mechanical engineers.",
+    description: "Engineering jobs in Flanders: become an engineering consultant at Specified. Openings for civil, electrical, automation and mechanical engineers.",
   },
 };
 
 export async function generateMetadata(): Promise<Metadata> {
   const taal = await huidigeTaal();
-  return paginaMetadata(lokaalPad(taal, "/vacatures"), { ...META[taal], alternates: taalAlternates(taal, "/vacatures") });
+  return paginaMetadata(lokaalPad(taal, "/vacatures"), {
+    ...META[taal],
+    alternates: taalAlternates(taal, "/vacatures"),
+  });
 }
 
 export default async function VacaturesPage() {
   const taal = await huidigeTaal();
   const [vacatures, t, s] = await Promise.all([getVacatures(100, taal), getPagina("vacatures", taal), getSettings(taal)]);
+  const open = vacatures.filter((v) => !v.ingevuld);
+  const lijst = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: taal === "en" ? "Open engineering jobs at Specified" : "Openstaande vacatures bij Specified",
+    numberOfItems: open.length,
+    itemListElement: open.map((v, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: v.titel,
+      url: `${SITE_URL}${lokaalPad(taal, `/vacatures/${v.slug}`)}`,
+    })),
+  };
   return (
-    <VacaturesWeergave
-      t={t}
-      taal={taal}
-      footer={{ linkedin: s.linkedin, footerTekst: s.footer_tekst }}
-      vacatures={vacatures.map((v) => ({
-        slug: v.slug,
-        titel: v.titel,
-        vakgebied: v.vakgebied,
-        locatie: v.locatie,
-        uren: v.uren,
-        ervaring: v.ervaring,
-        ingevuld: v.ingevuld,
-        heeftEngels: v.heeftEngels,
-      }))}
-    />
+    <>
+      {open.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdTekst(lijst) }} />}
+      <VacaturesWeergave
+        t={t}
+        taal={taal}
+        footer={{ linkedin: s.linkedin, footerTekst: s.footer_tekst }}
+        vacatures={vacatures.map((v) => ({
+          slug: v.slug,
+          titel: v.titel,
+          vakgebied: v.vakgebied,
+          locatie: v.locatie,
+          uren: v.uren,
+          ervaring: v.ervaring,
+          ingevuld: v.ingevuld,
+          heeftEngels: v.heeftEngels,
+        }))}
+      />
+    </>
   );
 }

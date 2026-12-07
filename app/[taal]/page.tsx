@@ -71,11 +71,21 @@ export default async function Home() {
     ...(settings.linkedin ? { sameAs: [settings.linkedin] } : {}),
   };
 
+  const webSite = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${SITE_URL}/#website`,
+    url: SITE_URL,
+    name: "Specified",
+    inLanguage: ["nl", "en"],
+    publisher: { "@id": `${SITE_URL}/#organisatie` },
+  };
+
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(organisatie).replace(/</g, "\\u003c") }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify([organisatie, webSite]).replace(/</g, "\\u003c") }}
       />
       <Nav />
       <main id="inhoud">

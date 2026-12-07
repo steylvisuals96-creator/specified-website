@@ -1,4 +1,5 @@
-import { paginaMetadata } from "@/lib/seo-metadata";
+import { jsonLdTekst, paginaMetadata } from "@/lib/seo-metadata";
+import { SITE_URL } from "@/lib/site";
 import type { Metadata } from "next";
 import { VoorBedrijvenWeergave } from "@/components/paginas/Weergaven";
 import { getPaginaMetAlgemeen } from "@/lib/paginas";
@@ -30,5 +31,21 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function VoorBedrijven() {
   const taal = await huidigeTaal();
   const [{ t, algemeen }, s] = await Promise.all([getPaginaMetAlgemeen("voor-bedrijven", taal), getSettings(taal)]);
-  return <VoorBedrijvenWeergave t={t} a={algemeen} taal={taal} footer={{ linkedin: s.linkedin, footerTekst: s.footer_tekst }} />;
+  // Diensten als Service, gekoppeld aan de organisatie op de homepage.
+  const diensten = (t.diensten as { titel: string; tekst: string }[]).map((d) => ({
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: d.titel,
+    description: d.tekst,
+    serviceType: "Engineering consultancy",
+    provider: { "@id": `${SITE_URL}/#organisatie` },
+    areaServed: { "@type": "AdministrativeArea", name: taal === "en" ? "Flanders" : "Vlaanderen" },
+    url: `${SITE_URL}${lokaalPad(taal, "/voor-bedrijven")}`,
+  }));
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdTekst(diensten) }} />
+      <VoorBedrijvenWeergave t={t} a={algemeen} taal={taal} footer={{ linkedin: s.linkedin, footerTekst: s.footer_tekst }} />
+    </>
+  );
 }

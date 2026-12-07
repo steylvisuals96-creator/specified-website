@@ -401,6 +401,13 @@ De FAQ was alleen gelinkt vanuit de footer. Nu staat er een korte verwijzing ("N
 - **Kruimelpaden:** BreadcrumbList op vacatures (Specified > Vacatures > titel) en blogartikels (Specified > Blog > titel). De publisher van een blogartikel verwijst naar `/#organisatie`.
 - **Nagekeken:** typecheck, productiebuild en lokale controle op 13 pagina's (NL en EN), met de user-agent van Facebook. Alle pagina's hebben de juiste `og:url`, een deelbeeld en een Twitter-beeld. Geen beschrijving is langer dan 158 tekens. Blogartikels houden hun eigen cover. De lintfout in de voorbeeldweergave (`react-hooks/refs`, `setHero`) bestond al en hoort niet bij deze wijziging.
 
+### Zoektermen in koppen, extra gestructureerde gegevens, PageSpeed (2026-12-07, uit het SEO-onderzoek)
+
+- **Koppen** (standaardteksten, aan te passen in het beheer). Voor bedrijven: "Engineering diensten", "Engineering profielen", "Sectoren in Vlaanderen". Voor engineers: "Engineers die we zoeken", "Waar je als consultant werkt". De tekst bij Profielen en bij Waar je werkt noemt nu "engineering consultant(s)" en Vlaanderen. Engels idem. De slogans op de homepage zijn bewust gebleven: de hero-intro zegt al "Engineering consultancy uit Antwerpen".
+- **Gestructureerde gegevens:** WebSite (`/#website`) op de homepage naast de organisatie. Een Service per dienst op Voor bedrijven (provider `/#organisatie`, werkgebied Vlaanderen). Een ItemList van de openstaande vacatures op het vacatureoverzicht.
+- **PageSpeed** (7 december, `specified-website.vercel.app`, via pagespeed.web.dev). Mobiel: prestaties 99, toegankelijkheid 100, praktische tips 100, LCP 0,9 s, CLS 0,001, TBT 120 ms. Desktop: 100, 100 en 100. SEO staat op beide op 69 door de bewuste `noindex` op het Vercel-adres. Op 23 november, vóór die header, was het 100. Na de livegang opnieuw meten op het echte domein.
+- **Nagekeken:** typecheck, productiebuild en lokale controle van de koppen en de JSON-LD op home, Voor bedrijven (NL en EN), Vacatures en Voor engineers.
+
 ## 8. Open punten
 
 **Leads en contacten (2026-12-07)**
@@ -572,7 +579,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-07 21:34_
+_Bijgewerkt: 2026-12-07 21:35_
 
 ### Nog niet op main
 
@@ -584,6 +591,7 @@ _Bijgewerkt: 2026-12-07 21:34_
 
 **2026-12-07**
 
+- website: Leads en contacten: pipeline voor bedrijven en kandidaten in het beheer (`a44fdcd`)
 - website: SEO: deelbeeld en og:url per pagina, kortere beschrijvingen, kruimelpaden (`d2b3a63`)
 - website: Laat het navigatielogo naar het eindbeeld van de hero gaan (`aec94d1`)
 - website: Verwijder dagen online uit de vacaturelijsten (`0c8a37e`)
