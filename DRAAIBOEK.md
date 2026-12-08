@@ -606,7 +606,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-08 00:09_
+_Bijgewerkt: 2026-12-08 20:22_
 
 ### Nog niet op main
 
@@ -616,16 +616,8 @@ _Bijgewerkt: 2026-12-08 00:09_
 
 ### Op main
 
-**2026-12-08**
-
-- website: Verwijs /admin door naar het Specified-beheer (`2f73b4a`)
-- website: Maak LinkedIn-postconcepten bij vacatures (`28d7220`)
-
 **2026-12-07**
 
-- website: Vervolledig het leadbord met opvolging en lijstweergave (`570218e`)
-- website: Bouw het SEO-dashboard uit met koppelingscontrole en handmatige rondes (`1a29cdb`)
-- website: Geef leadfasen zachte kleuren in het beheer (`7f45309`)
 - website: SEO-bot via Vercel AI Gateway: Parallel Search, tekst en cover zonder Apify en OpenAI (`d263b25`)
 - website: Formulier: bevestigingsmail tijdelijk omleiden met FORMULIER_TEST_NAAR (`223003b`)
 - website: Formulieren: keuzelijst in de huisstijl en keuze Anders bij Ik ben een (`345476f`)
