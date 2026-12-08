@@ -1,0 +1,59 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { kanaalVan } from '../lib/statistiek/kanaal.ts';
+import { isBot, toestelVan } from '../lib/statistiek/toestel.ts';
+import { periodeVan, deel } from '../lib/statistiek/periode.ts';
+import { utmLink } from '../lib/statistiek/utm.ts';
+
+const k = (o: { verwijzerHost?: string | null; utmSource?: string | null; utmMedium?: string | null }) =>
+  kanaalVan({ verwijzerHost: o.verwijzerHost ?? null, utmSource: o.utmSource ?? null, utmMedium: o.utmMedium ?? null, eigenHost: 'specified.be' });
+
+test('kanaal volgt uit verwijzer en UTM', () => {
+  assert.equal(k({ verwijzerHost: 'www.google.be' }), 'google');
+  assert.equal(k({ verwijzerHost: 'lnkd.in' }), 'linkedin');
+  assert.equal(k({ verwijzerHost: 'be.indeed.com' }), 'vacaturesite');
+  assert.equal(k({ verwijzerHost: null }), 'rechtstreeks');
+  assert.equal(k({ verwijzerHost: 'specified.be' }), 'rechtstreeks');
+  assert.equal(k({ verwijzerHost: 'www.specified.be' }), 'rechtstreeks');
+  assert.equal(k({ verwijzerHost: 'www.google.be', utmSource: 'linkedin' }), 'linkedin');
+  assert.equal(k({ utmSource: 'stepstone' }), 'vacaturesite');
+  assert.equal(k({ utmSource: 'nieuwsbrief' }), 'campagne');
+  assert.equal(k({ verwijzerHost: 'example.org' }), 'andere');
+});
+
+test('bots en toestellen worden herkend', () => {
+  assert.equal(isBot('Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'), true);
+  assert.equal(isBot('Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 HeadlessChrome/120.0 Safari/537.36'), true);
+  const iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
+  assert.equal(isBot(iphone), false);
+  assert.equal(isBot(''), true);
+  assert.equal(toestelVan(iphone), 'mobiel');
+  assert.equal(toestelVan('Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148'), 'tablet');
+  assert.equal(toestelVan('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/17.0 Safari/605.1.15'), 'desktop');
+});
+
+test('periodes lopen in Brusselse dagen, tot inbegrepen', () => {
+  const p = periodeVan('7d', new Date('2026-12-08T23:30:00Z'));
+  assert.equal(p.sleutel, '7d');
+  assert.equal(p.tot, '2026-12-09');
+  assert.equal(p.van, '2026-12-03');
+  assert.equal(p.vorigeTot, '2026-12-02');
+  assert.equal(p.vorigeVan, '2026-11-26');
+  assert.equal(periodeVan('bogus', new Date('2026-12-08T10:00:00Z')).sleutel, '30d');
+  const j = periodeVan('12m', new Date('2026-12-08T10:00:00Z'));
+  assert.equal(j.van, '2025-12-09');
+  assert.equal(j.vorigeTot, '2025-12-08');
+});
+
+test('deel geeft null bij noemer 0', () => {
+  assert.equal(deel(3, 0), null);
+  assert.equal(deel(1, 4), 0.25);
+});
+
+test('UTM-link krijgt bron, medium en campagne', () => {
+  const l = utmLink('https://specified.be/vacatures/plc-engineer', 'linkedin', 'plc-engineer');
+  assert.ok(l.includes('utm_source=linkedin&utm_medium=social&utm_campaign=plc-engineer'), l);
+  const m = new URL(utmLink('https://specified.be/blog/x?taal=en', 'mail', 'x'));
+  assert.equal(m.searchParams.get('taal'), 'en');
+  assert.equal(m.searchParams.get('utm_medium'), 'email');
+});
