@@ -46,7 +46,10 @@ export async function providerJson<T>(label: string, url: string, opties: Reques
 
 type GoogleRij = { keys?: string[]; clicks: number; impressions: number; ctr: number; position: number };
 
-export async function zoekSignalen(site: string, google: { property: string; email: string; sleutel: string }, nu: Date) {
+export type GoogleKoppeling = { property: string; email: string; sleutel: string };
+
+/** Toegangstoken (alleen lezen) voor Search Console, via een serviceaccount. */
+export async function googleToken(google: GoogleKoppeling, nu = new Date()): Promise<string> {
   const uitgifte = Math.floor(nu.getTime() / 1000);
   const enc = (obj: object) => Buffer.from(JSON.stringify(obj)).toString("base64url");
   const jwt = `${enc({ alg: "RS256", typ: "JWT" })}.${enc({
@@ -67,13 +70,18 @@ export async function zoekSignalen(site: string, google: { property: string; ema
     body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion }),
   }, 10_000);
   if (!token.access_token) throw new Error("Google OAuth gaf geen toegangstoken.");
+  return token.access_token;
+}
+
+export async function zoekSignalen(site: string, google: GoogleKoppeling, nu: Date) {
+  const toegang = await googleToken(google, nu);
 
   // Laat recente, onvolledige dagen weg. Google geeft datums in Pacific Time terug.
   const periode = { start: datum(nu.getTime() - 30 * DAG), einde: datum(nu.getTime() - 3 * DAG) };
   const data = await providerJson<{ rows?: GoogleRij[] }>("Google Search Console",
     `https://searchconsole.googleapis.com/webmasters/v3/sites/${encodeURIComponent(google.property)}/searchAnalytics/query`, {
       method: "POST",
-      headers: { Authorization: `Bearer ${token.access_token}`, "Content-Type": "application/json" },
+      headers: { Authorization: `Bearer ${toegang}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         startDate: periode.start, endDate: periode.einde, type: "web", dataState: "final",
         dimensions: ["page", "query"], rowLimit: 500,

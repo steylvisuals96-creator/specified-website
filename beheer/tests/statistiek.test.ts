@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { kanaalVan } from '../lib/statistiek/kanaal.ts';
 import { isBot, toestelVan } from '../lib/statistiek/toestel.ts';
 import { periodeVan, deel } from '../lib/statistiek/periode.ts';
-import { totalenVan, verschilTekst, perPipeline } from '../lib/statistiek/reken.ts';
+import { totalenVan, verschilTekst, perPipeline, vitalOordeel } from '../lib/statistiek/reken.ts';
 import { utmLink } from '../lib/statistiek/utm.ts';
 
 const k = (o: { verwijzerHost?: string | null; utmSource?: string | null; utmMedium?: string | null }) =>
@@ -121,4 +121,17 @@ test('perPipeline zet leadrijen om naar bedrijven en kandidaten per sleutel, gro
     { sleutel: 'zelf', bedrijf: 1, kandidaat: 0, gewonnen: 0 },
   ]);
   assert.deepEqual(perPipeline([]), []);
+});
+
+test('vitalOordeel volgt de grenzen van Google (grens zelf telt als de betere kant)', () => {
+  assert.equal(vitalOordeel('LCP', 2500), 'goed');
+  assert.equal(vitalOordeel('LCP', 2501), 'matig');
+  assert.equal(vitalOordeel('LCP', 4001), 'slecht');
+  assert.equal(vitalOordeel('INP', 200), 'goed');
+  assert.equal(vitalOordeel('INP', 500), 'matig');
+  assert.equal(vitalOordeel('INP', 501), 'slecht');
+  assert.equal(vitalOordeel('CLS', 0.1), 'goed');
+  assert.equal(vitalOordeel('CLS', 0.25), 'matig');
+  assert.equal(vitalOordeel('CLS', 0.3), 'slecht');
+  assert.equal(vitalOordeel('TTFB', 100), null);
 });

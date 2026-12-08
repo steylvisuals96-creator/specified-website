@@ -98,3 +98,21 @@ export async function haalUitkomst(p: Periode): Promise<Uitkomst[]> {
     gemDoorlooptijd: r.gem_doorlooptijd == null ? null : Number(r.gem_doorlooptijd),
   }));
 }
+
+export type Vitalrij = { pad: string; toestel: string; naam: string; p75: number; metingen: number };
+export const haalVitals = (p: Periode) => rpc<Vitalrij>("stat_vitals", { p_van: p.van, p_tot: p.tot });
+
+export type Uptime = { controles: number; ok: number; gemMs: number | null; storingen: { begin: string; einde: string }[] };
+export async function haalUptime(p: Periode): Promise<Uptime> {
+  const [cijfers, storingen] = await Promise.all([
+    rpc<{ controles: number; ok: number; gem_ms: number | null }>("stat_uptime", { p_van: p.van, p_tot: p.tot }),
+    rpc<{ begin_tijd: string; einde_tijd: string }>("stat_storingen", { p_van: p.van, p_tot: p.tot }),
+  ]);
+  const c = cijfers[0];
+  return {
+    controles: c?.controles ?? 0,
+    ok: c?.ok ?? 0,
+    gemMs: c?.gem_ms ?? null,
+    storingen: storingen.map((s) => ({ begin: s.begin_tijd, einde: s.einde_tijd })),
+  };
+}

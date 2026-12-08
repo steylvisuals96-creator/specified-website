@@ -39,3 +39,12 @@ export function perPipeline(rijen: LeadRij[]): PerPipeline[] {
   }
   return [...per.values()].sort((a, b) => b.bedrijf + b.kandidaat - (a.bedrijf + a.kandidaat) || a.sleutel.localeCompare(b.sleutel));
 }
+
+/** Grenzen van Google voor de p75 van Core Web Vitals: tot en met de eerste is goed, tot en met de tweede matig. */
+const VITAL_GRENZEN: Record<string, [number, number]> = { LCP: [2500, 4000], INP: [200, 500], CLS: [0.1, 0.25] };
+export type Oordeel = "goed" | "matig" | "slecht";
+export function vitalOordeel(naam: string, p75: number): Oordeel | null {
+  const g = VITAL_GRENZEN[naam];
+  if (!g || !Number.isFinite(p75)) return null;
+  return p75 <= g[0] ? "goed" : p75 <= g[1] ? "matig" : "slecht";
+}

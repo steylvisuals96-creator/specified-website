@@ -9,10 +9,11 @@ import Toptabel from "@/components/statistiek/Toptabel";
 import Vacaturetabel from "@/components/statistiek/Vacaturetabel";
 import { BRONNEN, HERKOMST_HANDMATIG } from "@/lib/leads";
 import { vereisBeheerder } from "@/lib/sessie";
-import { haalKlikken, haalLeads, haalOverzicht, haalToppen, haalUitkomst, haalVacatures, heeftMetingen } from "@/lib/statistiek/data";
+import { haalKlikken, haalLeads, haalOverzicht, haalToppen, haalUitkomst, haalUptime, haalVacatures, haalVitals, heeftMetingen, type Vitalrij } from "@/lib/statistiek/data";
+import { haalGoogle, type Rij } from "@/lib/statistiek/google";
 import { KANAAL_LABEL } from "@/lib/statistiek/kanaal";
 import { deel, periodeVan, type Periode } from "@/lib/statistiek/periode";
-import { perPipeline } from "@/lib/statistiek/reken";
+import { perPipeline, vitalOordeel, type Oordeel } from "@/lib/statistiek/reken";
 
 export const metadata: Metadata = { title: "Statistieken" };
 
@@ -126,7 +127,8 @@ export default async function Statistieken({ searchParams }: { searchParams: Pro
       {tab === "bezoekers" && <Bezoekers p={p} />}
       {tab === "vacatures" && <Vacatures p={p} />}
       {tab === "leads" && <Leads p={p} />}
-      {(tab === "google" || tab === "snelheid") && <p className="paneel text-sm text-[var(--stil)]">Dit onderdeel volgt.</p>}
+      {tab === "google" && <Google p={p} />}
+      {tab === "snelheid" && <Snelheid p={p} />}
     </>
   );
 }
@@ -239,6 +241,204 @@ async function Leads({ p }: { p: Periode }) {
         leeg="Nog geen campagne die tot een gewonnen klant of plaatsing leidde."
         i={6}
       />
+    </div>
+  );
+}
+
+const nl = (n: number, cijfers = 0) => n.toLocaleString("nl-BE", { maximumFractionDigits: cijfers, minimumFractionDigits: cijfers });
+
+function Googletabel({ titel, rijen, i }: { titel: string; rijen: Rij[]; i: number }) {
+  return (
+    <section className="paneel opkomst min-w-0" style={{ "--i": i } as React.CSSProperties} aria-label={titel}>
+      <h2 className="etiket mb-3">{titel}</h2>
+      {rijen.length === 0 ? (
+        <p className="text-sm text-[var(--stil)]">Nog geen gegevens van Google in deze periode.</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-[13.5px] min-w-[30rem]">
+            <thead>
+              <tr className="text-[12px] text-[var(--zwak)]">
+                <th scope="col" className="pb-2 text-left font-normal">
+                  <span className="sr-only">{titel}</span>
+                </th>
+                <th scope="col" className="pb-2 pl-3 text-right font-normal">Klikken</th>
+                <th scope="col" className="pb-2 pl-3 text-right font-normal">Vertoningen</th>
+                <th scope="col" className="pb-2 pl-3 text-right font-normal">Positie</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rijen.map((r) => (
+                <tr key={r.sleutel} className="border-t border-[var(--lijn)]">
+                  <th scope="row" className="py-2 pr-3 text-left font-normal">
+                    <span className="block truncate max-w-[38ch]" title={r.sleutel}>
+                      {r.sleutel}
+                    </span>
+                  </th>
+                  <td className="py-2 pl-3 text-right cijfer">{nl(r.klikken)}</td>
+                  <td className="py-2 pl-3 text-right cijfer">{nl(r.vertoningen)}</td>
+                  <td className="py-2 pl-3 text-right cijfer">{nl(r.positie, 1)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}
+
+async function Google({ p }: { p: Periode }) {
+  const g = await haalGoogle(p);
+  if (!g.gekoppeld) return <p className="paneel text-sm text-[var(--stil)]">Wordt gekoppeld na de livegang op specified.be.</p>;
+  if (g.fout !== undefined) return <p className="paneel text-sm text-[var(--stil)]">{g.fout}</p>;
+  const tegels = [
+    { label: "Klikken uit Google", waarde: nl(g.totaal.klikken) },
+    { label: "Vertoningen", waarde: nl(g.totaal.vertoningen) },
+    { label: "Klikratio", waarde: `${nl(g.totaal.ctr * 100, 1)}%` },
+    { label: "Gemiddelde positie", waarde: nl(g.totaal.positie, 1) },
+  ];
+  return (
+    <>
+      <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
+        {tegels.map((t, i) => (
+          <section key={t.label} className="paneel opkomst" style={{ "--i": i } as React.CSSProperties}>
+            <h2 className="etiket">{t.label}</h2>
+            <p className="mt-2 text-[28px] leading-none cijfer">{t.waarde}</p>
+          </section>
+        ))}
+      </div>
+      <p className="mt-3 mb-4 text-[12.5px] text-[var(--stil)] max-w-[70ch]">Zoekopdrachten vanuit België. Google loopt twee à drie dagen achter en verbergt zeldzame zoektermen.</p>
+      <div className="grid gap-4 grid-cols-[minmax(0,1fr)] lg:grid-cols-2">
+        <Googletabel titel="Zoektermen" rijen={g.zoektermen} i={4} />
+        <Googletabel titel="Pagina's" rijen={g.paginas} i={5} />
+      </div>
+    </>
+  );
+}
+
+const OORDEEL: Record<Oordeel, { tekst: string; toon: string; teken: string }> = {
+  goed: { tekst: "Goed", toon: "goed", teken: "✓" },
+  matig: { tekst: "Kan beter", toon: "let-op", teken: "!" },
+  slecht: { tekst: "Traag", toon: "fout", teken: "✕" },
+};
+const VITALS = [
+  { naam: "LCP", uitleg: "Laden", toon: (v: number) => `${nl(v / 1000, 1)} s` },
+  { naam: "INP", uitleg: "Reageren", toon: (v: number) => `${nl(v)} ms` },
+  { naam: "CLS", uitleg: "Verspringen", toon: (v: number) => nl(v, 2) },
+] as const;
+
+function Vitalcel({ rij }: { rij?: Vitalrij }) {
+  if (!rij) return <td className="py-2 pl-3 text-right text-[var(--zwak)]">–</td>;
+  const naam = VITALS.find((v) => v.naam === rij.naam)!;
+  const o = vitalOordeel(rij.naam, rij.p75);
+  return (
+    <td className="py-2 pl-3 text-right whitespace-nowrap">
+      <span className="cijfer">{naam.toon(rij.p75)}</span>{" "}
+      {o && (
+        <span className="label ml-1" data-toon={OORDEEL[o].toon}>
+          <span aria-hidden="true">{OORDEEL[o].teken} </span>
+          {OORDEEL[o].tekst}
+        </span>
+      )}
+    </td>
+  );
+}
+
+async function Snelheid({ p }: { p: Periode }) {
+  const [vitals, uptime] = await Promise.all([haalVitals(p), haalUptime(p)]);
+  const groepen = new Map<string, { pad: string; toestel: string; metingen: number; per: Map<string, Vitalrij> }>();
+  for (const v of vitals) {
+    if (!VITALS.some((x) => x.naam === v.naam)) continue;
+    const sleutel = `${v.pad}|${v.toestel}`;
+    const g = groepen.get(sleutel) ?? { pad: v.pad, toestel: v.toestel, metingen: 0, per: new Map() };
+    g.per.set(v.naam, v);
+    g.metingen = Math.max(g.metingen, v.metingen);
+    groepen.set(sleutel, g);
+  }
+  const rijen = [...groepen.values()].sort((a, b) => b.metingen - a.metingen).slice(0, 25);
+  const pct = deel(uptime.ok, uptime.controles);
+  const tijd = (iso: string) => new Date(iso).toLocaleString("nl-BE", { timeZone: "Europe/Brussels", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+  return (
+    <div className="grid gap-4 grid-cols-[minmax(0,1fr)]">
+      <section className="paneel opkomst min-w-0" style={{ "--i": 0 } as React.CSSProperties} aria-labelledby="vitals-kop">
+        <h2 id="vitals-kop" className="etiket mb-1">
+          Snelheid bij echte bezoekers
+        </h2>
+        <p className="mb-3 text-[12.5px] text-[var(--stil)] max-w-[70ch]">
+          De waarde die drie op vier bezoekers haalt (p75), beoordeeld met de grenzen van Google: laden tot 2,5 s, reageren tot 200 ms en verspringen tot 0,1 is goed.
+        </p>
+        {rijen.length === 0 ? (
+          <p className="text-sm text-[var(--stil)]">Nog geen metingen in deze periode.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-[13.5px] min-w-[46rem]">
+              <thead>
+                <tr className="text-[12px] text-[var(--zwak)]">
+                  <th scope="col" className="pb-2 text-left font-normal">Pagina</th>
+                  <th scope="col" className="pb-2 pl-3 text-left font-normal">Toestel</th>
+                  {VITALS.map((v) => (
+                    <th key={v.naam} scope="col" className="pb-2 pl-3 text-right font-normal">
+                      {v.uitleg} <span className="text-[var(--zwak)]">({v.naam})</span>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rijen.map((r) => (
+                  <tr key={`${r.pad}|${r.toestel}`} className="border-t border-[var(--lijn)]">
+                    <th scope="row" className="py-2 pr-3 text-left font-normal">
+                      <span className="block truncate max-w-[30ch]" title={r.pad}>
+                        {r.pad}
+                      </span>
+                    </th>
+                    <td className="py-2 pl-3 text-[var(--stil)]">{TOESTEL[r.toestel] ?? r.toestel}</td>
+                    {VITALS.map((v) => (
+                      <Vitalcel key={v.naam} rij={r.per.get(v.naam)} />
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <section className="paneel opkomst min-w-0" style={{ "--i": 1 } as React.CSSProperties} aria-labelledby="uptime-kop">
+        <h2 id="uptime-kop" className="etiket mb-3">
+          Bereikbaarheid
+        </h2>
+        <dl className="grid gap-4 grid-cols-2 sm:grid-cols-3">
+          <div>
+            <dt className="text-[12px] text-[var(--zwak)]">Uptime</dt>
+            <dd className="mt-1 text-[24px] leading-none cijfer">{pct === null ? "–" : `${nl(pct * 100, pct === 1 ? 0 : 2)}%`}</dd>
+          </div>
+          <div>
+            <dt className="text-[12px] text-[var(--zwak)]">Gemiddelde antwoordtijd</dt>
+            <dd className="mt-1 text-[24px] leading-none cijfer">{uptime.gemMs === null ? "–" : `${nl(uptime.gemMs)} ms`}</dd>
+          </div>
+          <div>
+            <dt className="text-[12px] text-[var(--zwak)]">Controles</dt>
+            <dd className="mt-1 text-[24px] leading-none cijfer">{nl(uptime.controles)}</dd>
+          </div>
+        </dl>
+        <p className="mt-3 text-[12.5px] text-[var(--stil)] max-w-[70ch]">Elke vijf minuten vraagt de server de website op. De antwoordtijd is de tijd die de website zelf nodig heeft, zonder het netwerk.</p>
+        <h3 className="etiket mt-5 mb-2">Storingen</h3>
+        {uptime.storingen.length === 0 ? (
+          <p className="text-sm text-[var(--stil)]">{uptime.controles === 0 ? "Nog geen controles in deze periode." : "Geen storingen in deze periode."}</p>
+        ) : (
+          <ul className="text-[13.5px]">
+            {uptime.storingen.map((s) => (
+              <li key={s.begin} className="border-t border-[var(--lijn)] py-2">
+                <span className="label mr-2" data-toon="fout">
+                  <span aria-hidden="true">✕ </span>Onbereikbaar
+                </span>
+                {s.begin === s.einde ? tijd(s.begin) : `${tijd(s.begin)} tot ${tijd(s.einde)}`}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }
