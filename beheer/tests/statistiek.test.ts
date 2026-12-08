@@ -57,3 +57,21 @@ test('UTM-link krijgt bron, medium en campagne', () => {
   assert.equal(m.searchParams.get('taal'), 'en');
   assert.equal(m.searchParams.get('utm_medium'), 'email');
 });
+
+import { leesMelding } from '../lib/statistiek/melding.ts';
+
+test('leesMelding aanvaardt alleen geldige meldingen', () => {
+  const w = leesMelding({ soort: 'weergave', pad: '/vacatures/plc-engineer', taal: 'nl', verwijzer: 'https://www.linkedin.com/feed/?x=1', utm: { source: 'linkedin', medium: 'social', campaign: 'plc' } });
+  assert.deepEqual(w, { soort: 'weergave', pad: '/vacatures/plc-engineer', taal: 'nl', verwijzer: 'www.linkedin.com', utm: { source: 'linkedin', medium: 'social', campaign: 'plc' } });
+  assert.equal(leesMelding({ soort: 'weergave', pad: '//evil.be', taal: 'nl', verwijzer: null, utm: {} }), null);
+  assert.equal(leesMelding({ soort: 'weergave', pad: '/' + 'a'.repeat(300), taal: 'nl', verwijzer: null, utm: {} }), null);
+  assert.equal(leesMelding({ soort: 'weergave', pad: '/x?naam=jan', taal: 'nl', verwijzer: null, utm: {} })?.pad, '/x');
+  assert.equal(leesMelding({ soort: 'drop', pad: '/' }), null);
+  assert.equal(leesMelding({ soort: 'weergave', pad: '/', taal: 'fr', verwijzer: null, utm: {} }), null);
+  assert.equal(leesMelding({ soort: 'weergave', pad: '/', taal: 'nl', verwijzer: 'geen url', utm: { source: 'x'.repeat(101) } }), null);
+  assert.equal(leesMelding({ soort: 'vital', naam: 'LCP', waarde: Number.NaN, pad: '/' }), null);
+  assert.equal(leesMelding({ soort: 'vital', naam: 'LCP', waarde: 1234.5, pad: '/' })?.soort, 'vital');
+  assert.equal(leesMelding({ soort: 'klik', klik: 'telefoon', pad: '/contact' })?.soort, 'klik');
+  assert.equal(leesMelding({ soort: 'klik', klik: 'hack', pad: '/contact' }), null);
+  assert.equal(leesMelding(null), null);
+});
