@@ -21,6 +21,8 @@ async function check(url: string, headers: Record<string, string> = {}, timeoutM
  * gratis Supabase-project niet na 7 dagen pauzeert.
  */
 export async function GET() {
+  // Eigen duur in Server-Timing: de uptimecontrole in Supabase (pg_net) meet zelf geen tijd.
+  const begin = performance.now();
   let checks: Record<string, boolean>;
   if (LEEST_UIT_SUPABASE) {
     const basis = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -41,6 +43,6 @@ export async function GET() {
   const healthy = Object.values(checks).every(Boolean);
   return NextResponse.json(
     { status: healthy ? "ok" : "degraded", timestamp: new Date().toISOString(), checks },
-    { status: healthy ? 200 : 503 },
+    { status: healthy ? 200 : 503, headers: { "Server-Timing": `health;dur=${Math.round(performance.now() - begin)}` } },
   );
 }
