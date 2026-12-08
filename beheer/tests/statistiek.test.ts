@@ -58,7 +58,7 @@ test('UTM-link krijgt bron, medium en campagne', () => {
   assert.equal(m.searchParams.get('utm_medium'), 'email');
 });
 
-import { leesMelding } from '../lib/statistiek/melding.ts';
+import { leesMelding, herkomstVoorLead } from '../lib/statistiek/melding.ts';
 
 test('leesMelding aanvaardt alleen geldige meldingen', () => {
   const w = leesMelding({ soort: 'weergave', pad: '/vacatures/plc-engineer', taal: 'nl', verwijzer: 'https://www.linkedin.com/feed/?x=1', utm: { source: 'linkedin', medium: 'social', campaign: 'plc' } });
@@ -74,4 +74,15 @@ test('leesMelding aanvaardt alleen geldige meldingen', () => {
   assert.equal(leesMelding({ soort: 'klik', klik: 'telefoon', pad: '/contact' })?.soort, 'klik');
   assert.equal(leesMelding({ soort: 'klik', klik: 'hack', pad: '/contact' }), null);
   assert.equal(leesMelding(null), null);
+});
+
+test('herkomstVoorLead: zonder bezoek onbekend, anders overgenomen', () => {
+  assert.deepEqual(herkomstVoorLead(null), {
+    herkomst_kanaal: 'onbekend', utm_source: null, utm_medium: null, utm_campaign: null, herkomst_verwijzer: null, herkomst_landingspagina: null,
+  });
+  assert.deepEqual(
+    herkomstVoorLead({ kanaal: 'linkedin', utm_source: 'linkedin', utm_medium: 'social', utm_campaign: 'plc-engineer', verwijzer: 'lnkd.in', pad: '/vacatures/plc-engineer' }),
+    { herkomst_kanaal: 'linkedin', utm_source: 'linkedin', utm_medium: 'social', utm_campaign: 'plc-engineer', herkomst_verwijzer: 'lnkd.in', herkomst_landingspagina: '/vacatures/plc-engineer' },
+  );
+  assert.equal(herkomstVoorLead({ kanaal: null, utm_source: null, utm_medium: null, utm_campaign: null, verwijzer: null, pad: '/' }).herkomst_kanaal, 'onbekend');
 });

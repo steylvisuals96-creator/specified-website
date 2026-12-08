@@ -29,4 +29,5 @@ psql -X -q -h "$testmap" -p 55440 -d postgres -v ON_ERROR_STOP=1 \
   -f supabase/migrations/20261207_01_leads_toestemming.sql \
   -f supabase/migrations/20261208_02_lead_dossier.sql \
   -f supabase/migrations/20261208_03_statistieken.sql \
+  -f supabase/migrations/20261208_04_herkomstvraag.sql \
   -f tests/statistieken.sql

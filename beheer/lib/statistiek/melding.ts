@@ -61,3 +61,33 @@ export function leesMelding(ruw: unknown): Melding | null {
   }
   return null;
 }
+
+export type EersteBezoek = {
+  kanaal: string | null;
+  utm_source: string | null;
+  utm_medium: string | null;
+  utm_campaign: string | null;
+  verwijzer: string | null;
+  pad: string | null;
+};
+
+export type Herkomst = {
+  herkomst_kanaal: string;
+  utm_source: string | null;
+  utm_medium: string | null;
+  utm_campaign: string | null;
+  herkomst_verwijzer: string | null;
+  herkomst_landingspagina: string | null;
+};
+
+/** Herkomstkolommen van een lead uit het eerste bezoek van die dag; zonder bezoek "onbekend". */
+export function herkomstVoorLead(r: EersteBezoek | null): Herkomst {
+  return {
+    herkomst_kanaal: r?.kanaal || "onbekend",
+    utm_source: r?.utm_source ?? null,
+    utm_medium: r?.utm_medium ?? null,
+    utm_campaign: r?.utm_campaign ?? null,
+    herkomst_verwijzer: r?.verwijzer ?? null,
+    herkomst_landingspagina: r?.pad ?? null,
+  };
+}

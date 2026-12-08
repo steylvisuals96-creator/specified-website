@@ -12,7 +12,8 @@ import { whatsappLink } from "@/lib/lead-dossier";
 import { r2Ingesteld } from "@/lib/r2";
 import { adminIngesteld, supabaseServer } from "@/lib/supabase/server";
 import { uuidOfNull } from "@/lib/formulier";
-import { BEWAAR_KANDIDATEN_MAANDEN, BRONNEN, faseLabel, faseToon, isSoort, korteDatum, leadDatum, opvolgStand } from "@/lib/leads";
+import { BEWAAR_KANDIDATEN_MAANDEN, BRONNEN, HERKOMST_HANDMATIG, faseLabel, faseToon, isSoort, korteDatum, leadDatum, opvolgStand } from "@/lib/leads";
+import { KANAAL_LABEL } from "@/lib/statistiek/kanaal";
 
 export const metadata: Metadata = { title: "Lead" };
 
@@ -47,6 +48,16 @@ export default async function Lead({ params, searchParams }: { params: Promise<{
   const st = opvolgStand(l.opvolgen_op, l.fase);
   const whatsapp = whatsappLink(l.telefoon);
   const extra = Object.entries((l.velden ?? {}) as Record<string, string>);
+  // Herkomst: automatisch bij websiteleads (eerste bezoek die dag), het antwoord op de vraag, of de keuze bij zelf toevoegen.
+  const antwoord = ((l.velden ?? {}) as Record<string, string>)["Hoe ben je bij ons terechtgekomen?"] || (l.herkomst_handmatig ? HERKOMST_HANDMATIG[l.herkomst_handmatig as keyof typeof HERKOMST_HANDMATIG] : null);
+  const herkomst = [
+    ["Kanaal", l.herkomst_kanaal && l.herkomst_kanaal !== "onbekend" ? KANAAL_LABEL[l.herkomst_kanaal as keyof typeof KANAAL_LABEL] ?? l.herkomst_kanaal : null],
+    ["Campagne", l.utm_campaign],
+    ["Bron van de link", [l.utm_source, l.utm_medium].filter(Boolean).join(" · ") || null],
+    ["Verwezen door", l.herkomst_verwijzer],
+    ["Eerste pagina", l.herkomst_landingspagina],
+    ["Antwoord op de herkomstvraag", antwoord],
+  ].filter(([, v]) => v) as [string, string][];
 
   return (
     <>
@@ -187,6 +198,23 @@ export default async function Lead({ params, searchParams }: { params: Promise<{
                 </li>
               ))}
             </ol>
+          </section>
+          <section className="paneel">
+            <h2 className="etiket mb-3">Herkomst</h2>
+            {herkomst.length ? (
+              <dl className="space-y-3 text-sm">
+                {herkomst.map(([k, v]) => (
+                  <div key={k} className="min-w-0">
+                    <dt className="stil">{k}</dt>
+                    <dd className="break-words">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : (
+              <p className="text-sm">
+                Onbekend <span className="stil">· geen bezoek met herkomst gevonden en geen antwoord op de herkomstvraag.</span>
+              </p>
+            )}
           </section>
           <section className="paneel">
             <h2 className="etiket mb-3">Nieuws en vacatures</h2>

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { r2Ingesteld, verwijderBestand, zetBestand } from "@/lib/r2";
 import { SOORT_VAN_BRON } from "@/lib/leads";
+import { herkomstVoorLead, type EersteBezoek, type Herkomst } from "@/lib/statistiek/melding";
 
 /**
  * Ontvangt een ingevuld formulier van de website (server naar server) en
@@ -19,6 +20,27 @@ const CV: Record<string, { bytes: number[]; mime: string }> = {
   ".docx": { bytes: [0x50, 0x4b, 0x03, 0x04], mime: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" },
   ".doc": { bytes: [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1], mime: "application/msword" },
 };
+
+/**
+ * Herkomst van een websitelead: dagcode uit ip, browser en host (zoals bij de meting),
+ * dan de eerste paginaweergave van die bezoeker vandaag. Hoogstens 1,5 s; bij een fout of
+ * zonder bezoek "onbekend". Mag het bewaren van de lead nooit tegenhouden.
+ */
+async function herkomstOpvragen(ip: string | null, ua: string | null, host: string | null): Promise<Herkomst> {
+  // Zelfde invoer als /api/meting (een leeg ip mag daar ook), anders vindt de code het bezoek niet.
+  if (!ua || !host) return herkomstVoorLead(null);
+  try {
+    const signaal = AbortSignal.timeout(1500);
+    const db = supabaseAdmin();
+    const { data: code, error } = await db.rpc("meting_code", { p_ip: ip ?? "", p_ua: ua, p_host: host.toLowerCase() }).abortSignal(signaal);
+    if (error || typeof code !== "string") return herkomstVoorLead(null);
+    const { data, error: fout2 } = await db.rpc("meting_eerste_bezoek", { p_code: code }).abortSignal(signaal);
+    if (fout2 || !Array.isArray(data) || data.length === 0) return herkomstVoorLead(null);
+    return herkomstVoorLead(data[0] as EersteBezoek);
+  } catch {
+    return herkomstVoorLead(null);
+  }
+}
 
 const fout = (boodschap: string, status = 400) => NextResponse.json({ ok: false, fout: boodschap }, { status });
 
@@ -88,6 +110,7 @@ export async function POST(req: Request) {
   }
 
   const taal = tekst("taal", 2) === "en" ? "en" : "nl";
+  const herkomst = await herkomstOpvragen(tekst("ip", 100), tekst("ua", 500), tekst("host", 200));
   const { error } = await supabaseAdmin({ timeout: 10_000 })
     .from("leads")
     .insert({
@@ -108,6 +131,7 @@ export async function POST(req: Request) {
       // Tijdstip zet de database zelf (trigger lead_toestemming).
       marketing_toestemming: tekst("marketing", 3) === "ja",
       marketing_tekst: tekst("marketing", 3) === "ja" ? tekst("marketing_tekst", 400) : null,
+      ...herkomst,
     });
   if (error) {
     if (cvSleutel) await verwijderBestand(cvSleutel).catch(() => {});

@@ -23,6 +23,11 @@ export type Doorsturen = {
   cv: File | null;
   /** Vakje "nieuws en vacatures" aangevinkt, met de letterlijke zin als bewijs. */
   toestemming: string | null;
+  /**
+   * Alleen om in het beheer de dagcode van de bezoeker te berekenen en zo de herkomst
+   * (eerste bezoek van die dag) te vinden; het beheer bewaart ip en browser niet.
+   */
+  bezoek?: { ip: string; ua: string; host: string };
 };
 
 /**
@@ -53,6 +58,11 @@ export async function stuurNaarBeheer(f: Doorsturen): Promise<boolean> {
   if (f.pagina) fd.set("pagina", f.pagina);
   // Als bestand (multipart), niet als base64: dat zou een cv van 4 MB boven de limiet van Vercel duwen.
   if (f.cv) fd.set("cv", f.cv, f.cv.name);
+  if (f.bezoek) {
+    fd.set("ip", f.bezoek.ip);
+    fd.set("ua", f.bezoek.ua);
+    fd.set("host", f.bezoek.host);
+  }
   if (f.toestemming) {
     fd.set("marketing", "ja");
     fd.set("marketing_tekst", f.toestemming);

@@ -225,7 +225,9 @@ export async function POST(req: Request) {
       ? `[${taal}] ${eenRegel(String(data.get("nieuws_tekst") ?? "")).slice(0, 300) || ui(taal).formulier.nieuws}`
       : null;
 
-  const naarBeheer = () => stuurNaarBeheer({ soort, taal, velden: ingevuld, vacature, pagina, cv, toestemming });
+  // Zelfde gegevens als bij de meting (/api/m), zodat het beheer de herkomst van de lead vindt.
+  const bezoek = { ip: ip === "onbekend" ? "" : ip, ua: req.headers.get("user-agent") ?? "", host: host.replace(/:\d+$/, "") };
+  const naarBeheer = () => stuurNaarBeheer({ soort, taal, velden: ingevuld, vacature, pagina, cv, toestemming, bezoek });
   /**
    * Als de mail niet vertrekt: de lead meteen bewaren. Lukt dat, dan is de
    * aanvraag toch binnen (in het beheer) en hoeft de bezoeker niets opnieuw te doen.

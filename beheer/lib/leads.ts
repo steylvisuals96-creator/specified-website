@@ -38,6 +38,18 @@ export const BRONNEN = {
   handmatig: "Zelf toegevoegd",
 } as const;
 export type Bron = keyof typeof BRONNEN;
+/** Antwoord op "Hoe kwam deze lead bij ons?" voor leads die je zelf toevoegt. */
+export const HERKOMST_HANDMATIG = {
+  linkedin: "LinkedIn",
+  netwerk: "Netwerk of doorverwijzing",
+  beurs: "Beurs of event",
+  telefoon: "Telefoon",
+  vacaturesite: "Vacaturesite",
+  andere: "Andere",
+} as const satisfies Record<string, string>;
+export type HerkomstHandmatig = keyof typeof HERKOMST_HANDMATIG;
+export const isHerkomstHandmatig = (v: unknown): v is HerkomstHandmatig => typeof v === "string" && Object.hasOwn(HERKOMST_HANDMATIG, v);
+
 /** Welke pipeline een formulier van de website voedt. */
 export const SOORT_VAN_BRON: Record<Exclude<Bron, "handmatig">, Soort> = {
   contact: "bedrijf",

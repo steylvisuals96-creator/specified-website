@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { maakLead, noteerBijLead, volgLeadOp, wijzigLead } from "@/lib/acties/leads";
-import { FASEN, SOORTEN, type Soort } from "@/lib/leads";
+import { FASEN, HERKOMST_HANDMATIG, SOORTEN, type Soort } from "@/lib/leads";
 import { LEEG, type Resultaat } from "@/lib/formulier";
 
 export type Persoon = { id: string; naam: string };
@@ -33,7 +33,7 @@ function Veld({ naam, label, staat, type = "text", standaard, max, verplicht, au
   );
 }
 
-type Gegevens = { naam?: string; email?: string | null; telefoon?: string | null; bedrijf?: string | null; vacature?: string | null; bericht?: string | null };
+type Gegevens = { naam?: string; email?: string | null; telefoon?: string | null; bedrijf?: string | null; vacature?: string | null; bericht?: string | null; herkomst_handmatig?: string | null };
 
 function Contactvelden({ soort, staat, w = {} }: { soort: Soort; staat: Resultaat; w?: Gegevens }) {
   return (
@@ -43,6 +43,19 @@ function Contactvelden({ soort, staat, w = {} }: { soort: Soort; staat: Resultaa
         {soort === "bedrijf" ? <Veld naam="bedrijf" label="Bedrijf" staat={staat} standaard={w.bedrijf} max={200} /> : <Veld naam="vacature" label="Vacature of profiel" staat={staat} standaard={w.vacature} max={200} />}
         <Veld naam="email" label="E-mail" type="email" staat={staat} standaard={w.email} max={200} />
         <Veld naam="telefoon" label="Telefoon" type="tel" staat={staat} standaard={w.telefoon} max={60} />
+        <div>
+          <label htmlFor="lead-herkomst" className="veld-label">
+            Hoe kwam deze lead bij ons? <span className="stil font-normal">(optioneel)</span>
+          </label>
+          <select id="lead-herkomst" name="herkomst_handmatig" className="invoer" defaultValue={w.herkomst_handmatig ?? ""}>
+            <option value="">Niet ingevuld</option>
+            {Object.entries(HERKOMST_HANDMATIG).map(([waarde, label]) => (
+              <option key={waarde} value={waarde}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
       <div>
         <label htmlFor="lead-bericht" className="veld-label">

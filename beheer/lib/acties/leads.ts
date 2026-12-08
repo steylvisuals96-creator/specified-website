@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { supabaseServer } from "../supabase/server";
 import { vereisBeheerder } from "../sessie";
 import { dbFout, datum, tekst, uuidOfNull, type Resultaat } from "../formulier";
-import { isFase, isSoort } from "../leads";
+import { isFase, isHerkomstHandmatig, isSoort } from "../leads";
 import { r2Ingesteld, verwijderBestand } from "../r2";
 
 const EMAIL = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/;
@@ -21,6 +21,7 @@ function gegevens(fd: FormData) {
   const email = tekst(fd, "email", 200) || null;
   if (!naam) velden.naam = "Vul een naam in.";
   if (email && !EMAIL.test(email)) velden.email = "Dat e-mailadres klopt niet.";
+  const herkomst = tekst(fd, "herkomst_handmatig", 20);
   return {
     velden,
     rij: {
@@ -30,6 +31,7 @@ function gegevens(fd: FormData) {
       bedrijf: tekst(fd, "bedrijf", 200) || null,
       vacature: tekst(fd, "vacature", 200) || null,
       bericht: tekst(fd, "bericht", 6000) || null,
+      herkomst_handmatig: isHerkomstHandmatig(herkomst) ? herkomst : null,
     },
   };
 }
@@ -111,7 +113,11 @@ export async function noteerBijLead(_: Resultaat, fd: FormData): Promise<Resulta
   return { ok: true, melding: "Notitie toegevoegd.", opgeslagen: new Date().toISOString() };
 }
 
-/** Verwijdert de lead met notities en historiek, en het cv in R2. */
+/**
+ * Verwijdert de lead met notities en historiek, en het cv in R2. Ook de anonieme
+ * gebeurtenissen in de statistieken gaan mee: wie een lead wist, bedoelt meestal dat
+ * hij niet had mogen bestaan (test, dubbel). De bewaarcron laat ze wel staan.
+ */
 export async function verwijderLead(fd: FormData) {
   await vereisBeheerder();
   const id = uuidOfNull(tekst(fd, "id", 40));
@@ -128,6 +134,8 @@ export async function verwijderLead(fd: FormData) {
       redirect(`/leads/${id}?fout=cv`);
     }
   }
+  const { error: foutGebeurtenissen } = await sb.from("lead_gebeurtenissen").delete().eq("lead_id", id);
+  if (foutGebeurtenissen) redirect(`/leads/${id}?fout=verwijderen`);
   const { error } = await sb.from("leads").delete().eq("id", id);
   if (error) redirect(`/leads/${id}?fout=verwijderen`);
   ververs();
