@@ -4,11 +4,15 @@ import Paginakop from "@/components/Paginakop";
 import Kerncijfer from "@/components/statistiek/Kerncijfer";
 import Lijngrafiek from "@/components/statistiek/Lijngrafiek";
 import Staven from "@/components/statistiek/Staven";
+import Leadtabel from "@/components/statistiek/Leadtabel";
 import Toptabel from "@/components/statistiek/Toptabel";
+import Vacaturetabel from "@/components/statistiek/Vacaturetabel";
+import { BRONNEN, HERKOMST_HANDMATIG } from "@/lib/leads";
 import { vereisBeheerder } from "@/lib/sessie";
-import { haalKlikken, haalOverzicht, haalToppen, heeftMetingen } from "@/lib/statistiek/data";
+import { haalKlikken, haalLeads, haalOverzicht, haalToppen, haalUitkomst, haalVacatures, heeftMetingen } from "@/lib/statistiek/data";
 import { KANAAL_LABEL } from "@/lib/statistiek/kanaal";
-import { periodeVan, type Periode } from "@/lib/statistiek/periode";
+import { deel, periodeVan, type Periode } from "@/lib/statistiek/periode";
+import { perPipeline } from "@/lib/statistiek/reken";
 
 export const metadata: Metadata = { title: "Statistieken" };
 
@@ -37,6 +41,13 @@ const KLIK: Record<string, string> = {
   formulier_open: "Naar een formulier",
   formulier_verstuurd: "Formulier verstuurd",
 };
+const BRON_STAT: Record<string, string> = { website: "Website", zelf: "Zelf toegevoegd", bullhorn: "Bullhorn" };
+const PIPELINE: Record<string, { naam: string; uitkomst: string }> = {
+  bedrijf: { naam: "Bedrijven", uitkomst: "Klanten gewonnen" },
+  kandidaat: { naam: "Kandidaten", uitkomst: "Geplaatst" },
+};
+/** Label uit een lijst, met een eigen tekst voor leads zonder waarde ("onbekend" uit de database). */
+const label = (lijst: Record<string, string>, onbekend: string) => (s: string) => (s === "onbekend" ? onbekend : (lijst[s] ?? s));
 const landNaam = (code: string) => {
   try {
     return new Intl.DisplayNames(["nl-BE"], { type: "region" }).of(code) ?? code;
@@ -113,7 +124,9 @@ export default async function Statistieken({ searchParams }: { searchParams: Pro
       </nav>
 
       {tab === "bezoekers" && <Bezoekers p={p} />}
-      {tab !== "bezoekers" && <p className="paneel text-sm text-[var(--stil)]">Dit onderdeel volgt.</p>}
+      {tab === "vacatures" && <Vacatures p={p} />}
+      {tab === "leads" && <Leads p={p} />}
+      {(tab === "google" || tab === "snelheid") && <p className="paneel text-sm text-[var(--stil)]">Dit onderdeel volgt.</p>}
     </>
   );
 }
@@ -139,6 +152,93 @@ async function Bezoekers({ p }: { p: Periode }) {
       <Toptabel titel="Toestel" rijen={toestellen} naam={(s) => TOESTEL[s] ?? s} i={5} />
       <Toptabel titel="Land" rijen={landen} naam={landNaam} i={6} />
       <Toptabel titel="Taal van de pagina" rijen={talen} naam={(s) => TAAL[s] ?? s} i={7} />
+    </div>
+  );
+}
+
+async function Vacatures({ p }: { p: Periode }) {
+  const rijen = await haalVacatures(p);
+  if (rijen.length === 0) return <p className="paneel text-sm text-[var(--stil)]">Nog geen vacatures.</p>;
+  return <Vacaturetabel rijen={rijen} />;
+}
+
+async function Leads({ p }: { p: Periode }) {
+  const [bronnen, formulieren, herkomst, kanalen, campagnes, uitkomst] = await Promise.all([
+    haalLeads(p, "bron_stat"),
+    haalLeads(p, "formulier"),
+    haalLeads(p, "herkomst"),
+    haalLeads(p, "kanaal"),
+    haalLeads(p, "utm_campaign"),
+    haalUitkomst(p),
+  ]);
+  const nieuw = (rijen: typeof bronnen) => perPipeline(rijen).filter((r) => r.bedrijf + r.kandidaat > 0);
+  // Campagnes met resultaat: dezelfde splitsing, maar op gewonnen klanten en plaatsingen.
+  const metResultaat = perPipeline(campagnes.filter((r) => r.sleutel !== "onbekend" && r.gewonnen > 0).map((r) => ({ ...r, nieuw: r.gewonnen })));
+  const dagen = (d: number | null) => (d === null ? "–" : `${d.toLocaleString("nl-BE", { maximumFractionDigits: 1 })} ${d === 1 ? "dag" : "dagen"}`);
+  const procent = (d: number | null) => (d === null ? "–" : `${Math.round(d * 100)}%`);
+
+  return (
+    <div className="grid gap-4 grid-cols-[minmax(0,1fr)] lg:grid-cols-2">
+      <section className="paneel opkomst min-w-0 lg:col-span-2" style={{ "--i": 0 } as React.CSSProperties} aria-labelledby="uitkomst-kop">
+        <h2 id="uitkomst-kop" className="etiket mb-3">
+          Resultaat per pipeline
+        </h2>
+        <div className="overflow-x-auto">
+          <table className="w-full text-[13.5px] min-w-[32rem]">
+            <thead>
+              <tr className="text-[12px] text-[var(--zwak)]">
+                <th scope="col" className="pb-2 text-left font-normal">
+                  <span className="sr-only">Pipeline</span>
+                </th>
+                <th scope="col" className="pb-2 pl-3 text-right font-normal">
+                  Gewonnen of geplaatst
+                </th>
+                <th scope="col" className="pb-2 pl-3 text-right font-normal">
+                  Aandeel van de afgesloten leads
+                </th>
+                <th scope="col" className="pb-2 pl-3 text-right font-normal">
+                  Gemiddelde doorlooptijd
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {(["bedrijf", "kandidaat"] as const).map((pl) => {
+                const u = uitkomst.find((x) => x.pipeline === pl);
+                return (
+                  <tr key={pl} className="border-t border-[var(--lijn)]">
+                    <th scope="row" className="py-2 pr-3 text-left font-normal">
+                      {PIPELINE[pl].naam} <span className="text-[var(--stil)]">· {PIPELINE[pl].uitkomst.toLocaleLowerCase("nl-BE")}</span>
+                    </th>
+                    <td className="py-2 pl-3 text-right cijfer">{(u?.gewonnen ?? 0).toLocaleString("nl-BE")}</td>
+                    <td className="py-2 pl-3 text-right cijfer">{procent(u ? deel(u.gewonnen, u.afgesloten) : null)}</td>
+                    <td className="py-2 pl-3 text-right cijfer">{dagen(u?.gemDoorlooptijd ?? null)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-3 text-[12.5px] text-[var(--stil)] max-w-[70ch]">
+          Afgesloten wil zeggen gewonnen, verloren, geplaatst of afgewezen in deze periode. De doorlooptijd loopt van de eerste dag van de lead tot de dag dat hij gewonnen of geplaatst is.
+        </p>
+      </section>
+      <Leadtabel titel="Nieuwe leads per bron" rijen={nieuw(bronnen)} naam={label(BRON_STAT, "Onbekend")} i={1} />
+      <Leadtabel titel="Per formulier" rijen={nieuw(formulieren)} naam={label(BRONNEN, "Geen formulier (zelf of Bullhorn)")} i={2} />
+      <Leadtabel
+        titel="Hoe kwamen ze bij ons?"
+        rijen={nieuw(herkomst)}
+        naam={label(HERKOMST_HANDMATIG, "Niet ingevuld")}
+        i={3}
+      />
+      <Leadtabel titel="Per kanaal" rijen={nieuw(kanalen)} naam={label(KANAAL_LABEL, "Onbekend (geen bezoek gemeten)")} i={4} />
+      <Leadtabel titel="Per campagne (UTM)" rijen={nieuw(campagnes)} naam={label({}, "Zonder campagne")} i={5} />
+      <Leadtabel
+        titel="Campagnes met resultaat"
+        rijen={metResultaat}
+        kolommen={["Klanten gewonnen", "Geplaatst"]}
+        leeg="Nog geen campagne die tot een gewonnen klant of plaatsing leidde."
+        i={6}
+      />
     </div>
   );
 }

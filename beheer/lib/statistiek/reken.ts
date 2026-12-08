@@ -24,3 +24,18 @@ export function verschilTekst(nu: number, vorig: number): { tekst: string; richt
   if (pct === 0) return { tekst: "0%", richting: "gelijk" };
   return pct > 0 ? { tekst: `+${pct}%`, richting: "op" } : { tekst: `−${Math.abs(pct)}%`, richting: "neer" };
 }
+
+export type PerPipeline = { sleutel: string; bedrijf: number; kandidaat: number; gewonnen: number };
+
+/** Zet leadrijen (één per sleutel en pipeline) om naar één rij per sleutel met bedrijven en kandidaten naast elkaar, grootste eerst. */
+export function perPipeline(rijen: LeadRij[]): PerPipeline[] {
+  const per = new Map<string, PerPipeline>();
+  for (const r of rijen) {
+    const rij = per.get(r.sleutel) ?? { sleutel: r.sleutel, bedrijf: 0, kandidaat: 0, gewonnen: 0 };
+    if (r.pipeline === "bedrijf") rij.bedrijf += Number(r.nieuw) || 0;
+    else if (r.pipeline === "kandidaat") rij.kandidaat += Number(r.nieuw) || 0;
+    rij.gewonnen += Number(r.gewonnen) || 0;
+    per.set(r.sleutel, rij);
+  }
+  return [...per.values()].sort((a, b) => b.bedrijf + b.kandidaat - (a.bedrijf + a.kandidaat) || a.sleutel.localeCompare(b.sleutel));
+}

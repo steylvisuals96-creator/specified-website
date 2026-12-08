@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { kanaalVan } from '../lib/statistiek/kanaal.ts';
 import { isBot, toestelVan } from '../lib/statistiek/toestel.ts';
 import { periodeVan, deel } from '../lib/statistiek/periode.ts';
-import { totalenVan, verschilTekst } from '../lib/statistiek/reken.ts';
+import { totalenVan, verschilTekst, perPipeline } from '../lib/statistiek/reken.ts';
 import { utmLink } from '../lib/statistiek/utm.ts';
 
 const k = (o: { verwijzerHost?: string | null; utmSource?: string | null; utmMedium?: string | null }) =>
@@ -108,4 +108,17 @@ test('verschilTekst: procent, nieuw of gelijk', () => {
   assert.deepEqual(verschilTekst(100, 100), { tekst: '0%', richting: 'gelijk' });
   assert.deepEqual(verschilTekst(4, 0), { tekst: 'nieuw', richting: 'op' });
   assert.deepEqual(verschilTekst(0, 0), { tekst: '–', richting: 'gelijk' });
+});
+
+test('perPipeline zet leadrijen om naar bedrijven en kandidaten per sleutel, grootste eerst', () => {
+  const rijen = [
+    { sleutel: 'website', pipeline: 'kandidaat', nieuw: 3, gewonnen: 1 },
+    { sleutel: 'zelf', pipeline: 'bedrijf', nieuw: 1, gewonnen: 0 },
+    { sleutel: 'website', pipeline: 'bedrijf', nieuw: 2, gewonnen: 2 },
+  ];
+  assert.deepEqual(perPipeline(rijen), [
+    { sleutel: 'website', bedrijf: 2, kandidaat: 3, gewonnen: 3 },
+    { sleutel: 'zelf', bedrijf: 1, kandidaat: 0, gewonnen: 0 },
+  ]);
+  assert.deepEqual(perPipeline([]), []);
 });
