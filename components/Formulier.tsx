@@ -7,6 +7,7 @@ import { useTaal } from "@/components/TaalContext";
 import { lokaalPad } from "@/lib/taal";
 import { useUi, useUiOverrides } from "@/components/UiContext";
 import type { ui } from "@/lib/teksten";
+import { meldKlik } from "@/lib/meting-client";
 
 /**
  * Eén formulier voor sollicitatie, open sollicitatie, contact en aanvraag.
@@ -70,6 +71,7 @@ export default function Formulier({ soort, vacature }: { soort: Soort; vacature?
       const antwoord = await res.json().catch(() => null);
       if (res.ok && antwoord?.ok) {
         setKlaar(true);
+        meldKlik("formulier_verstuurd");
         form.reset();
       } else {
         setFout({ tekst: antwoord?.fout || t.lukt, veld: antwoord?.veld });

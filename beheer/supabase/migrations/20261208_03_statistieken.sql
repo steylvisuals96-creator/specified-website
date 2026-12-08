@@ -286,6 +286,18 @@ begin
   if p_dimensie is null or p_dimensie not in ('pad', 'kanaal', 'verwijzer', 'utm_campaign', 'toestel', 'land', 'taal') then
     raise exception 'Onbekende dimensie' using errcode = '22023';
   end if;
+  -- Herkomst (kanaal, verwijzer, campagne) telt per bezoek: de eerste weergave van de
+  -- bezoeker (de code wisselt elke dag). Doorklikken binnen de site verandert dat niet.
+  if p_dimensie in ('kanaal', 'verwijzer', 'utm_campaign') then
+    return query execute format(
+      'with w as (select bezoeker, tijd, %1$I as waarde from public.meting_weergaven where tijd >= $1 and tijd < $2),
+       eerste as (select distinct on (bezoeker) bezoeker, waarde from w order by bezoeker, tijd),
+       aantal as (select bezoeker, count(*) as n from w group by 1)
+       select e.waarde::text, count(*)::int, sum(a.n)::int from eerste e join aantal a using (bezoeker)
+       where e.waarde is not null group by 1 order by 2 desc, 3 desc limit 50', p_dimensie)
+      using privaat.periode_begin(p_van), privaat.periode_einde(p_tot);
+    return;
+  end if;
   return query execute format(
     'select %1$I::text, count(distinct bezoeker)::int, count(*)::int from public.meting_weergaven
      where tijd >= $1 and tijd < $2 and %1$I is not null group by 1 order by 2 desc, 3 desc limit 50', p_dimensie)
@@ -303,11 +315,14 @@ $$;
 create function public.stat_vacatures(p_van date, p_tot date)
 returns table(slug text, titel text, ingevuld boolean, bezoekers int, sollicitaties_web int, kandidaten_ander int, top_kanaal text)
 language sql stable set search_path = '' as $$
-  with w as (
-    select substring(m.pad from '^/(?:vacatures|en/jobs)/([a-z0-9]+(?:-[a-z0-9]+)*)$') as slug, m.bezoeker, m.kanaal
+  with alle as (
+    select m.bezoeker, m.tijd, m.pad, first_value(m.kanaal) over (partition by m.bezoeker order by m.tijd) as kanaal
     from public.meting_weergaven m
     where m.tijd >= privaat.periode_begin(p_van) and m.tijd < privaat.periode_einde(p_tot)
-      and m.pad ~ '^/(vacatures|en/jobs)/[a-z0-9-]+$'
+  ),
+  w as (
+    select substring(a.pad from '^/(?:vacatures|en/jobs)/([a-z0-9]+(?:-[a-z0-9]+)*)$') as slug, a.bezoeker, a.kanaal
+    from alle a where a.pad ~ '^/(vacatures|en/jobs)/[a-z0-9-]+$'
   ),
   b as (select w.slug, count(distinct w.bezoeker)::int as bezoekers from w group by 1),
   k as (

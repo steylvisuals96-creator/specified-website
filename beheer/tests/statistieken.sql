@@ -71,6 +71,10 @@ do $$ begin
   if (select sum(bezoekers) from public.stat_reeks(current_date - 6, current_date)) <> 1 then raise exception 'Bezoekers per dag fout'; end if;
   if (select sum(nieuwe_leads) from public.stat_reeks(current_date - 6, current_date)) <> 2 then raise exception 'Nieuwe leads per dag fout'; end if;
   if (select bezoekers from public.stat_toppen(current_date - 6, current_date, 'kanaal') where sleutel='linkedin') <> 1 then raise exception 'Top kanalen fout'; end if;
+  -- Een bezoeker telt bij het kanaal waarlangs hij binnenkwam, niet bij elke volgende pagina.
+  if exists(select from public.stat_toppen(current_date - 6, current_date, 'kanaal') where sleutel='rechtstreeks') then raise exception 'Doorklikken telt als nieuw kanaal'; end if;
+  if (select weergaven from public.stat_toppen(current_date - 6, current_date, 'kanaal') where sleutel='linkedin') <> 2 then raise exception 'Weergaven per kanaal fout'; end if;
+  if (select count(*) from public.stat_toppen(current_date - 6, current_date, 'pad')) <> 2 then raise exception 'Top paginas fout'; end if;
   if (select gewonnen from public.stat_uitkomst(current_date - 6, current_date) where pipeline='kandidaat') <> 1 then raise exception 'Uitkomst fout'; end if;
   if (select nieuw from public.stat_leads(current_date - 6, current_date, 'bron_stat') where sleutel='bullhorn') <> 1 then raise exception 'Leads per bron fout'; end if;
   begin perform * from public.stat_toppen(current_date - 6, current_date, 'drop table'); raise exception 'Onbekende dimensie aanvaard'; exception when invalid_parameter_value then null; end;

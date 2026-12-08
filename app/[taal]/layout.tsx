@@ -10,6 +10,7 @@ import { SITE_URL } from "@/lib/site";
 import AnalyticsGate from "@/components/AnalyticsGate";
 import HashScroll from "@/components/HashScroll";
 import RevisieModus from "@/components/RevisieModus";
+import Meting from "@/components/Meting";
 import { TaalProvider } from "@/components/TaalContext";
 import { huidigeTaal } from "@/lib/taal-server";
 import { TALEN } from "@/lib/taal";
@@ -97,6 +98,7 @@ export default async function RootLayout({
         <Vizier />
         {children}
         <AnalyticsGate />
+        <Meting />
         <RevisieModus />
         </UiProvider>
         </TaalProvider>
