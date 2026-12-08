@@ -606,7 +606,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-08 21:06_
+_Bijgewerkt: 2026-12-08 21:11_
 
 ### Nog niet op main
 

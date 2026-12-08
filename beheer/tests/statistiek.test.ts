@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { kanaalVan } from '../lib/statistiek/kanaal.ts';
 import { isBot, toestelVan } from '../lib/statistiek/toestel.ts';
 import { periodeVan, deel } from '../lib/statistiek/periode.ts';
+import { totalenVan, verschilTekst } from '../lib/statistiek/reken.ts';
 import { utmLink } from '../lib/statistiek/utm.ts';
 
 const k = (o: { verwijzerHost?: string | null; utmSource?: string | null; utmMedium?: string | null }) =>
@@ -85,4 +86,26 @@ test('herkomstVoorLead: zonder bezoek onbekend, anders overgenomen', () => {
     { herkomst_kanaal: 'linkedin', utm_source: 'linkedin', utm_medium: 'social', utm_campaign: 'plc-engineer', herkomst_verwijzer: 'lnkd.in', herkomst_landingspagina: '/vacatures/plc-engineer' },
   );
   assert.equal(herkomstVoorLead({ kanaal: null, utm_source: null, utm_medium: null, utm_campaign: null, verwijzer: null, pad: '/' }).herkomst_kanaal, 'onbekend');
+});
+
+test('totalenVan telt bezoekers per dag op en splitst leads per pipeline', () => {
+  const reeks = [
+    { dag: '2026-12-01', bezoekers: 3, weergaven: 7, nieuweLeads: 1 },
+    { dag: '2026-12-02', bezoekers: 2, weergaven: 4, nieuweLeads: 0 },
+  ];
+  const leads = [
+    { sleutel: 'website', pipeline: 'bedrijf', nieuw: 2, gewonnen: 0 },
+    { sleutel: 'zelf', pipeline: 'bedrijf', nieuw: 1, gewonnen: 1 },
+    { sleutel: 'website', pipeline: 'kandidaat', nieuw: 4, gewonnen: 0 },
+  ];
+  assert.deepEqual(totalenVan(reeks, leads), { bezoekers: 5, weergaven: 11, bedrijfsleads: 3, kandidaten: 4 });
+  assert.deepEqual(totalenVan([], []), { bezoekers: 0, weergaven: 0, bedrijfsleads: 0, kandidaten: 0 });
+});
+
+test('verschilTekst: procent, nieuw of gelijk', () => {
+  assert.deepEqual(verschilTekst(150, 100), { tekst: '+50%', richting: 'op' });
+  assert.deepEqual(verschilTekst(75, 100), { tekst: '−25%', richting: 'neer' });
+  assert.deepEqual(verschilTekst(100, 100), { tekst: '0%', richting: 'gelijk' });
+  assert.deepEqual(verschilTekst(4, 0), { tekst: 'nieuw', richting: 'op' });
+  assert.deepEqual(verschilTekst(0, 0), { tekst: '–', richting: 'gelijk' });
 });

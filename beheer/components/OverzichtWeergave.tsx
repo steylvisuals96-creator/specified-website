@@ -26,6 +26,8 @@ export type OverzichtGegevens = {
   naam: string;
   groet: string;
   beheerder: boolean;
+  /** Bezoekers van de laatste 7 dagen (alleen voor beheerders, anders null). */
+  bezoekersWeek?: number | null;
   dagenTerug: number;
   open: Vacature[];
   onvolledig: number;
@@ -38,7 +40,7 @@ export type OverzichtGegevens = {
   namen: Map<string, string>;
 };
 
-export default function OverzichtWeergave({ naam, groet, beheerder, dagenTerug: DAGEN, open, onvolledig: onvolledigN, online: onlineN, concepten: conceptenN, blog, aandacht, staven, log, namen }: OverzichtGegevens) {
+export default function OverzichtWeergave({ naam, groet, beheerder, bezoekersWeek = null, dagenTerug: DAGEN, open, onvolledig: onvolledigN, online: onlineN, concepten: conceptenN, blog, aandacht, staven, log, namen }: OverzichtGegevens) {
   const totaal = staven.reduce((t, x) => t + x.n, 0);
   const hoogste = Math.max(1, ...staven.map((x) => x.n));
   const vandaagN = staven[staven.length - 1]?.n ?? 0;
@@ -48,6 +50,7 @@ export default function OverzichtWeergave({ naam, groet, beheerder, dagenTerug: 
   const datum = new Date().toLocaleDateString("nl-BE", { weekday: "long", day: "numeric", month: "long", timeZone: TZ });
 
   const kerncijfers = [
+    ...(beheerder && bezoekersWeek !== null ? [{ label: "Bezoekers deze week", waarde: bezoekersWeek, href: "/statistieken?periode=7d" }] : []),
     { label: "Open vacatures", waarde: open.length, href: "/vacatures?toon=site" },
     { label: "Aan te vullen", waarde: onvolledigN, href: "/vacatures?toon=site" },
     { label: "Artikels online", waarde: onlineN, href: "/blog" },
@@ -130,7 +133,7 @@ export default function OverzichtWeergave({ naam, groet, beheerder, dagenTerug: 
           )}
 
           <div className={beheerder ? "h-6" : "grow min-h-6"} aria-hidden="true" />
-          <dl className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 border-t border-[var(--lijn)]">
+          <dl className={`grid grid-cols-2 gap-x-4 border-t border-[var(--lijn)] ${kerncijfers.length > 4 ? "sm:grid-cols-3 xl:grid-cols-5" : "sm:grid-cols-4"}`}>
             {kerncijfers.map((k, i) => (
               <div key={k.label} className="pt-4">
                 <Link href={k.href} className="group block">

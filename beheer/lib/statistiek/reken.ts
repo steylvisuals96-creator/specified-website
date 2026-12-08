@@ -1,0 +1,26 @@
+/** Pure rekenhulpen voor de statistiekenpagina (los van de database, getest). */
+export type Dag = { dag: string; bezoekers: number; weergaven: number; nieuweLeads: number };
+export type Totalen = { bezoekers: number; weergaven: number; bedrijfsleads: number; kandidaten: number };
+export type LeadRij = { sleutel: string; pipeline: string; nieuw: number; gewonnen: number };
+
+/**
+ * Totalen over een periode. Bezoekers zijn per dag uniek (de code wisselt elke nacht),
+ * dus het totaal is de som van de dagen: één persoon op twee dagen telt twee keer.
+ */
+export function totalenVan(reeks: Dag[], leads: LeadRij[]): Totalen {
+  const som = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
+  return {
+    bezoekers: som(reeks.map((d) => d.bezoekers)),
+    weergaven: som(reeks.map((d) => d.weergaven)),
+    bedrijfsleads: som(leads.filter((l) => l.pipeline === "bedrijf").map((l) => l.nieuw)),
+    kandidaten: som(leads.filter((l) => l.pipeline === "kandidaat").map((l) => l.nieuw)),
+  };
+}
+
+/** Verschil tegenover de vorige periode als korte tekst; zonder vorige waarde "nieuw" (nooit een oneindig percentage). */
+export function verschilTekst(nu: number, vorig: number): { tekst: string; richting: "op" | "neer" | "gelijk" } {
+  if (vorig === 0) return nu > 0 ? { tekst: "nieuw", richting: "op" } : { tekst: "–", richting: "gelijk" };
+  const pct = Math.round(((nu - vorig) / vorig) * 100);
+  if (pct === 0) return { tekst: "0%", richting: "gelijk" };
+  return pct > 0 ? { tekst: `+${pct}%`, richting: "op" } : { tekst: `−${Math.abs(pct)}%`, richting: "neer" };
+}

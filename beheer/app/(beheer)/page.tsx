@@ -1,6 +1,8 @@
 import EngelsBijwerken from "@/components/EngelsBijwerken";
 import OverzichtWeergave, { type Aandacht, type Logregel } from "@/components/OverzichtWeergave";
 import { isBeheerder, vereisSessie } from "@/lib/sessie";
+import { bezoekersDezeWeek } from "@/lib/statistiek/data";
+import { periodeVan } from "@/lib/statistiek/periode";
 import { artikels, ontbreekt, opDeSite, vacatures } from "@/lib/data";
 import { STATUS as REVISIESTATUS } from "@/lib/revisies";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -27,7 +29,7 @@ export default async function Overzicht() {
   const sinds = new Date(Date.now() - (DAGEN - 1) * 86400000);
   sinds.setUTCHours(0, 0, 0, 0);
 
-  const [vac, blog, rev, logRes, activiteitRes, profielenRes, achter] = await Promise.all([
+  const [vac, blog, rev, logRes, activiteitRes, profielenRes, achter, bezoekers] = await Promise.all([
     vacatures(),
     artikels(),
     sb
@@ -45,6 +47,7 @@ export default async function Overzicht() {
     beheerder ? sb.from("profielen").select("id, naam") : Promise.resolve({ data: null }),
     // Alleen als het vertalen aanstaat.
     vertaalSleutel().then((s) => (s ? achterstand(sb, beheerder).catch(() => []) : [])),
+    beheerder ? bezoekersDezeWeek(periodeVan("7d", new Date())).catch(() => null) : Promise.resolve(null),
   ]);
 
   const open = vac.filter((v) => opDeSite(v) && v.status === "actief");
@@ -84,6 +87,7 @@ export default async function Overzicht() {
       naam={s.naam}
       groet={groet()}
       beheerder={beheerder}
+      bezoekersWeek={bezoekers}
       dagenTerug={DAGEN}
       open={open}
       onvolledig={onvolledig.length}
