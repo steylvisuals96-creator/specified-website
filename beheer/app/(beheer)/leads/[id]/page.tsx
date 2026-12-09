@@ -32,7 +32,7 @@ export default async function Lead({ params, searchParams }: { params: Promise<{
   if (!id) notFound();
   const { fout } = await searchParams;
   const sb = await supabaseServer();
-  const [{ data: l, error }, { data: notities }, { data: historiek }, { data: profielen }, contacten, bijlagen] = await Promise.all([
+  const [{ data: l, error }, { data: notities }, { data: historiek }, { data: profielen }, contacten, bijlagen, mailstatus] = await Promise.all([
     sb.from("leads").select("*").eq("id", id).maybeSingle(),
     sb.from("lead_notities").select("id, auteur_naam, tekst, aangemaakt").eq("lead_id", id).order("aangemaakt", { ascending: false }).limit(300),
     sb.from("lead_activiteiten").select("id, auteur_naam, actie, van, naar, aangemaakt").eq("lead_id", id).order("aangemaakt", { ascending: false }).limit(300),
@@ -41,6 +41,8 @@ export default async function Lead({ params, searchParams }: { params: Promise<{
       .eq("lead_id", id).order("op", { ascending: false }).order("aangemaakt", { ascending: false }).limit(200) : null,
     sessie.tweestapAan ? sb.from("lead_bijlagen").select("id, naam, bytes, auteur_naam, aangemaakt")
       .eq("lead_id", id).order("aangemaakt", { ascending: false }).limit(200) : null,
+    sessie.tweestapAan ? sb.from("lead_mailstatus").select("mail_id, ontvanger, soort, status, bijgewerkt")
+      .eq("lead_id", id).order("bijgewerkt", { ascending: false }).limit(100) : null,
   ]);
   if (error) return <p role="alert" className="paneel">De lead kon niet geladen worden. Vernieuw de pagina of probeer het later opnieuw.</p>;
   if (!l || !isSoort(l.soort)) notFound();
@@ -155,6 +157,7 @@ export default async function Lead({ params, searchParams }: { params: Promise<{
             whatsappActief={Boolean(l.whatsapp_toestaan)}
             upload={r2Ingesteld() && adminIngesteld() && bijlagen?.data != null}
             contacten={contacten?.data ?? null}
+            mailstatus={mailstatus?.data ?? null}
             bijlagen={bijlagen?.data ?? null}
             cv={l.cv_sleutel ? l.cv_naam ?? "" : null}
           />

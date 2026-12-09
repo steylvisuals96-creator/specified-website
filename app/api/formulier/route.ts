@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { NextResponse, after } from "next/server";
 import { meldFout } from "@/lib/foutmelding";
 import { CV_EXTENSIES, CV_MAX_BYTES, FORMULIEREN, SOORT_TITEL, formulieren, isSoort } from "@/lib/formulieren";
@@ -227,7 +228,11 @@ export async function POST(req: Request) {
 
   // Zelfde gegevens als bij de meting (/api/m), zodat het beheer de herkomst van de lead vindt.
   const bezoek = { ip: ip === "onbekend" ? "" : ip, ua: req.headers.get("user-agent") ?? "", host: host.replace(/:\d+$/, "") };
-  const naarBeheer = () => stuurNaarBeheer({ soort, taal, velden: ingevuld, vacature, pagina, cv, toestemming, bezoek });
+  const leadId = randomUUID();
+  const naarBeheer = () => stuurNaarBeheer({ id: leadId, soort, taal, velden: ingevuld, vacature, pagina, cv, toestemming, bezoek });
+  const mailTags = (type: "melding" | "bevestiging") => process.env.LEADS_GEHEIM && BEHEER_URL ? {
+    tags: [{ name: "specified_lead", value: leadId }, { name: "specified_mail", value: type }],
+  } : {};
   /**
    * Als de mail niet vertrekt: de lead meteen bewaren. Lukt dat, dan is de
    * aanvraag toch binnen (in het beheer) en hoeft de bezoeker niets opnieuw te doen.
@@ -289,6 +294,7 @@ export async function POST(req: Request) {
   try {
     await stuur(sleutel, {
       from: van,
+      ...mailTags("melding"),
       to: aan.split(",").map((a) => a.trim()).filter(Boolean),
       reply_to: email,
       subject: eenRegel(`${titel}, ${naam}`).slice(0, 180),
@@ -311,6 +317,7 @@ export async function POST(req: Request) {
     try {
       await stuur(sleutel, {
         from: process.env.FORMULIER_BEVESTIGING_VAN?.trim() || van,
+        ...mailTags("bevestiging"),
         // Zolang specified.be niet geverifieerd is bij Resend, bezorgt Resend alleen
         // bij de eigenaar van het account. FORMULIER_TEST_NAAR stuurt de bevestiging
         // dan daarheen, met het echte adres in het onderwerp. Weghalen na de verificatie.

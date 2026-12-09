@@ -13,7 +13,8 @@ export async function proxy(req: NextRequest) {
   // Zonder sessiecookie: Vercel Cron (controleert zelf CRON_SECRET) en de website
   // die een formulier doorstuurt (/api/leads controleert zelf LEADS_GEHEIM) en de
   // website die bezoeken meldt (/api/meting controleert zelf METING_GEHEIM).
-  if (["/api/cron/seo", "/api/cron/leads", "/api/leads", "/api/meting"].includes(req.nextUrl.pathname)) return NextResponse.next();
+  // De Resend-webhook verifieert de signatuur van iedere aanvraag.
+  if (["/api/cron/seo", "/api/cron/leads", "/api/leads", "/api/meting", "/api/resend/webhook"].includes(req.nextUrl.pathname)) return NextResponse.next();
   let res = NextResponse.next({ request: req });
   const sb = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
     cookies: {

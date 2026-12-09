@@ -1,3 +1,4 @@
+import { RESEND_STATUS, type LeadMailstatus } from "@/lib/lead-mailstatus";
 import Link from "next/link";
 import { BijlageFormulier, ContactmomentFormulier } from "./LeadDossierFormulieren";
 import LeadOutlook from "./LeadOutlook";
@@ -17,10 +18,11 @@ type Props = {
   upload: boolean;
   bijlagen: Bijlage[] | null;
   contacten: Contactmoment[] | null;
+  mailstatus: LeadMailstatus[] | null;
   cv: string | null;
 };
 
-export default function LeadDossier({ id, naam, email, outlook, toegang, whatsappBeschikbaar, whatsappActief, upload, bijlagen, contacten, cv }: Props) {
+export default function LeadDossier({ id, naam, email, outlook, toegang, whatsappBeschikbaar, whatsappActief, upload, bijlagen, contacten, mailstatus, cv }: Props) {
   return (
     <>
       <section id="contactverkeer" className="paneel scroll-mt-6">
@@ -31,6 +33,32 @@ export default function LeadDossier({ id, naam, email, outlook, toegang, whatsap
 
         {!toegang ? <p className="stil text-sm">Log in met tweestapsverificatie om het contactverkeer te openen.</p> : (
           <>
+            <div className="pb-4 mb-4 border-b border-[var(--lijn)]">
+              <h3 className="text-sm font-semibold mb-3">Formuliermails</h3>
+              {mailstatus === null ? (
+                <p className="veld-fout text-sm" role="alert">De mailstatus kon niet worden geladen.</p>
+              ) : mailstatus.length === 0 ? (
+                <p className="stil text-sm">Voor dit contact is nog geen mailstatus geregistreerd.</p>
+              ) : (
+                <ul className="space-y-3">
+                  {mailstatus.map((mail) => {
+                    const status = RESEND_STATUS[mail.status];
+                    return (
+                      <li key={`${mail.mail_id}:${mail.ontvanger}`} className="flex flex-wrap items-start justify-between gap-2 text-sm">
+                        <div className="min-w-0">
+                          <p className="font-medium">{mail.soort === "melding" ? "Interne melding" : "Bevestiging aan bezoeker"}</p>
+                          <p className="stil break-all">{mail.ontvanger}</p>
+                        </div>
+                        <div className="space-y-1">
+                          <span className="label" data-toon={status.toon}>{status.label}</span>
+                          <p className="stil text-xs">{leadDatum(mail.bijgewerkt)}</p>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
             {email && outlook && (
               <div className="pb-4 mb-4 border-b border-[var(--lijn)]">
                 <h3 className="text-sm font-semibold mb-3">Outlook</h3>

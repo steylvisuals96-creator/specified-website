@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { r2Ingesteld, verwijderBestand, zetBestand } from "@/lib/r2";
 import { SOORT_VAN_BRON } from "@/lib/leads";
+import { uuidOfNull } from "@/lib/formulier";
 import { herkomstVoorLead, type EersteBezoek, type Herkomst } from "@/lib/statistiek/melding";
 
 /**
@@ -87,7 +88,9 @@ export async function POST(req: Request) {
     /* zonder extra velden verder */
   }
 
-  const id = randomUUID();
+  const aangebodenId = tekst("id", 40);
+  const id = aangebodenId ? uuidOfNull(aangebodenId) : randomUUID();
+  if (!id) return fout("Ongeldig leadnummer.");
   let cvSleutel: string | null = null;
   let cvNaam: string | null = null;
   const bestand = data.get("cv");

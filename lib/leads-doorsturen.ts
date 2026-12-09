@@ -14,6 +14,7 @@ const BRON: Record<Soort, string> = {
 const KOLOMMEN = new Set(["naam", "email", "telefoon", "bedrijf", "bericht"]);
 
 export type Doorsturen = {
+  id: string;
   soort: Soort;
   taal: string;
   /** Ingevulde velden: technische naam, Nederlands label en waarde. */
@@ -41,6 +42,7 @@ export async function stuurNaarBeheer(f: Doorsturen): Promise<boolean> {
   if (!geheim || !BEHEER_URL) return false;
 
   const fd = new FormData();
+  fd.set("id", f.id);
   fd.set("bron", BRON[f.soort]);
   fd.set("taal", f.taal);
   const extra: Record<string, string> = {};

@@ -447,6 +447,7 @@ Rechtstreeks in `public.blog` gezet als **concept** (adres `engineering-consulta
 - [x] **Aangezet in productie (2026-12-07, op vraag van Sam):** `LEADS_GEHEIM` staat in `specified-website` en `specified-beheer`, alleen Production, als geheime variabele. Beide opnieuw gedeployed vanaf een schone kopie van main met `vercel deploy --prod`, want een gewone herdeploy wordt overgeslagen door de Ignored Build Step (geen codewijziging).
 - [x] **Testomleiding bevestigingsmail verwijderd (2026-12-09):** `FORMULIER_TEST_NAAR` staat niet meer in Production op Vercel. De bevestiging gaat rechtstreeks naar het ingevulde bezoekersadres.
 - [ ] **Formuliermails bij de livegang controleren:** op 9 december zijn op een aparte Vercel-build via het contactformulier de melding aan twee testadressen en de automatische bezoekersbevestiging in Gmail ontvangen. De uitgaande Resend-sleutel is niet vervangen. Controleer bij livegang ontvangst bij Simon en Tom en verifieer de bevestiging met de aparte bezoekersafzender.
+- [ ] **Resend-status bij het contactdossier (2026-12-09):** bewaart alleen de laatste afleverstatus per bericht en ontvanger. In **Contactverkeer > Formuliermails** zien beheerders met tweestapsverificatie de status van de interne melding en de bezoekersbevestiging. De database is voorbereid en lokaal getest met twee ontvangers, herhalingen, gebeurtenissen uit volgorde en beperkte rechten. Koppeling en productiecontrole volgen via de Resend-webhook (zie `beheer/README.md`).
 - [ ] **Outlook activeren:** de appregistratie in de Microsoft Entra-tenant van Specified instellen en daarna Simon en Tom hun mailboxen laten verbinden. Vercel-variabelen en aanmeldroute staan in `beheer/README.md`. WhatsApp opent alleen het gekozen gesprek. Automatisch WhatsApp-verkeer bewaren is een latere keuze met Specified.
 - [ ] **Bullhorn-koppeling** (later): de REST API is betalend; eerst vragen naar de public/career-portal API. Velden `extern_bron`/`extern_id` liggen klaar.
 - [ ] **Opvolgsysteem** (later): herinneringen of een dagelijkse mail met wat vandaag opgevolgd moet worden, taken per lead. Basis (`opvolgen_op`, volgende stap, historiek) staat er.
@@ -616,18 +617,18 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-09 21:32_
+_Bijgewerkt: 2026-12-09 21:35_
 
 ### Nog niet op main
 
-- branch `preview/audit-fixes-2`: 4 commit(s) voor op main
-- branch `preview/hero-beweging`: 1 commit(s) voor op main
-- branch `preview/streepjes-nav`: 1 commit(s) voor op main
+Niets: alles staat op main.
 
 ### Op main
 
 **2026-12-09**
 
+- website: Volg aflevering van formuliermail per contact op (`9ab724e`)
+- website: Voeg YTD en eigen periode toe aan Statistieken (`7928d83`)
 - website: Scheid afzenders voor website- en bezoekersmails (`f2ffe06`)
 - website: Rond Statistieken af met deellinks en privacyteksten (`992b30c`)
 
