@@ -22,7 +22,7 @@ De ingevulde invullijst van de klant (2026-11-12) staat uitgewerkt in `BRIEFING.
 | Media | Dienstenbeelden via het beheer; terugvalbeelden in `public/` | eigen mediaopslag op de CMS-server (zie deel 5) | Cloudflare R2, bucket `specified-media` (privé, beelden via `/m/<id>` met een ondertekende link) |
 | Hosting | Vercel, deploy bij push naar `main` | Vercel, deploy bij push naar `main` | Vercel, deploy bij push naar `main`, root directory `beheer`, functies in Frankfurt (`fra1`) |
 
-Klant: **Specified NV** (BE 0727.537.711), Veldkant 31a, 2550 Kontich. Engineering consultancy met eigen consultants, opgericht januari 2025, 13 mensen op de payroll en 32 in totaal. Oprichters Tom Wijdooghe en Simon Claeys; aanspreekpunt voor het project, facturen en storingen is Simon Claeys (Managing Partner). Algemeen adres op de site: `info@specified.be`. Gebouwd en gehost door SteylVisuals (Sam). De bestaande site op `specified.be` (gebouwd door Rocketship) draait nog; de nieuwe staat op de Vercel-adressen tot de livegang, gewenst op **2027-01-11**. Teksten van de klant zijn klaar op 2026-12-21.
+Klant: **Specified NV** (BE 0727.537.711), Veldkant 31a, 2550 Kontich. Engineering consultancy met eigen consultants, opgericht januari 2025, 13 mensen op de payroll en 32 in totaal. Oprichters Tom Wijdooghe en Simon Claeys; aanspreekpunt voor het project, facturen en storingen is Simon Claeys (Managing Partner). Algemeen adres op de site: `info@specified.be`. Gebouwd en gehost door SteylVisuals (Sam). De bestaande site op `specified.be` (gebouwd door Rocketship) draait nog; de nieuwe staat op de Vercel-adressen tot de livegang, gepland op **2026-12-14**. Teksten van de klant zijn klaar op 2026-12-21.
 
 **Stand 2026-11-26:** de offerte is door beide partijen getekend. De draaidag is op 2026-12-10 van 17u tot 21u. De Engelse versie en de Bullhorn-koppeling horen bij de opdracht (planning eind januari 2027).
 
@@ -85,9 +85,9 @@ Vier formulieren uit één beschrijving (`lib/formulieren.ts`): sollicitatie bij
 
 Het LinkedIn-veld aanvaardt ook een adres zonder `https://` (de server vult het aan, sinds 2026-11-30); de browser blokkeert de sollicitatie daar niet meer op.
 
-Nodig in Vercel (website): `RESEND_API_KEY`, `FORMULIER_AAN` (ontvanger, later `Simon.claeys@specified.be`), `FORMULIER_VAN` (afzender op een in Resend geverifieerd domein). **Zonder geverifieerd domein bezorgt Resend alleen bij de eigenaar van het account**: de melding naar Simon en de bevestiging naar bezoekers werken dus pas na verificatie van `specified.be` in Resend (DNS-records). Zonder sleutels geeft het formulier in productie een nette foutmelding met het e-mailadres.
+In Production op Vercel (`specified-website`): `RESEND_API_KEY`, `FORMULIER_AAN` (Simon en Tom, gescheiden door een komma), `FORMULIER_VAN` (`Specified <website@specified.be>` voor interne meldingen), `FORMULIER_BEVESTIGING_VAN` (`Specified <info@specified.be>` voor bezoekers) en `FORMULIER_ANTWOORD` (`info@specified.be`, door beiden gelezen). Bij een interne melding gaat Beantwoorden rechtstreeks naar de bezoeker. Bij de bezoekersbevestiging gaat Beantwoorden naar `info@specified.be`.
 
-**Stand Resend (2026-11-22):** `specified.be` toegevoegd in het Resend-account van SteylVisuals, regio Ierland (`eu-west-1`), klik- en opentracking uit. Te zetten bij Cronos (nog niet gebeurd, aangevraagd via Simon): TXT `resend._domainkey` (DKIM-sleutel uit Resend), CNAME `send` naar `send.forge.rmta.net` en CNAME `rsend` naar `rsend-euw1.forge.rmta.net`. Geen botsing met bestaande records; MX, SPF op het hoofddomein en DMARC blijven ongewijzigd (DKIM en return-path op `send.specified.be` zijn uitgelijnd met DMARC). Daarna in Resend verifiëren, `RESEND_API_KEY` (alleen verzenden, alleen dit domein) door Sam in Vercel, dan `FORMULIER_VAN` `Specified <website@specified.be>` en `FORMULIER_AAN` (eerst Sam voor de test, daarna Simon) en de vier formulieren testen.
+**Stand Resend (2026-12-09):** `specified.be` is geverifieerd in het Resend-account van SteylVisuals, regio Ierland (`eu-west-1`). Cronos publiceert TXT `resend._domainkey`, CNAME `send` naar `send.forge.rmta.net` en CNAME `rsend` naar `rsend-euw1.forge.rmta.net`. Resend verzorgt de uitgaande websiteformulieren. De gedeelde mailbox `info@specified.be` ontvangt antwoorden via Microsoft 365.
 
 Alle teksten op de nieuwe pagina's zijn voorlopig (bron: invullijst, `lib/inhoud.ts`). Zelf geschreven en door Specified na te kijken: de drie stappen op Voor bedrijven, de FAQ-antwoorden, de omschrijvingen bij diensten en waarden, disclaimer en toegankelijkheidsverklaring.
 
@@ -367,7 +367,7 @@ Website: `NEXT_PUBLIC_CMS_URL` (optioneel), later `NEXT_PUBLIC_SITE_URL`; voor d
 | Contactgegevens naar de Homepage-editor, Instellingen alleen voor de creator | Klant past alle zichtbare tekst op één plek aan (2026-10-27) |
 | Geen eigen back-up; Supabase betaald plan na eerste betaling | Ingebouwde dagelijkse back-ups, geen extra beheer (2026-10-28). Tot dan geen back-up |
 | Foutmeldingen via Resend in plaats van Sentry | Eén dienst, met eigen limiet (1x per uur per fout, 10 per uur per server) |
-| Livegang op 2027-01-11 in plaats van domeinverhuis in november | Wens van de klant in de invullijst (nieuw jaar), 2026-11-12 |
+| Livegang op 2026-12-14 | Gewijzigd op vraag van Sam op 2026-12-09. Het omschakeluur stemt Sam met Arxus af. |
 | Geen klantlogo's of projectnamen op de site | Klant mag ze niet tonen (invullijst); cases alleen anoniem |
 | Geen salaris bij vacatures, ingevulde vacatures blijven zichtbaar als ingevuld | Invullijst, 2026-11-12 |
 | Sollicitaties en aanvragen per mail naar Simon, niet in een overzicht in het beheer | Invullijst: "alleen in mijn mail". **Herzien op 2026-12-07** (zie Leads en contacten): de mail blijft, met daarnaast een overzicht in het beheer |
@@ -445,8 +445,8 @@ Rechtstreeks in `public.blog` gezet als **concept** (adres `engineering-consulta
 - [ ] **Privacyverklaring van de website aanpassen vóór het aanzetten:** dat formulieren en cv's bewaard worden in het beheer (Supabase in de EU, R2), waarom, wie erbij kan, en hoe lang. Blokkeert het aanzetten in productie.
 - [ ] **Bewaartermijn kandidaten bevestigen:** nu 24 maanden na de laatste activiteit (`BEWAAR_KANDIDATEN_MAANDEN`). Specified beslist (juridische keuze); bedrijfsleads hebben nog geen automatische termijn.
 - [x] **Aangezet in productie (2026-12-07, op vraag van Sam):** `LEADS_GEHEIM` staat in `specified-website` en `specified-beheer`, alleen Production, als geheime variabele. Beide opnieuw gedeployed vanaf een schone kopie van main met `vercel deploy --prod`, want een gewone herdeploy wordt overgeslagen door de Ignored Build Step (geen codewijziging).
-- [ ] **Testomleiding bevestigingsmail (2026-12-07, op vraag van Sam):** `FORMULIER_TEST_NAAR=steylvisuals96@gmail.com` in het websiteproject (Production). Zolang die staat, gaat de bevestiging aan de bezoeker naar dat adres, met "[Test, bevestiging voor <adres bezoeker>]" in het onderwerp, want Resend bezorgt zonder geverifieerd domein alleen bij de eigenaar van het account. Als afzender kan een gmail-adres niet (Resend verstuurt alleen vanaf een geverifieerd domein); die blijft `onboarding@resend.dev`. **Weghalen zodra `specified.be` geverifieerd is**, anders krijgen bezoekers nooit hun bevestiging.
-- [ ] **Mail bij formulieren in productie:** sinds 2026-12-07 staan `FORMULIER_AAN` (voorlopig steylvisuals96@gmail.com, de eigenaar van het Resend-account, want zonder geverifieerd domein bezorgt Resend alleen daar) en `FORMULIER_VAN` (`onboarding@resend.dev`) in het websiteproject, Production. Na de DNS-verificatie: `FORMULIER_AAN` naar Simon en `FORMULIER_VAN` naar een adres op `specified.be`. `RESEND_API_KEY` door Sam gezet op 2026-12-07 (Production, geheim). **Live getest 2026-12-07:** contactformulier geeft "Verstuurd", de melding komt aan bij steylvisuals96@gmail.com en de lead staat in het beheer. De bevestiging aan de bezoeker wordt door Resend geweigerd (422) tot `specified.be` geverifieerd is; dat geeft telkens een foutmelding per mail aan SteylVisuals. Testlead verwijderd (de sleutel in het oude CMS-project is geheim en niet meer uit te lezen; een nieuwe sleutel uit het Resend-account van SteylVisuals is nodig). Sinds 2026-12-07 komen aanvragen wel binnen als lead in het beheer, maar Simon krijgt nog geen mail en bezoekers geen bevestiging. Zonder geverifieerd domein bezorgt Resend alleen bij de eigenaar van het account; voor echte mail naar Simon moeten de DNS-records voor `specified.be` bij Cronos staan.
+- [x] **Testomleiding bevestigingsmail verwijderd (2026-12-09):** `FORMULIER_TEST_NAAR` staat niet meer in Production op Vercel. De bevestiging gaat rechtstreeks naar het ingevulde bezoekersadres.
+- [ ] **Formuliermails bij de livegang controleren:** op 9 december zijn op een aparte Vercel-build via het contactformulier de melding aan twee testadressen en de automatische bezoekersbevestiging in Gmail ontvangen. De uitgaande Resend-sleutel is niet vervangen. Controleer bij livegang ontvangst bij Simon en Tom en verifieer de bevestiging met de aparte bezoekersafzender.
 - [ ] **Outlook activeren:** de appregistratie in de Microsoft Entra-tenant van Specified instellen en daarna Simon en Tom hun mailboxen laten verbinden. Vercel-variabelen en aanmeldroute staan in `beheer/README.md`. WhatsApp opent alleen het gekozen gesprek. Automatisch WhatsApp-verkeer bewaren is een latere keuze met Specified.
 - [ ] **Bullhorn-koppeling** (later): de REST API is betalend; eerst vragen naar de public/career-portal API. Velden `extern_bron`/`extern_id` liggen klaar.
 - [ ] **Opvolgsysteem** (later): herinneringen of een dagelijkse mail met wat vandaag opgevolgd moet worden, taken per lead. Basis (`opvolgen_op`, volgende stap, historiek) staat er.
@@ -532,7 +532,7 @@ Rapport lokaal bij Sam, niet in git. De snelle codepunten zijn op 2026-11-24 doo
 
 **Wachten op de klant of Sam**
 - [x] Offerte opgemaakt en door beide partijen getekend (2026-11-26), met één shootdag (foto en video, 3 à 4 mensen) en onderhoudsabonnement (reactie binnen 2 werkdagen, 1 à 2 kleine aanpassingen per maand).
-- [ ] Livegang op `specified.be` (2027-01-11): domein naar Vercel, `NEXT_PUBLIC_SITE_URL`, CORS-lijst CMS, sitemap en canonical live controleren, status- en media-subdomein. Registrar, DNS-beheer, hosting en vervaldata zijn bij de klant onbekend: via de contactpersoon van Rocketship achterhalen. MX, SPF, DKIM, DMARC en autodiscover van Microsoft 365 (beheerd door Cronos) exact overnemen. Gemeten op 2026-11-26: er staat ook een AAAA-record op het hoofddomein (moet weg bij de verhuis) en `www.specified.be` bestaat niet (toevoegen). TTL nu 3600.
+- [ ] Livegang op `specified.be` (2026-12-14): domein naar Vercel, `NEXT_PUBLIC_SITE_URL`, CORS-lijst CMS, sitemap en canonical live controleren, status- en media-subdomein. Registrar, DNS-beheer, hosting en vervaldata zijn bij de klant onbekend: via de contactpersoon van Rocketship achterhalen. MX, SPF, DKIM, DMARC en autodiscover van Microsoft 365 (beheerd door Cronos) exact overnemen. Gemeten op 2026-11-26: er staat ook een AAAA-record op het hoofddomein (moet weg bij de verhuis) en `www.specified.be` bestaat niet (toevoegen). TTL nu 3600.
 - [ ] Vacatures vóór de livegang (controle 2026-11-30): uren invullen (anders geen `employmentType` voor Google for Jobs), nakijken of de plaatsingsdatum 27 juni 2026 van alle vacatures klopt, en of Automation Engineer onder Automatisering hoort in plaats van Industrie en productie. Dit is inhoud van Specified, in het beheer.
 - [x] Sitemap (2026-11-30, wens Sam): `lastModified` van een vacature is de laatste wijziging (`gewijzigd`), niet meer de plaatsingsdatum. Een ingevulde vacature blijft nog 30 dagen na haar laatste wijziging in de sitemap, zodat Google `noindex` ziet; Search Console kan in die periode "ingediende URL heeft noindex" melden, dat is bedoeld. De 30 dagen tellen vanaf de laatste wijziging, niet vanaf het invullen; een wijziging aan alleen het Engels verandert de datum niet. Nagekeken in de productiebuild.
 - [ ] Na de livegang: Rich Results Test op een vacature. Sneller dan de sitemap is Googles Indexing API (Google raadt die aan voor vacatures); dat vraagt een Google Cloud-serviceaccount en toegang in Search Console, dus pas na de domeinverhuis.
@@ -616,15 +616,18 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-09 21:25_
+_Bijgewerkt: 2026-12-09 21:31_
 
 ### Nog niet op main
 
-- branch `preview/audit-fixes-2`: 4 commit(s) voor op main
-- branch `preview/hero-beweging`: 1 commit(s) voor op main
-- branch `preview/streepjes-nav`: 1 commit(s) voor op main
+Niets: alles staat op main.
 
 ### Op main
+
+**2026-12-09**
+
+- website: Scheid afzenders voor website- en bezoekersmails (`e3f8cba`)
+- website: Rond Statistieken af met deellinks en privacyteksten (`992b30c`)
 
 **2026-12-08**
 

@@ -74,8 +74,8 @@ const M = {
  * Wat mislukt, gaat als foutmelding naar SteylVisuals (lib/foutmelding).
  *
  * Nodig in Vercel: RESEND_API_KEY, FORMULIER_AAN en FORMULIER_VAN (een adres
- * op een in Resend geverifieerd domein; zonder dat bezorgt Resend alleen bij
- * de eigenaar van het account). Voor de leads: LEADS_GEHEIM (gelijk aan dat in
+ * op een in Resend geverifieerd domein), eventueel een aparte afzender via
+ * FORMULIER_BEVESTIGING_VAN. Voor de leads: LEADS_GEHEIM (gelijk aan dat in
  * het beheer) en NEXT_PUBLIC_BEHEER_URL; zonder die twee wordt niets bewaard.
  */
 export const runtime = "nodejs";
@@ -310,7 +310,7 @@ export async function POST(req: Request) {
   after(async () => {
     try {
       await stuur(sleutel, {
-        from: van,
+        from: process.env.FORMULIER_BEVESTIGING_VAN?.trim() || van,
         // Zolang specified.be niet geverifieerd is bij Resend, bezorgt Resend alleen
         // bij de eigenaar van het account. FORMULIER_TEST_NAAR stuurt de bevestiging
         // dan daarheen, met het echte adres in het onderwerp. Weghalen na de verificatie.
