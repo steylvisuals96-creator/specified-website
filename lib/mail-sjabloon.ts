@@ -1,4 +1,6 @@
 import "server-only";
+import { SOORT_TITEL, type Soort } from "./formulieren";
+import type { Taal } from "./taal";
 
 /**
  * HTML-mails in de huisstijl van Specified (DESIGN.md): olijfzwart canvas,
@@ -20,6 +22,7 @@ const K = {
   stil: "#A6A496",
   limoen: "#DFFD7B",
 };
+const MAIL_WEBSITE = "https://specified.be";
 const MAIL_BEELDEN = "https://specified-website.vercel.app/mail";
 const KOP = "'Arial Narrow',Arial,Helvetica,sans-serif";
 const TEKST = "'IBM Plex Sans',Arial,Helvetica,sans-serif";
@@ -29,7 +32,7 @@ export const escape = (t: string) =>
 const alinea = (t: string) => escape(t).replace(/\r?\n/g, "<br>");
 
 type Opbouw = {
-  taal: "nl" | "en";
+  taal: Taal;
   /** Verborgen voorbeeldtekst naast het onderwerp in de inbox. */
   voorbeeld: string;
   /** Kop: sleutel van het beeld in public/mail (kop-<sleutel>.png) en de tekst ervan. */
@@ -37,13 +40,10 @@ type Opbouw = {
   /** Optionele regel onder de kop, bv. de vacature. */
   onder?: string;
   inhoud: string;
-  /** Basisadres van de website, voor de links in de mail. */
-  site: string;
   voet: string;
 };
 
 function opbouw(o: Opbouw): string {
-  const site = o.site.replace(/\/$/, "");
   return `<!DOCTYPE html>
 <html lang="${o.taal}">
 <head>
@@ -67,7 +67,7 @@ function opbouw(o: Opbouw): string {
   <tr><td align="center" style="padding:32px 12px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;">
       <tr><td style="padding:0 4px 28px;">
-        <a href="${escape(site)}" style="text-decoration:none;"><img src="${MAIL_BEELDEN}/specified-logo.png" width="145" height="25" alt="Specified" style="display:block;border:0;width:145px;height:auto;font-family:${TEKST};font-size:18px;font-weight:700;color:${K.tekst};"></a>
+        <a href="${MAIL_WEBSITE}" style="text-decoration:none;"><img src="${MAIL_BEELDEN}/specified-logo.png" width="145" height="25" alt="Specified" style="display:block;border:0;width:145px;height:auto;font-family:${TEKST};font-size:18px;font-weight:700;color:${K.tekst};"></a>
       </td></tr>
       <tr><td class="rand" style="background:${K.vlak};border:1px solid ${K.lijn};padding:40px 40px 36px;">
         <h1 style="margin:0 0 ${o.onder ? "10px" : "24px"};padding:0;font-size:0;line-height:0;"><img src="${MAIL_BEELDEN}/kop-${escape(o.kop.sleutel)}.png" width="520" height="60" alt="${escape(o.kop.tekst.toUpperCase())}" style="display:block;border:0;width:100%;max-width:520px;height:auto;font-family:${KOP};font-size:28px;line-height:1.2;font-weight:700;color:${o.kop.kleur};"></h1>
@@ -87,11 +87,16 @@ function opbouw(o: Opbouw): string {
 const p = (html: string, extra = "") =>
   `<p style="margin:0 0 16px;font-family:${TEKST};font-size:16px;line-height:1.6;color:${K.tekst};${extra}">${html}</p>`;
 
-/** Melding aan Specified: wat er binnenkwam, met de velden als rustige tabel. */
-export function meldingHtml(o: {
-  /** Formulier: contact, aanvraag, sollicitatie of open-sollicitatie. */
-  soort: string;
-  titel: string;
+const MELDING = {
+  contact: { onderwerp: "Nieuw bericht via de website", introductie: "Er is een nieuw bericht via de website binnengekomen van" },
+  aanvraag: { onderwerp: "Nieuwe aanvraag voor een consultant", introductie: "Er is een nieuwe aanvraag voor een consultant binnengekomen van" },
+  sollicitatie: { onderwerp: "Nieuwe sollicitatie", introductie: "Er is een nieuwe sollicitatie binnengekomen van" },
+  "open-sollicitatie": { onderwerp: "Nieuwe open sollicitatie", introductie: "Er is een nieuwe open sollicitatie binnengekomen van" },
+} satisfies Record<Soort, { onderwerp: string; introductie: string }>;
+
+/** Interne melding met dezelfde informatie in HTML en platte tekst. */
+export function formulierMelding(o: {
+  soort: Soort;
   vacature: string;
   naam: string;
   waarden: [string, string][];
@@ -99,63 +104,95 @@ export function meldingHtml(o: {
   pagina: string;
   engels: boolean;
   tijdstip: string;
-  site: string;
   beheer: string;
-}): string {
-  const rijen = o.waarden
-    .map(
-      ([label, waarde]) => `<tr>
-  <td valign="top" style="padding:12px 16px 12px 0;border-top:1px solid ${K.lijn};font-family:${TEKST};font-size:14px;line-height:1.5;color:${K.stil};width:34%;">${escape(label)}</td>
+}) {
+  const { onderwerp, introductie } = MELDING[o.soort];
+  const details = [
+    o.cvNaam ? `Cv in bijlage: ${o.cvNaam}` : null,
+    o.engels ? "De bezoeker gebruikte de Engelse website. Antwoord bij voorkeur in het Engels." : null,
+    o.pagina ? `Ingevuld op ${o.pagina}` : null,
+    `Ontvangen op ${o.tijdstip}`,
+  ].filter((regel): regel is string => regel !== null);
+  const antwoord = "Met Beantwoorden stuur je je reactie rechtstreeks naar de bezoeker.";
+  const beheerUrl = o.beheer ? `${o.beheer.replace(/\/$/, "")}/leads` : null;
+  const rijen = o.waarden.map(([label, waarde]) => `<tr>
+  <th scope="row" valign="top" style="padding:12px 16px 12px 0;border-top:1px solid ${K.lijn};font-family:${TEKST};font-size:14px;line-height:1.5;color:${K.stil};width:34%;font-weight:400;text-align:left;">${escape(label)}</th>
   <td valign="top" style="padding:12px 0;border-top:1px solid ${K.lijn};font-family:${TEKST};font-size:15px;line-height:1.55;color:${K.tekst};word-break:break-word;">${
     /^https?:\/\/\S+$/.test(waarde) ? `<a href="${escape(waarde)}" style="color:${K.tekst};">${escape(waarde)}</a>` : /@/.test(waarde) && !/\s/.test(waarde) ? `<a href="mailto:${escape(waarde)}" style="color:${K.tekst};">${escape(waarde)}</a>` : alinea(waarde)
   }</td>
-</tr>`,
-    )
-    .join("");
-  const extra = [
-    o.cvNaam ? `Cv in bijlage: ${escape(o.cvNaam)}` : null,
-    o.engels ? "De bezoeker gebruikte de Engelse site: antwoord liefst in het Engels." : null,
-    o.pagina ? `Verstuurd vanaf ${escape(o.pagina)}` : null,
-    escape(o.tijdstip),
-  ].filter(Boolean);
-  const knop = o.beheer
-    ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0 0;"><tr><td style="background:${K.limoen};">
-  <a href="${escape(o.beheer.replace(/\/$/, ""))}/leads" style="display:inline-block;padding:14px 22px;font-family:${TEKST};font-size:15px;font-weight:600;color:${K.canvas};text-decoration:none;">Open bij Leads in het beheer</a>
+</tr>`).join("");
+  const knop = beheerUrl
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:20px 0 0;"><tr><td style="background:${K.limoen};">
+  <a href="${escape(beheerUrl)}" style="display:inline-block;padding:14px 22px;font-family:${TEKST};font-size:15px;font-weight:600;color:${K.canvas};text-decoration:none;">Bekijk leads in het beheer</a>
 </td></tr></table>`
     : "";
-  return opbouw({
-    taal: "nl",
-    voorbeeld: `${o.titel} van ${o.naam}`,
-    kop: { sleutel: o.soort, tekst: o.titel, kleur: K.tekst },
-    onder: o.vacature || undefined,
-    site: o.site,
-    inhoud: `${p(`Nieuw via de website, van <strong style="font-weight:600;">${escape(o.naam)}</strong>. Antwoorden op deze mail gaat rechtstreeks naar de afzender.`)}
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 0;border-bottom:1px solid ${K.lijn};">${rijen}</table>
-${p(extra.join("<br>"), `margin:20px 0 0;font-size:13px;color:${K.stil};`)}
-${knop}`,
-    voet: "Automatische melding van het formulier op specified.be.",
-  });
+  return {
+    subject: [onderwerp, o.vacature, o.naam].filter(Boolean).join(" · ").replace(/[\r\n]+/g, " ").slice(0, 180),
+    text: [
+      "Dag team,", "", `${introductie} ${o.naam}.`, "",
+      ...(o.vacature ? [`Vacature: ${o.vacature}`] : []),
+      ...o.waarden.map(([label, waarde]) => `${label}:${waarde.includes("\n") ? "\n" : " "}${waarde}`),
+      "", ...details, "", antwoord,
+      ...(beheerUrl ? ["", `Bekijk leads in het beheer: ${beheerUrl}`] : []),
+      "", "Verstuurd via specified.be",
+    ].join("\n"),
+    html: opbouw({
+      taal: "nl",
+      voorbeeld: `${introductie} ${o.naam}.`,
+      kop: { sleutel: o.soort, tekst: SOORT_TITEL[o.soort], kleur: K.tekst },
+      onder: o.vacature || undefined,
+      inhoud: `${p("Dag team,")}${p(`${introductie} <strong style="font-weight:600;">${escape(o.naam)}</strong>.`)}
+<table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 0;border-bottom:1px solid ${K.lijn};">${rijen}</table>
+${p(details.map(escape).join("<br>"), `margin:20px 0 12px;font-size:13px;color:${K.stil};`)}
+${p(antwoord, `margin:0;font-size:14px;color:${K.stil};`)}${knop}`,
+      voet: `Verstuurd via <a href="${MAIL_WEBSITE}" style="color:${K.stil};">specified.be</a>`,
+    }),
+  };
 }
 
-/** Bevestiging aan de bezoeker: alleen vaste tekst, in zijn taal. */
-export function bevestigingHtml(o: {
-  taal: "nl" | "en";
-  /** Tekst van de kop; het beeld is kop-ontvangen-<taal>.png. */
-  kop: string;
-  dag: string;
-  bedankt: string;
-  automatisch: string;
-  adres: string;
-  site: string;
-}): string {
-  const domein = o.site.replace(/^https?:\/\//, "").replace(/\/$/, "");
-  return opbouw({
-    taal: o.taal,
-    voorbeeld: o.bedankt,
-    kop: { sleutel: `ontvangen-${o.taal}`, tekst: o.kop, kleur: K.limoen },
-    site: o.site,
-    inhoud: `${p(escape(o.dag))}${p(alinea(o.bedankt))}
-<p style="margin:28px 0 0;padding-top:20px;border-top:1px solid ${K.lijn};font-family:${TEKST};font-size:14px;line-height:1.6;color:${K.stil};">${escape(o.automatisch)}</p>`,
-    voet: `<strong style="color:${K.tekst};font-weight:600;">Specified NV</strong><br>${escape(o.adres)}<br><a href="${escape(o.site)}" style="color:${K.stil};">${escape(domein)}</a>`,
-  });
+const BEVESTIGING = {
+  nl: {
+    dag: "Dag,", kop: "Goed ontvangen.", groet: "Met vriendelijke groeten,", ondertekening: "Het team van Specified",
+    antwoord: "Wil je nog iets toevoegen of heb je een vraag? Antwoord gerust op deze mail.",
+    adres: "Veldkant 31a, 2550 Kontich",
+    formulieren: {
+      contact: { onderwerp: "Bedankt voor je bericht aan Specified", tekst: "Bedankt voor je bericht. We bekijken je vraag en komen erop terug." },
+      aanvraag: { onderwerp: "We hebben je aanvraag voor een consultant ontvangen", tekst: "Bedankt voor je aanvraag. We bekijken welke expertise je nodig hebt en nemen contact met je op om je project te bespreken." },
+      sollicitatie: { onderwerp: "Bedankt voor je sollicitatie bij Specified", tekst: "Fijn dat je bij Specified wil werken. We bekijken je sollicitatie en laten je weten wat de volgende stap is." },
+      "open-sollicitatie": { onderwerp: "Bedankt voor je open sollicitatie bij Specified", tekst: "Bedankt dat je spontaan bij ons solliciteert. We bekijken je profiel en laten je weten of er een mogelijkheid is die bij je past." },
+    },
+  },
+  en: {
+    dag: "Hello,", kop: "Well received.", groet: "Best regards,", ondertekening: "The Specified team",
+    antwoord: "If you have a question or would like to add anything, feel free to reply to this email.",
+    adres: "Veldkant 31a, 2550 Kontich, Belgium",
+    formulieren: {
+      contact: { onderwerp: "Thanks for contacting Specified", tekst: "Thanks for getting in touch. We'll look into your question and get back to you." },
+      aanvraag: { onderwerp: "We've received your request for a consultant", tekst: "Thanks for sharing your request with us. We'll look at the expertise you need and get in touch to discuss your project." },
+      sollicitatie: { onderwerp: "Thanks for applying to Specified", tekst: "We're glad you're interested in joining Specified. We'll review your application and let you know what comes next." },
+      "open-sollicitatie": { onderwerp: "Thanks for sending Specified your open application", tekst: "Thanks for reaching out about working with us. We'll review your profile and let you know if we have an opportunity that fits." },
+    },
+  },
+} satisfies Record<Taal, {
+  dag: string; kop: string; groet: string; ondertekening: string; antwoord: string; adres: string;
+  formulieren: Record<Soort, { onderwerp: string; tekst: string }>;
+}>;
+
+/** Gebruik vaste tekst omdat het formulier het adres van de ontvanger niet verifieert. */
+export function formulierBevestiging(taal: Taal, soort: Soort) {
+  const mail = BEVESTIGING[taal];
+  const { onderwerp, tekst } = mail.formulieren[soort];
+  const { dag, antwoord, groet, ondertekening, adres, kop } = mail;
+  return {
+    subject: onderwerp,
+    text: [dag, "", tekst, "", antwoord, "", groet, ondertekening, "", "Specified NV", adres, MAIL_WEBSITE].join("\n"),
+    html: opbouw({
+      taal,
+      voorbeeld: tekst,
+      kop: { sleutel: `ontvangen-${taal}`, tekst: kop, kleur: K.limoen },
+      inhoud: `${p(escape(dag))}${p(escape(tekst))}${p(escape(antwoord))}
+${p(`${escape(groet)}<br><strong style="font-weight:600;">${escape(ondertekening)}</strong>`, "margin:24px 0 0;")}`,
+      voet: `<strong style="color:${K.tekst};font-weight:600;">Specified NV</strong><br>${escape(adres)}<br><a href="${MAIL_WEBSITE}" style="color:${K.stil};">specified.be</a>`,
+    }),
+  };
 }

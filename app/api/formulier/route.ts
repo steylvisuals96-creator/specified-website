@@ -1,12 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse, after } from "next/server";
 import { meldFout } from "@/lib/foutmelding";
-import { CV_EXTENSIES, CV_MAX_BYTES, FORMULIEREN, SOORT_TITEL, formulieren, isSoort } from "@/lib/formulieren";
+import { CV_EXTENSIES, CV_MAX_BYTES, FORMULIEREN, formulieren, isSoort } from "@/lib/formulieren";
 import { isTaal, type Taal } from "@/lib/taal";
 import { stuurNaarBeheer } from "@/lib/leads-doorsturen";
-import { bevestigingHtml, meldingHtml } from "@/lib/mail-sjabloon";
+import { formulierBevestiging, formulierMelding } from "@/lib/mail-sjabloon";
 import { BEHEER_URL } from "@/lib/beheer";
-import { SITE_URL } from "@/lib/site";
 import { ui } from "@/lib/teksten";
 
 /** Meldingen aan de bezoeker, in de taal van het formulier. De melding aan Specified blijft Nederlands. */
@@ -28,11 +27,6 @@ const M = {
     kies: (l: string) => `Kies een optie bij "${l}".`,
     nietIngesteld: "Versturen lukt nu niet. Mail ons op info@specified.be, dan helpen we je verder.",
     mislukt: "Versturen lukt nu niet. Probeer het later opnieuw of mail ons op info@specified.be.",
-    onderwerp: (soort: string) => `We hebben je ${soort === "contact" ? "bericht" : soort === "aanvraag" ? "aanvraag" : "sollicitatie"} ontvangen`,
-    dag: "Hallo,",
-    kop: "Goed ontvangen.",
-    automatisch: "Dit is een automatische bevestiging. Heb je nog een vraag, antwoord dan gewoon op deze mail.",
-    adres: "Veldkant 31a, 2550 Kontich",
   },
   en: {
     ongeldig: "Invalid request.",
@@ -51,11 +45,6 @@ const M = {
     kies: (l: string) => `Please choose an option for "${l}".`,
     nietIngesteld: "Sending is not possible right now. Email us at info@specified.be and we will help you.",
     mislukt: "Sending is not possible right now. Please try again later or email us at info@specified.be.",
-    onderwerp: (soort: string) => `We have received your ${soort === "contact" ? "message" : soort === "aanvraag" ? "request" : "application"}`,
-    dag: "Hello,",
-    kop: "Well received.",
-    automatisch: "This is an automatic confirmation. If you have any questions, simply reply to this email.",
-    adres: "Veldkant 31a, 2550 Kontich, Belgium",
   },
 } satisfies Record<Taal, unknown>;
 
@@ -234,14 +223,37 @@ export async function POST(req: Request) {
   const mailTags = (type: "melding" | "bevestiging") => process.env.LEADS_GEHEIM && BEHEER_URL ? {
     tags: [{ name: "specified_lead", value: leadId }, { name: "specified_mail", value: type }],
   } : {};
-  /**
-   * Als de mail niet vertrekt: de lead meteen bewaren. Lukt dat, dan is de
-   * aanvraag toch binnen (in het beheer) en hoeft de bezoeker niets opnieuw te doen.
-   */
+  const sleutel = process.env.RESEND_API_KEY;
+  const aan = process.env.FORMULIER_AAN;
+  const van = process.env.FORMULIER_VAN || "Specified website <onboarding@resend.dev>";
+  const bevestig = () => {
+    if (!sleutel) return;
+    const testNaar = process.env.FORMULIER_TEST_NAAR?.trim();
+    const mail = formulierBevestiging(taal, soort);
+    // De bevestiging mag het formulier niet laten mislukken. De aanvraag is al binnen.
+    after(async () => {
+      try {
+        await stuur(sleutel, {
+          ...mail,
+          from: process.env.FORMULIER_BEVESTIGING_VAN?.trim() || van,
+          ...mailTags("bevestiging"),
+          to: [testNaar || email],
+          reply_to: process.env.FORMULIER_ANTWOORD || "info@specified.be",
+          subject: testNaar ? `[Test, bevestiging voor ${email}] ${mail.subject}` : mail.subject,
+        });
+      } catch (err) {
+        await meldFout(err, { bron: "bevestigingsmail", route: "/api/formulier", methode: "POST" });
+      }
+    });
+  };
+
+  /** Kan de interne mail niet weg, bewaar de aanvraag eerst en bevestig daarna. */
   const bewaarLeadNu = async (reden: unknown): Promise<boolean> => {
     after(() => meldFout(reden, { bron: "route", route: "/api/formulier", methode: "POST" }));
     try {
-      return await naarBeheer();
+      if (!await naarBeheer()) return false;
+      bevestig();
+      return true;
     } catch (err) {
       after(() => meldFout(err, { bron: "lead-doorsturen", route: "/api/formulier", methode: "POST" }));
       return false;
@@ -258,8 +270,6 @@ export async function POST(req: Request) {
       }
     });
 
-  const sleutel = process.env.RESEND_API_KEY;
-  const aan = process.env.FORMULIER_AAN;
   if (!sleutel || !aan) {
     // Lokaal en op een testomgeving zonder sleutels: het formulier is te
     // testen, maar er vertrekt niets. In productie is dit een echte fout.
@@ -273,34 +283,21 @@ export async function POST(req: Request) {
     return fout(m.nietIngesteld, 503);
   }
 
-  const van = process.env.FORMULIER_VAN || "Specified website <onboarding@resend.dev>";
-  const tijdstip = new Date().toLocaleString("nl-BE", { timeZone: "Europe/Brussels" });
-  const titel = SOORT_TITEL[soort] + (vacature ? `: ${vacature}` : "");
-  const regels = [
-    titel,
-    "",
-    ...waarden.map(([l, w]) => (w.includes("\n") ? `${l}:\n${w}\n` : `${l}: ${w}`)),
-    "",
-    cv ? `Cv in bijlage: ${cv.name}` : null,
-    pagina ? `Verstuurd vanaf: ${pagina}` : null,
-    toestemming ? "Nieuws en vacatures: ja, toestemming gegeven" : null,
-    taal === "en" ? "Taal: Engels (de bezoeker gebruikte de Engelse site; antwoord liefst in het Engels)" : null,
-    `Tijdstip: ${tijdstip}`,
-    "",
-    "Antwoorden op deze mail gaat rechtstreeks naar de afzender.",
-  ].filter((r) => r !== null);
-
+  const cvNaam = cv ? cv.name.replace(/[^\w.\- ]+/g, "_").slice(-120) : null;
+  const mail = formulierMelding({
+    soort, vacature, naam, cvNaam, pagina, engels: taal === "en", beheer: BEHEER_URL,
+    tijdstip: new Date().toLocaleString("nl-BE", { timeZone: "Europe/Brussels" }),
+    waarden: toestemming ? [...waarden, ["Nieuws en vacatures", "Ja, toestemming gegeven"]] : waarden,
+  });
   try {
     await stuur(sleutel, {
+      ...mail,
       from: van,
       ...mailTags("melding"),
       to: aan.split(",").map((a) => a.trim()).filter(Boolean),
       reply_to: email,
-      subject: eenRegel(`${titel}, ${naam}`).slice(0, 180),
-      text: regels.join("\n"),
-      html: meldingHtml({ soort, titel: SOORT_TITEL[soort], vacature, naam, waarden: toestemming ? [...waarden, ["Nieuws en vacatures", "Ja, toestemming gegeven"]] : waarden, cvNaam: cv?.name ?? null, pagina, engels: taal === "en", tijdstip, site: SITE_URL, beheer: BEHEER_URL }),
-      ...(cv
-        ? { attachments: [{ filename: cv.name.replace(/[^\w.\- ]+/g, "_").slice(-120), content: Buffer.from(await cv.arrayBuffer()).toString("base64") }] }
+      ...(cv && cvNaam
+        ? { attachments: [{ filename: cvNaam, content: Buffer.from(await cv.arrayBuffer()).toString("base64") }] }
         : {}),
     });
   } catch (err) {
@@ -309,37 +306,7 @@ export async function POST(req: Request) {
   }
 
   bewaarLead();
-
-  const testNaar = process.env.FORMULIER_TEST_NAAR?.trim();
-  // De bevestiging mag het formulier niet laten mislukken: de aanvraag is binnen.
-  after(async () => {
-    try {
-      await stuur(sleutel, {
-        from: process.env.FORMULIER_BEVESTIGING_VAN?.trim() || van,
-        ...mailTags("bevestiging"),
-        // Zolang specified.be niet geverifieerd is bij Resend, bezorgt Resend alleen
-        // bij de eigenaar van het account. FORMULIER_TEST_NAAR stuurt de bevestiging
-        // dan daarheen, met het echte adres in het onderwerp. Weghalen na de verificatie.
-        to: [testNaar || email],
-        reply_to: process.env.FORMULIER_ANTWOORD || "info@specified.be",
-        subject: testNaar ? `[Test, bevestiging voor ${email}] ${m.onderwerp(soort)}` : m.onderwerp(soort),
-        text: [
-          m.dag,
-          "",
-          formulieren(taal)[soort].bedankt,
-          "",
-          m.automatisch,
-          "",
-          "Specified NV",
-          m.adres,
-          "specified.be",
-        ].filter((r) => r !== null).join("\n"),
-        html: bevestigingHtml({ taal, kop: m.kop, dag: m.dag, bedankt: formulieren(taal)[soort].bedankt, automatisch: m.automatisch, adres: m.adres, site: SITE_URL }),
-      });
-    } catch (err) {
-      await meldFout(err, { bron: "bevestigingsmail", route: "/api/formulier", methode: "POST" });
-    }
-  });
+  bevestig();
 
   return NextResponse.json({ ok: true });
 }
