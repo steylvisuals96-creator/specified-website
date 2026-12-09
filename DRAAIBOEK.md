@@ -83,6 +83,8 @@ Vier formulieren uit één beschrijving (`lib/formulieren.ts`): sollicitatie bij
 
 **Mails in de huisstijl (2026-12-07, wens Sam):** melding en bevestiging zijn HTML-mails (`lib/mail-sjabloon.ts`), met de tekstversie ernaast. Olijfzwart canvas, kaart `#1D1E16`, bot-witte tekst, logo bovenaan (`public/mail/specified-logo.png`, uit `logo_specified.svg`). De kop is een afbeelding in Bebas Neue (`public/mail/kop-*.png`), omdat Gmail geen webfonts laadt; bij geblokkeerde beelden toont de alt-tekst de kop. Opnieuw maken na een tekstwijziging: `node scripts/mail-koppen.mjs` (lettertype en OFL-licentie in `scripts/fonts/`). Alleen vaste koppen, geen beelden met tekst van bezoekers. Melding aan Specified: kop in bot-wit, vacature eronder, velden als tabel, limoen knop "Open bij Leads in het beheer". Bevestiging: kop "Goed ontvangen." of "Well received." in limoen, zoals "Verstuurd." op de site. Lopende tekst in IBM Plex Sans, met Helvetica of Arial als terugval waar het mailprogramma geen webfonts laadt.
 
+**Mailweergave (2026-12-09):** de logo- en kopbeelden komen altijd van `https://specified-website.vercel.app/mail`, ook als het formulier op een afgeschermde Vercel-build is ingevuld. Gmail kan dat publieke adres zonder sessie lezen. Voor de zichtbare links gebruikt de mail het vaste websiteadres (`SITE_URL`). In Gmail is Arial de terugval voor lopende tekst, terwijl de kop zijn Bebas Neue behoudt als PNG.
+
 Het LinkedIn-veld aanvaardt ook een adres zonder `https://` (de server vult het aan, sinds 2026-11-30); de browser blokkeert de sollicitatie daar niet meer op.
 
 In Production op Vercel (`specified-website`): `RESEND_API_KEY`, `FORMULIER_AAN` (Simon en Tom, gescheiden door een komma), `FORMULIER_VAN` (`Specified <website@specified.be>` voor interne meldingen), `FORMULIER_BEVESTIGING_VAN` (`Specified <info@specified.be>` voor bezoekers) en `FORMULIER_ANTWOORD` (`info@specified.be`, door beiden gelezen). Bij een interne melding gaat Beantwoorden rechtstreeks naar de bezoeker. Bij de bezoekersbevestiging gaat Beantwoorden naar `info@specified.be`.
@@ -617,7 +619,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-09 21:35_
+_Bijgewerkt: 2026-12-09 21:45_
 
 ### Nog niet op main
 
@@ -627,7 +629,7 @@ Niets: alles staat op main.
 
 **2026-12-09**
 
-- website: Volg aflevering van formuliermail per contact op (`9ab724e`)
+- website: Volg aflevering van formuliermail per contact op (`047ca91`)
 - website: Voeg YTD en eigen periode toe aan Statistieken (`7928d83`)
 - website: Scheid afzenders voor website- en bezoekersmails (`f2ffe06`)
 - website: Rond Statistieken af met deellinks en privacyteksten (`992b30c`)

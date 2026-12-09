@@ -3,15 +3,13 @@ import "server-only";
 /**
  * HTML-mails in de huisstijl van Specified (DESIGN.md): olijfzwart canvas,
  * bot-witte tekst, limoen als enige accent, Bebas Neue in kapitalen voor de
- * kop en IBM Plex Sans voor de tekst. Mailprogramma's laden lang niet altijd
- * webfonts (Gmail niet), dus elke letter heeft een veilige terugval. Alles met
+ * kop en IBM Plex Sans met Arial als terugval voor de tekst. Alles met
  * inline stijlen en tabellen, want dat is wat mailprogramma's betrouwbaar tonen.
  * Ingevulde waarden worden altijd ge-escaped.
  *
  * De kop is een afbeelding in Bebas Neue (public/mail/kop-*.png, gemaakt met
- * scripts/mail-koppen.mjs): Gmail laadt geen webfonts, en zonder Bebas is het
- * geen Specified. Worden beelden geblokkeerd, dan toont de alt-tekst de kop
- * in een smalle kapitaal.
+ * scripts/mail-koppen.mjs). Beeldproxies laden de PNG’s via het permanente
+ * publieke Vercel-adres. De alt-tekst blijft leesbaar als beelden uitstaan.
  */
 
 const K = {
@@ -22,8 +20,9 @@ const K = {
   stil: "#A6A496",
   limoen: "#DFFD7B",
 };
-const KOP = "'Bebas Neue','Arial Narrow','Helvetica Neue Condensed',Impact,sans-serif";
-const TEKST = "'IBM Plex Sans','Helvetica Neue',Helvetica,Arial,sans-serif";
+const MAIL_BEELDEN = "https://specified-website.vercel.app/mail";
+const KOP = "'Arial Narrow',Arial,Helvetica,sans-serif";
+const TEKST = "'IBM Plex Sans',Arial,Helvetica,sans-serif";
 
 export const escape = (t: string) =>
   t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -38,7 +37,7 @@ type Opbouw = {
   /** Optionele regel onder de kop, bv. de vacature. */
   onder?: string;
   inhoud: string;
-  /** Basisadres van de website, voor het logo en de link onderaan. */
+  /** Basisadres van de website, voor de links in de mail. */
   site: string;
   voet: string;
 };
@@ -53,7 +52,7 @@ function opbouw(o: Opbouw): string {
 <meta name="color-scheme" content="dark">
 <meta name="supported-color-schemes" content="dark">
 <title>${escape(o.kop.tekst)}</title>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
   body { margin: 0; padding: 0; background: ${K.canvas}; }
   a { color: ${K.tekst}; }
@@ -68,10 +67,10 @@ function opbouw(o: Opbouw): string {
   <tr><td align="center" style="padding:32px 12px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;">
       <tr><td style="padding:0 4px 28px;">
-        <a href="${escape(site)}" style="text-decoration:none;"><img src="${escape(site)}/mail/specified-logo.png" width="145" height="25" alt="Specified" style="display:block;border:0;width:145px;height:auto;"></a>
+        <a href="${escape(site)}" style="text-decoration:none;"><img src="${MAIL_BEELDEN}/specified-logo.png" width="145" height="25" alt="Specified" style="display:block;border:0;width:145px;height:auto;font-family:${TEKST};font-size:18px;font-weight:700;color:${K.tekst};"></a>
       </td></tr>
       <tr><td class="rand" style="background:${K.vlak};border:1px solid ${K.lijn};padding:40px 40px 36px;">
-        <h1 style="margin:0 0 ${o.onder ? "10px" : "24px"};padding:0;font-size:0;line-height:0;"><img src="${escape(site)}/mail/kop-${escape(o.kop.sleutel)}.png" width="520" height="60" alt="${escape(o.kop.tekst.toUpperCase())}" style="display:block;border:0;width:100%;max-width:520px;height:auto;font-family:${KOP};font-size:40px;line-height:1.1;font-weight:400;color:${o.kop.kleur};"></h1>
+        <h1 style="margin:0 0 ${o.onder ? "10px" : "24px"};padding:0;font-size:0;line-height:0;"><img src="${MAIL_BEELDEN}/kop-${escape(o.kop.sleutel)}.png" width="520" height="60" alt="${escape(o.kop.tekst.toUpperCase())}" style="display:block;border:0;width:100%;max-width:520px;height:auto;font-family:${KOP};font-size:28px;line-height:1.2;font-weight:700;color:${o.kop.kleur};"></h1>
         ${o.onder ? `<p style="margin:0 0 24px;font-family:${TEKST};font-size:18px;line-height:1.4;font-weight:600;color:${K.tekst};">${escape(o.onder)}</p>` : ""}
         ${o.inhoud}
       </td></tr>

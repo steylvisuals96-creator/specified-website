@@ -6,6 +6,7 @@ import { isTaal, type Taal } from "@/lib/taal";
 import { stuurNaarBeheer } from "@/lib/leads-doorsturen";
 import { bevestigingHtml, meldingHtml } from "@/lib/mail-sjabloon";
 import { BEHEER_URL } from "@/lib/beheer";
+import { SITE_URL } from "@/lib/site";
 import { ui } from "@/lib/teksten";
 
 /** Meldingen aan de bezoeker, in de taal van het formulier. De melding aan Specified blijft Nederlands. */
@@ -273,8 +274,6 @@ export async function POST(req: Request) {
   }
 
   const van = process.env.FORMULIER_VAN || "Specified website <onboarding@resend.dev>";
-  // Logo en links in de mail wijzen naar de site waarop het formulier ingevuld is.
-  const site = `https://${req.headers.get("host")}`;
   const tijdstip = new Date().toLocaleString("nl-BE", { timeZone: "Europe/Brussels" });
   const titel = SOORT_TITEL[soort] + (vacature ? `: ${vacature}` : "");
   const regels = [
@@ -299,7 +298,7 @@ export async function POST(req: Request) {
       reply_to: email,
       subject: eenRegel(`${titel}, ${naam}`).slice(0, 180),
       text: regels.join("\n"),
-      html: meldingHtml({ soort, titel: SOORT_TITEL[soort], vacature, naam, waarden: toestemming ? [...waarden, ["Nieuws en vacatures", "Ja, toestemming gegeven"]] : waarden, cvNaam: cv?.name ?? null, pagina, engels: taal === "en", tijdstip, site, beheer: BEHEER_URL }),
+      html: meldingHtml({ soort, titel: SOORT_TITEL[soort], vacature, naam, waarden: toestemming ? [...waarden, ["Nieuws en vacatures", "Ja, toestemming gegeven"]] : waarden, cvNaam: cv?.name ?? null, pagina, engels: taal === "en", tijdstip, site: SITE_URL, beheer: BEHEER_URL }),
       ...(cv
         ? { attachments: [{ filename: cv.name.replace(/[^\w.\- ]+/g, "_").slice(-120), content: Buffer.from(await cv.arrayBuffer()).toString("base64") }] }
         : {}),
@@ -335,7 +334,7 @@ export async function POST(req: Request) {
           m.adres,
           "specified.be",
         ].filter((r) => r !== null).join("\n"),
-        html: bevestigingHtml({ taal, kop: m.kop, dag: m.dag, bedankt: formulieren(taal)[soort].bedankt, automatisch: m.automatisch, adres: m.adres, site }),
+        html: bevestigingHtml({ taal, kop: m.kop, dag: m.dag, bedankt: formulieren(taal)[soort].bedankt, automatisch: m.automatisch, adres: m.adres, site: SITE_URL }),
       });
     } catch (err) {
       await meldFout(err, { bron: "bevestigingsmail", route: "/api/formulier", methode: "POST" });
