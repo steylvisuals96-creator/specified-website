@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Paginakop from "@/components/Paginakop";
+import LinkDelen from "@/components/LinkDelen";
 import ArtikelFormulier from "@/components/ArtikelFormulier";
 import VerwijderKnop from "@/components/VerwijderKnop";
 import EngelsPaneel from "@/components/EngelsPaneel";
@@ -26,6 +27,7 @@ export default async function ArtikelPagina({ params, searchParams }: { params: 
   return (
     <>
       <Paginakop titel={a.titel} terug={{ href: "/blog", label: "Alle artikels" }} vul={45}>
+        {a.slug && <LinkDelen websiteUrl={WEBSITE_URL} pad={`/blog/${encodeURIComponent(a.slug)}`} campagne={a.slug} />}
         <TaalTabs taal={taal} href={`/blog/${a.id}`} />
         <VerwijderKnop actie={verwijderArtikel} id={a.id} wat={`het artikel ${a.titel}`} />
       </Paginakop>

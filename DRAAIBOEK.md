@@ -137,7 +137,11 @@ Wens Sam: het beheer meer als een duur dashboard laten aanvoelen. Ontwerp door O
 
 ### Beveiliging van de site
 
-Security-headers in `next.config.ts`: CSP, HSTS, nosniff, frame-deny, referrer-policy, permissions-policy. De CSP heeft `'unsafe-inline'` voor scripts nodig (Next.js en Vercel Analytics), pas weg met nonces. Blog is dichtgezet tegen XSS (javascript:-links, koptags, JSON-LD). Cookiebanner is server-gerenderd, keuzes zijn gelijkwaardig, analytics pas na toestemming. Geen `x-powered-by`-header (2026-11-24). Elk `*.vercel.app`-adres krijgt `X-Robots-Tag: noindex, nofollow` (2026-11-24), zodat Google de site niet onder het tijdelijke adres opneemt; `specified.be` krijgt die header niet.
+Security-headers in `next.config.ts`: CSP, HSTS, nosniff, frame-deny, referrer-policy, permissions-policy. De CSP heeft `'unsafe-inline'` voor scripts nodig (Next.js en Vercel Analytics), pas weg met nonces. Blog is dichtgezet tegen XSS (javascript:-links, koptags, JSON-LD). Cookiebanner is server-gerenderd en keuzes zijn gelijkwaardig. Vercel Analytics en Speed Insights laden pas na toestemming. De eigen bezoekersmeting werkt zonder cookies. Geen `x-powered-by`-header (2026-11-24). Elk `*.vercel.app`-adres krijgt `X-Robots-Tag: noindex, nofollow` (2026-11-24), zodat Google de site niet onder het tijdelijke adres opneemt; `specified.be` krijgt die header niet.
+
+### Bezoekersmeting (2026-12-09)
+
+De site stuurt weergaven, geselecteerde klikken en webvitals via `/api/m` naar het beheer. De meting telt alleen op ingestelde hosts en binnen het bezoek van die dag. Interne voorbeelden en browsers die zijn uitgesloten tellen niet mee. De bezoekerscode wisselt per dag. IP-adres en volledige user agent worden niet in de meting bewaard. De NL- en EN-versies van het cookie- en privacybeleid beschrijven de meting, de bewaartermijn van 13 maanden en de herkomst die bij een gekoppelde aanvraag wordt bewaard.
 
 ### Prestaties (meting 2026-09-27, lokale productiebuild)
 
@@ -148,6 +152,10 @@ Meting 2026-11-23 op productie (`specified-website.vercel.app`, PageSpeed Insigh
 ---
 
 ## 4. CMS en dashboard
+
+### Statistieken (2026-12-09)
+
+Beheerders met tweestapslogin zien Bezoekers, Vacatures, Leads, Google en Snelheid en uptime. Leadherkomst toont de eerste gemeten weergave van dezelfde dag, wanneer beschikbaar. Handmatig toegevoegde en geïmporteerde leads tellen mee volgens hun geregistreerde bron. In de vacature- en blogeditor kopieert **Link delen** een UTM-link voor acht deelkanalen. Via **Account → Dit toestel niet meetellen** kan het team de eigen browser uitsluiten. Uptime wordt om de vijf minuten vanuit Supabase gemeten. Voor het instellen, zie `beheer/README.md`.
 
 ### Nieuw beheer op Supabase en R2 (2026-11-15)
 
@@ -430,6 +438,8 @@ Rechtstreeks in `public.blog` gezet als **concept** (adres `engineering-consulta
 
 ## 8. Open punten
 
+- [ ] **Statistieken op productie:** zet `METING_GEHEIM` in beide Vercel-projecten. Verifieer een UTM-bezoek en de herkomst van een testaanvraag in het ingelogde beheer. Meet de mobiele PageSpeed-score op home en blog. Zet bij de domeinverhuis de uptimecontrole op `https://specified.be/api/health` en koppel Search Console voor de productiesite.
+
 **Leads en contacten (2026-12-07)**
 - [ ] **Akkoord van Specified.** De invullijst zei "alleen in mijn mail, geen overzicht in het beheer". Sam besliste nu anders; Simon en Tom moeten dat weten en goedkeuren voor het in productie aangaat.
 - [ ] **Privacyverklaring van de website aanpassen vóór het aanzetten:** dat formulieren en cv's bewaard worden in het beheer (Supabase in de EU, R2), waarom, wie erbij kan, en hoe lang. Blokkeert het aanzetten in productie.
@@ -606,7 +616,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-08 21:17_
+_Bijgewerkt: 2026-12-09 21:25_
 
 ### Nog niet op main
 
@@ -616,8 +626,28 @@ _Bijgewerkt: 2026-12-08 21:17_
 
 ### Op main
 
+**2026-12-08**
+
+- website: Statistieken: tabbladen Google en Snelheid en uptime (`d777e39`)
+- website: Statistieken: tabbladen Vacatures en Leads (`a28c38c`)
+- website: Statistieken: pagina met kerncijfers, grafiek en tabblad Bezoekers (`7a4b855`)
+- website: Statistieken: geplande taken en uptimecontrole (`d6dc92a`)
+- website: Statistieken: herkomst per lead (`31bb2a9`)
+- website: Statistieken: meting op de website zonder cookies (`1678d4e`)
+- website: Statistieken: ontvangst van meldingen in het beheer (`060118a`)
+- website: Statistieken: schema, rechten en leadgebeurtenissen (`fcb4d3d`)
+- website: Statistieken: kanalen, toestel, periodes en UTM-links (`4ea02a4`)
+- website: Bouwplan statistieken in het beheer (`d69caba`)
+- website: Ontwerp statistieken in het beheer (goedgekeurd door Sam) (`fdae180`)
+- website: Breid contactfiches uit met bijlagen, Outlook en WhatsApp (`80b4280`)
+- website: Verwijs /admin door naar het Specified-beheer (`2f73b4a`)
+- website: Maak LinkedIn-postconcepten bij vacatures (`28d7220`)
+
 **2026-12-07**
 
+- website: Vervolledig het leadbord met opvolging en lijstweergave (`570218e`)
+- website: Bouw het SEO-dashboard uit met koppelingscontrole en handmatige rondes (`1a29cdb`)
+- website: Geef leadfasen zachte kleuren in het beheer (`7f45309`)
 - website: SEO-bot via Vercel AI Gateway: Parallel Search, tekst en cover zonder Apify en OpenAI (`d263b25`)
 - website: Formulier: bevestigingsmail tijdelijk omleiden met FORMULIER_TEST_NAAR (`223003b`)
 - website: Formulieren: keuzelijst in de huisstijl en keuze Anders bij Ik ben een (`345476f`)

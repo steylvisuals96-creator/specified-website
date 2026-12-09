@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { metDelen } from "@/lib/seo-metadata";
 import LegalPage from "@/components/LegalPage";
+import StatistiekBeleid from "@/components/StatistiekBeleid";
 import { huidigeTaal } from "@/lib/taal-server";
 import { taalAlternates } from "@/lib/taal";
 
@@ -22,7 +23,7 @@ export async function generateMetadata() {
 
 function CookiesPageNl() {
   return (
-    <LegalPage title="Cookiebeleid" updated="26 november 2026">
+    <LegalPage title="Cookiebeleid" updated="9 december 2026">
       <p>
         Deze website gebruikt cookies en vergelijkbare technologieën. In dit cookiebeleid leggen we
         uit wat cookies zijn, welke we gebruiken en hoe je je voorkeuren kan beheren.
@@ -51,10 +52,12 @@ function CookiesPageNl() {
       <h2>3. Je voorkeuren beheren</h2>
       <p>
         Bij je eerste bezoek vragen we je toestemming voor niet-noodzakelijke cookies. Zolang je
-        die niet geeft, laden we geen analytische scripts. Je kan je keuze op elk moment herzien
+        die niet geeft, laden we Vercel Analytics en Speed Insights niet. Je kan je keuze op elk moment herzien
         via <strong>Cookievoorkeuren</strong> onderaan elke pagina; daarnaast kan je in je browser
         bestaande cookies verwijderen en nieuwe blokkeren.
       </p>
+
+      <StatistiekBeleid />
 
       <h2>4. Vragen</h2>
       <p>
@@ -68,7 +71,7 @@ function CookiesPageNl() {
 
 function CookiesPageEn() {
   return (
-    <LegalPage title="Cookie policy" updated="November 26, 2026">
+    <LegalPage title="Cookie policy" updated="December 9, 2026">
       <p>
         This website uses cookies and similar technologies. In this cookie policy we explain what cookies are, which ones we use and
         how you can manage your preferences.
@@ -94,10 +97,11 @@ function CookiesPageEn() {
 
       <h2>3. Managing your preferences</h2>
       <p>
-        On your first visit we ask for your consent for non-necessary cookies. As long as you do not give it, we do not load any
-        analytics scripts. You can change your choice at any time via <strong>Cookie preferences</strong> at the bottom of every page;
+        On your first visit we ask for your consent for non-necessary cookies. As long as you do not give it, we do not load Vercel Analytics or Speed Insights. You can change your choice at any time via <strong>Cookie preferences</strong> at the bottom of every page;
         you can also delete existing cookies and block new ones in your browser.
       </p>
+
+      <StatistiekBeleid en />
 
       <h2>4. Questions</h2>
       <p>

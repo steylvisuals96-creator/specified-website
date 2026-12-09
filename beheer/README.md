@@ -101,3 +101,10 @@ Voor automatische weergave van Outlook-mails moet een Microsoft 365-beheerder in
 4. Simon en Tom verbinden elk hun eigen mailbox onder **Leads > Outlook instellen**, vanuit een beheeraccount met hetzelfde zakelijke e-mailadres en tweestapsverificatie. Afhankelijk van de tenantinstellingen moet hun IT-beheerder toestemming verlenen.
 
 Automatische weergave zoekt live naar recente inkomende en uitgaande mails waarin het exacte e-mailadres van de lead rechtstreeks voorkomt. Berichten blijven in Outlook. Gewiste leads worden niet meer opgezocht. Bij loskoppelen wordt de versleutelde ververssleutel uit Specified verwijderd. Een beheerder kan ook gericht een contactmoment registreren of een geëxporteerde .eml als privébijlage toevoegen. De boodschap wordt alleen als platte tekst getoond. Originele Outlook-bijlagen blijven in Outlook tot iemand ze zelf aan het dossier toevoegt.
+
+## Statistieken activeren
+
+- Maak één geheim met `openssl rand -hex 32`. Zet dezelfde waarde als gevoelige productievariabele `METING_GEHEIM` in beide Vercel-projecten: `specified-website` en `specified-beheer`.
+- De website gebruikt `NEXT_PUBLIC_METING_HOSTS` en het beheer gebruikt `METING_HOSTS`. Beide hebben standaard `specified.be,www.specified.be`. De website stuurt metingen naar het beheer via het bestaande `NEXT_PUBLIC_BEHEER_URL`.
+- Controleer na livegang dat een bezoek via een UTM-link in Statistieken te zien is en dat een testaanvraag dezelfde herkomst toont. Verwijder de testaanvraag via het beheer. Zet de uptimecontrole bij de domeinverhuis op `https://specified.be/api/health`.
+- Voor het eigen toestel: open Account en kies **Dit toestel niet meetellen**. De instelling geldt per browser.

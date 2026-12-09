@@ -4,6 +4,7 @@ import NaamFormulier from "@/components/NaamFormulier";
 import WachtwoordFormulier from "@/components/WachtwoordFormulier";
 import Tweestap from "@/components/Tweestap";
 import { vereisSessie } from "@/lib/sessie";
+import { WEBSITE_URL } from "@/lib/website";
 
 export const metadata: Metadata = { title: "Account" };
 
@@ -34,6 +35,15 @@ export default async function Account({ searchParams }: { searchParams: Promise<
         <section className="paneel flex flex-col gap-5">
           <h2 className="text-[30px]">Wachtwoord</h2>
           <WachtwoordFormulier />
+        </section>
+        <section className="paneel flex flex-col gap-3 lg:col-span-2">
+          <h2 className="text-[30px]">Bezoekersstatistieken</h2>
+          <p>Sluit deze browser uit zodat bezoeken aan de website niet meetellen.</p>
+          <div>
+            <a className="knop knop-stil min-h-[44px]!" href={new URL("/niet-meten", WEBSITE_URL).href}>
+              Dit toestel niet meetellen
+            </a>
+          </div>
         </section>
       </div>
     </>

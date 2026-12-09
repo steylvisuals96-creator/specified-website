@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Paginakop from "@/components/Paginakop";
+import LinkDelen from "@/components/LinkDelen";
 import LinkedInConcept from "@/components/LinkedInConcept";
 import VacatureFormulier from "@/components/VacatureFormulier";
 import VerwijderKnop from "@/components/VerwijderKnop";
@@ -35,6 +36,7 @@ export default async function VacaturePagina({ params, searchParams }: { params:
   return (
     <>
       <Paginakop titel={v.titel} terug={{ href: "/vacatures", label: "Alle vacatures" }} vul={40}>
+        {v.slug && <LinkDelen websiteUrl={WEBSITE_URL} pad={`/vacatures/${encodeURIComponent(v.slug)}`} campagne={v.slug} />}
         <TaalTabs taal={taal} href={`/vacatures/${v.id}`} />
         <VerwijderKnop actie={verwijderVacature} id={v.id} wat={`de vacature ${v.titel}`} />
       </Paginakop>

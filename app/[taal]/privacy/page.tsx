@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { metDelen } from "@/lib/seo-metadata";
 import LegalPage from "@/components/LegalPage";
+import StatistiekBeleid from "@/components/StatistiekBeleid";
 import { huidigeTaal } from "@/lib/taal-server";
 import { taalAlternates } from "@/lib/taal";
 
@@ -22,7 +23,7 @@ export async function generateMetadata() {
 
 function PrivacyPageNl() {
   return (
-    <LegalPage title="Privacybeleid" updated="26 november 2026">
+    <LegalPage title="Privacybeleid" updated="9 december 2026">
       <p>
         Specified NV hecht veel belang aan de bescherming van je persoonsgegevens en respecteert
         je privacy. In dit privacybeleid leggen we uit welke gegevens we verzamelen, waarom, en
@@ -43,7 +44,7 @@ function PrivacyPageNl() {
         <li><strong>Contactgegevens:</strong> naam, e-mailadres, telefoonnummer.</li>
         <li><strong>Sollicitatiegegevens:</strong> cv, functietitel, ervaring, sector en beschikbaarheid wanneer je solliciteert of je kandidaat stelt.</li>
         <li><strong>Bedrijfsgegevens:</strong> contactpersoon en bedrijfsgegevens wanneer je als opdrachtgever contact opneemt.</li>
-        <li><strong>Technische gegevens:</strong> beperkte, geanonimiseerde gebruiksgegevens van de website (zie ons <Link href="/cookies">cookiebeleid</Link>).</li>
+        <li><strong>Technische gegevens:</strong> beperkte gebruiksgegevens van de website (zie ons <Link href="/cookies">cookiebeleid</Link>).</li>
       </ul>
 
       <h2>3. Doeleinden en rechtsgrond</h2>
@@ -61,6 +62,8 @@ function PrivacyPageNl() {
         maximaal 1 jaar na je sollicitatie. Geef je toestemming om in onze wervingsreserve te
         blijven, dan is dat maximaal 3 jaar, en je kan die toestemming op elk moment intrekken.
       </p>
+
+      <StatistiekBeleid />
 
       <h2>5. Delen met derden</h2>
       <p>
@@ -96,7 +99,7 @@ function PrivacyPageNl() {
 
 function PrivacyPageEn() {
   return (
-    <LegalPage title="Privacy policy" updated="November 26, 2026">
+    <LegalPage title="Privacy policy" updated="December 9, 2026">
       <p>
         Specified NV attaches great importance to protecting your personal data and respects your privacy. In this privacy policy we
         explain which data we collect, why, and which rights you have. This policy has been drawn up in accordance with the General
@@ -115,7 +118,7 @@ function PrivacyPageEn() {
         <li><strong>Contact details:</strong> name, email address, phone number.</li>
         <li><strong>Application data:</strong> resume, job title, experience, sector and availability when you apply or put yourself forward as a candidate.</li>
         <li><strong>Company data:</strong> contact person and company details when you contact us as a client.</li>
-        <li><strong>Technical data:</strong> limited, anonymized usage data of the website (see our <Link href="/en/cookies">cookie policy</Link>).</li>
+        <li><strong>Technical data:</strong> limited usage data of the website (see our <Link href="/en/cookies">cookie policy</Link>).</li>
       </ul>
 
       <h2>3. Purposes and legal basis</h2>
@@ -132,6 +135,8 @@ function PrivacyPageEn() {
         to 1 year after they have been handled. We keep application data for a maximum of 1 year after your application. If you
         consent to staying in our talent pool, that is a maximum of 3 years, and you can withdraw your consent at any time.
       </p>
+
+      <StatistiekBeleid en />
 
       <h2>5. Sharing with third parties</h2>
       <p>
