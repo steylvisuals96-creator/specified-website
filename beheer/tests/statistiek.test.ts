@@ -46,6 +46,40 @@ test('periodes lopen in Brusselse dagen, tot inbegrepen', () => {
   assert.equal(j.vorigeTot, '2025-12-08');
 });
 
+test('YTD wisselt op Brusselse nieuwjaarsdag en vergelijkt met dezelfde periode vorig jaar', () => {
+  assert.deepEqual(periodeVan('ytd', new Date('2026-12-31T23:30:00Z')), {
+    sleutel: 'ytd', van: '2027-01-01', tot: '2027-01-01',
+    vorigeVan: '2026-01-01', vorigeTot: '2026-01-01',
+  });
+  const schrikkel = periodeVan('ytd', new Date('2024-02-29T10:00:00Z'));
+  assert.equal(schrikkel.van, '2024-01-01');
+  assert.equal(schrikkel.vorigeTot, '2023-02-28');
+});
+
+test('eigen periode gebruikt beide datums inclusief en vergelijkt met evenveel voorafgaande dagen', () => {
+  const nu = new Date('2026-12-09T10:00:00Z');
+  assert.deepEqual(periodeVan('eigen', nu, { van: '2026-10-24', tot: '2026-10-26' }), {
+    sleutel: 'eigen', van: '2026-10-24', tot: '2026-10-26',
+    vorigeVan: '2026-10-21', vorigeTot: '2026-10-23',
+  });
+  assert.equal(periodeVan('eigen', nu, { van: '2026-12-09', tot: '2026-12-09' }).vorigeTot, '2026-12-08');
+  assert.equal(periodeVan('eigen', nu, { van: '2025-12-09', tot: '2026-12-09' }).sleutel, 'eigen');
+});
+
+test('eigen periode verwerpt ongeldige, omgekeerde, toekomstige en te lange bereiken', () => {
+  const nu = new Date('2026-12-09T10:00:00Z');
+  for (const [van, tot] of [
+    ['2026-02-30', '2026-03-01'],
+    ['2026-03-01', '2026-02-01'],
+    ['2026-12-01', '2026-12-10'],
+    ['2025-12-08', '2026-12-09'],
+    [undefined, '2026-12-01'],
+    [['2026-12-01', '2026-12-02'], '2026-12-03'],
+  ] as const) {
+    assert.equal(periodeVan('eigen', nu, { van, tot }).sleutel, '30d');
+  }
+});
+
 test('deel geeft null bij noemer 0', () => {
   assert.equal(deel(3, 0), null);
   assert.equal(deel(1, 4), 0.25);

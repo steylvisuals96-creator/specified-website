@@ -1,3 +1,4 @@
+import Form from "next/form";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Paginakop from "@/components/Paginakop";
@@ -12,7 +13,7 @@ import { vereisBeheerder } from "@/lib/sessie";
 import { haalKlikken, haalLeads, haalOverzicht, haalToppen, haalUitkomst, haalUptime, haalVacatures, haalVitals, heeftMetingen, type Vitalrij } from "@/lib/statistiek/data";
 import { haalGoogle, type Rij } from "@/lib/statistiek/google";
 import { KANAAL_LABEL } from "@/lib/statistiek/kanaal";
-import { deel, periodeVan, type Periode } from "@/lib/statistiek/periode";
+import { brusselseDag, deel, MAX_PERIODEDAGEN, periodeVan, type Periode } from "@/lib/statistiek/periode";
 import { perPipeline, vitalOordeel, type Oordeel } from "@/lib/statistiek/reken";
 
 export const metadata: Metadata = { title: "Statistieken" };
@@ -22,7 +23,11 @@ const PERIODES: { sleutel: Periode["sleutel"]; label: string; vorige: string }[]
   { sleutel: "30d", label: "30 dagen", vorige: "de 30 dagen ervoor" },
   { sleutel: "90d", label: "90 dagen", vorige: "de 90 dagen ervoor" },
   { sleutel: "12m", label: "12 maanden", vorige: "het jaar ervoor" },
+  { sleutel: "ytd", label: "YTD", vorige: "dezelfde periode vorig jaar" },
+  { sleutel: "eigen", label: "Eigen periode", vorige: "de even lange periode ervoor" },
 ];
+const DATUMBEREIK = new Intl.DateTimeFormat("nl-BE", { dateStyle: "medium", timeZone: "UTC" });
+
 const TABS = [
   { sleutel: "bezoekers", label: "Bezoekers" },
   { sleutel: "vacatures", label: "Vacatures" },
@@ -57,16 +62,27 @@ const landNaam = (code: string) => {
   }
 };
 
-type Params = { periode?: string; tab?: string };
+type Params = { [veld in "periode" | "tab" | "van" | "tot"]?: string | string[] };
 
 export default async function Statistieken({ searchParams }: { searchParams: Promise<Params> }) {
   await vereisBeheerder();
   const params = await searchParams;
-  const p = periodeVan(params.periode, new Date());
-  const tab: Tab = TABS.some((t) => t.sleutel === params.tab) ? (params.tab as Tab) : "bezoekers";
+  const nu = new Date();
+  const p = periodeVan(params.periode, nu, params);
+  const tab = TABS.find((t) => t.sleutel === params.tab)?.sleutel ?? "bezoekers";
   const periode = PERIODES.find((x) => x.sleutel === p.sleutel)!;
-  const href = (o: Partial<Params>) => {
-    const q = new URLSearchParams({ periode: o.periode ?? p.sleutel, tab: o.tab ?? tab });
+  const eigenGekozen = params.periode === "eigen";
+  const vandaag = brusselseDag(nu);
+  const ongeldigePeriode = eigenGekozen && p.sleutel !== "eigen";
+  const periodeTitel = p.sleutel === "eigen" || p.sleutel === "ytd"
+    ? DATUMBEREIK.formatRange(new Date(p.van), new Date(p.tot))
+    : `laatste ${periode.label}`;
+  const href = (nieuwePeriode: Periode["sleutel"], nieuwTab: Tab = tab) => {
+    const q = new URLSearchParams({ periode: nieuwePeriode, tab: nieuwTab });
+    if (nieuwePeriode === "eigen") {
+      q.set("van", p.van);
+      q.set("tot", p.tot);
+    }
     return `/statistieken?${q}`;
   };
 
@@ -75,16 +91,48 @@ export default async function Statistieken({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <Paginakop titel="Statistieken" accent={`laatste ${periode.label}`} uitleg="Bezoekers zonder cookies, leads uit elke bron, Google en de snelheid van de website. Bezoekers tellen per dag: wie twee dagen komt, telt twee keer." />
+      <Paginakop titel="Statistieken" accent={periodeTitel} uitleg="Bezoekers zonder cookies, leads uit elke bron, Google en de snelheid van de website. Bezoekers tellen per dag: wie twee dagen komt, telt twee keer." />
 
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <nav className="segment" aria-label="Periode">
+      <div className="mb-5">
+        <nav className="segment max-w-full flex-wrap" aria-label="Periode">
           {PERIODES.map((x) => (
-            <Link key={x.sleutel} href={href({ periode: x.sleutel })} aria-current={x.sleutel === p.sleutel ? "page" : undefined} scroll={false}>
+            <Link
+              key={x.sleutel}
+              href={href(x.sleutel)}
+              aria-current={x.sleutel === (eigenGekozen ? "eigen" : p.sleutel) ? "page" : undefined}
+              aria-label={x.sleutel === "ytd" ? "YTD, sinds 1 januari" : undefined}
+              scroll={false}
+            >
               {x.label}
             </Link>
           ))}
         </nav>
+        {eigenGekozen && (
+          <Form
+            key={`${p.van}/${p.tot}/${tab}/${ongeldigePeriode}`}
+            action="/statistieken"
+            scroll={false}
+            aria-label="Eigen periode"
+            className="mt-3 flex flex-wrap items-end gap-3"
+          >
+            <input type="hidden" name="periode" value="eigen" />
+            <input type="hidden" name="tab" value={tab} />
+            <label className="min-w-0">
+              <span className="veld-label">Van</span>
+              <input className="invoer" name="van" type="date" defaultValue={p.van} max={vandaag} required />
+            </label>
+            <label className="min-w-0">
+              <span className="veld-label">Tot en met</span>
+              <input className="invoer" name="tot" type="date" defaultValue={p.tot} max={vandaag} required />
+            </label>
+            <button type="submit" className="knop knop-stil">Toepassen</button>
+            {ongeldigePeriode && (
+              <p role="alert" className="veld-fout basis-full">
+                Kies een geldige periode van maximaal {MAX_PERIODEDAGEN} dagen, tot en met vandaag. Je ziet nu de laatste 30 dagen.
+              </p>
+            )}
+          </Form>
+        )}
       </div>
 
       <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
@@ -100,6 +148,7 @@ export default async function Statistieken({ searchParams }: { searchParams: Pro
         </h2>
         {gemeten ? (
           <Lijngrafiek
+            key={`${p.van}/${p.tot}`}
             naam="Bezoekers"
             eenheid="bezoekers"
             punten={reeks.map((d) => ({
@@ -118,7 +167,7 @@ export default async function Statistieken({ searchParams }: { searchParams: Pro
 
       <nav className="segment mt-6 mb-4 max-w-full overflow-x-auto" aria-label="Onderdeel">
         {TABS.map((t) => (
-          <Link key={t.sleutel} href={href({ tab: t.sleutel })} aria-current={t.sleutel === tab ? "page" : undefined} scroll={false}>
+          <Link key={t.sleutel} href={href(p.sleutel, t.sleutel)} aria-current={t.sleutel === tab ? "page" : undefined} scroll={false}>
             {t.label}
           </Link>
         ))}

@@ -155,7 +155,7 @@ Meting 2026-11-23 op productie (`specified-website.vercel.app`, PageSpeed Insigh
 
 ### Statistieken (2026-12-09)
 
-Beheerders met tweestapslogin zien Bezoekers, Vacatures, Leads, Google en Snelheid en uptime. Leadherkomst toont de eerste gemeten weergave van dezelfde dag, wanneer beschikbaar. Handmatig toegevoegde en geïmporteerde leads tellen mee volgens hun geregistreerde bron. In de vacature- en blogeditor kopieert **Link delen** een UTM-link voor acht deelkanalen. Via **Account → Dit toestel niet meetellen** kan het team de eigen browser uitsluiten. Uptime wordt om de vijf minuten vanuit Supabase gemeten. Voor het instellen, zie `beheer/README.md`.
+Beheerders met tweestapslogin zien Bezoekers, Vacatures, Leads, Google en Snelheid en uptime. Leadherkomst toont de eerste gemeten weergave van dezelfde dag, wanneer beschikbaar. Handmatig toegevoegde en geïmporteerde leads tellen mee volgens hun geregistreerde bron. In de vacature- en blogeditor kopieert **Link delen** een UTM-link voor acht deelkanalen. Via **Account → Dit toestel niet meetellen** kan het team de eigen browser uitsluiten. Uptime wordt om de vijf minuten vanuit Supabase gemeten. De periodekiezer heeft ook **YTD** (sinds 1 januari, vergeleken met dezelfde periode vorig jaar) en **Eigen periode** (tot 366 dagen, beide datums inbegrepen). Een gekozen bereik blijft gelden bij een ander tabblad. Voor het instellen, zie `beheer/README.md`.
 
 ### Nieuw beheer op Supabase en R2 (2026-11-15)
 
@@ -616,17 +616,19 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-09 21:31_
+_Bijgewerkt: 2026-12-09 21:32_
 
 ### Nog niet op main
 
-Niets: alles staat op main.
+- branch `preview/audit-fixes-2`: 4 commit(s) voor op main
+- branch `preview/hero-beweging`: 1 commit(s) voor op main
+- branch `preview/streepjes-nav`: 1 commit(s) voor op main
 
 ### Op main
 
 **2026-12-09**
 
-- website: Scheid afzenders voor website- en bezoekersmails (`e3f8cba`)
+- website: Scheid afzenders voor website- en bezoekersmails (`f2ffe06`)
 - website: Rond Statistieken af met deellinks en privacyteksten (`992b30c`)
 
 **2026-12-08**
