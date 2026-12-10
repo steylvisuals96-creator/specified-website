@@ -62,6 +62,39 @@ const landNaam = (code: string) => {
   }
 };
 
+const PAGINA: Record<string, string> = {
+  "/": "Home",
+  "/vacatures": "Vacatures",
+  "/voor-bedrijven": "Voor bedrijven",
+  "/voor-engineers": "Voor engineers",
+  "/open-sollicitatie": "Open sollicitatie",
+  "/blog": "Blog",
+  "/faq": "Veelgestelde vragen",
+  "/contact": "Contact",
+  "/privacy": "Privacy",
+  "/cookies": "Cookies",
+  "/disclaimer": "Disclaimer",
+  "/toegankelijkheid": "Toegankelijkheid",
+};
+const ENGELS_PAD: Record<string, string> = {
+  "/jobs": "/vacatures",
+  "/for-companies": "/voor-bedrijven",
+  "/for-engineers": "/voor-engineers",
+  "/open-application": "/open-sollicitatie",
+  "/accessibility": "/toegankelijkheid",
+};
+/** Leesbare naam van een pad: "/en/jobs/x" wordt "Vacature: x (Engels)". Onbekende paden blijven zoals ze zijn. */
+const paginaNaam = (pad: string) => {
+  const engels = pad === "/en" || pad.startsWith("/en/");
+  const kaal = engels ? pad.slice(3) || "/" : pad;
+  const nlPad = kaal.replace(/^\/[^/]*/, (deel) => ENGELS_PAD[deel] ?? deel);
+  const [, map, slug] = nlPad.split("/");
+  const soort = slug && (map === "vacatures" ? "Vacature" : map === "blog" ? "Artikel" : "");
+  // Vacatureadressen eindigen op een code van zes tekens.
+  const naam = soort ? `${soort}: ${slug.replace(/-[0-9a-f]{6}$/, "").replace(/-/g, " ")}` : (PAGINA[nlPad] ?? pad);
+  return engels && naam !== pad ? `${naam} (Engels)` : naam;
+};
+
 type Params = { [veld in "periode" | "tab" | "van" | "tot"]?: string | string[] };
 
 export default async function Statistieken({ searchParams }: { searchParams: Promise<Params> }) {
@@ -91,7 +124,7 @@ export default async function Statistieken({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <Paginakop titel="Statistieken" accent={periodeTitel} uitleg="Bezoekers zonder cookies, leads uit elke bron, Google en de snelheid van de website. Bezoekers tellen per dag: wie twee dagen komt, telt twee keer." />
+      <Paginakop titel="Statistieken" accent={periodeTitel} uitleg="Hoeveel mensen de website bezoeken, hoe ze er komen en wat dat oplevert." />
 
       <div className="mb-5">
         <nav className="segment max-w-full flex-wrap" aria-label="Periode">
@@ -136,9 +169,9 @@ export default async function Statistieken({ searchParams }: { searchParams: Pro
       </div>
 
       <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
-        <Kerncijfer label="Bezoekers" waarde={huidige.bezoekers} vorig={vorige.bezoekers} vorigeNaam={periode.vorige} i={0} />
-        <Kerncijfer label="Paginaweergaven" waarde={huidige.weergaven} vorig={vorige.weergaven} vorigeNaam={periode.vorige} i={1} />
-        <Kerncijfer label="Bedrijfsleads" waarde={huidige.bedrijfsleads} vorig={vorige.bedrijfsleads} vorigeNaam={periode.vorige} hint="Website, zelf toegevoegd en Bullhorn" i={2} />
+        <Kerncijfer label="Bezoekers" waarde={huidige.bezoekers} vorig={vorige.bezoekers} vorigeNaam={periode.vorige} hint="Mensen per dag. Wie twee dagen komt, telt twee keer." i={0} />
+        <Kerncijfer label="Bekeken pagina's" waarde={huidige.weergaven} vorig={vorige.weergaven} vorigeNaam={periode.vorige} hint="Elke pagina die geopend werd" i={1} />
+        <Kerncijfer label="Bedrijfsleads" waarde={huidige.bedrijfsleads} vorig={vorige.bedrijfsleads} vorigeNaam={periode.vorige} hint="Bedrijven die interesse toonden" i={2} />
         <Kerncijfer label="Kandidaten" waarde={huidige.kandidaten} vorig={vorige.kandidaten} vorigeNaam={periode.vorige} hint="Sollicitaties en zelf toegevoegd" i={3} />
       </div>
 
@@ -195,11 +228,11 @@ async function Bezoekers({ p }: { p: Periode }) {
   ]);
   return (
     <div className="grid gap-4 grid-cols-[minmax(0,1fr)] lg:grid-cols-2">
-      <Toptabel titel="Meest bekeken pagina's" rijen={paginas} i={0} />
-      <Toptabel titel="Kanalen" rijen={kanalen} naam={(s) => KANAAL_LABEL[s as keyof typeof KANAAL_LABEL] ?? s} kolom="Bezoeken" i={1} />
-      <Toptabel titel="Verwezen door" rijen={verwijzers} kolom="Bezoeken" leeg="Nog geen bezoekers via een andere site." i={2} />
-      <Toptabel titel="Campagnes (UTM)" rijen={campagnes} kolom="Bezoeken" leeg="Nog geen bezoekers via een campagnelink. Maak er een bij een vacature of blogartikel." i={3} />
-      <Staven titel="Klikken" staven={klikken.map((k) => ({ label: KLIK[k.soort] ?? k.soort, waarde: k.aantal }))} i={4} />
+      <Toptabel titel="Meest bekeken pagina's" rijen={paginas} naam={paginaNaam} i={0} />
+      <Toptabel titel="Hoe bezoekers binnenkomen" rijen={kanalen} naam={(s) => KANAAL_LABEL[s as keyof typeof KANAAL_LABEL] ?? s} kolom="Bezoeken" i={1} />
+      <Toptabel titel="Via welke andere website" rijen={verwijzers} kolom="Bezoeken" leeg="Nog geen bezoekers via een andere site." i={2} />
+      <Toptabel titel="Via een campagnelink" rijen={campagnes} kolom="Bezoeken" leeg="Nog geen bezoekers via een campagnelink. Maak er een bij een vacature of blogartikel." i={3} />
+      <Staven titel="Wat bezoekers aanklikken" staven={klikken.map((k) => ({ label: KLIK[k.soort] ?? k.soort, waarde: k.aantal }))} i={4} />
       <Toptabel titel="Toestel" rijen={toestellen} naam={(s) => TOESTEL[s] ?? s} i={5} />
       <Toptabel titel="Land" rijen={landen} naam={landNaam} i={6} />
       <Toptabel titel="Taal van de pagina" rijen={talen} naam={(s) => TAAL[s] ?? s} i={7} />
@@ -338,7 +371,7 @@ function Googletabel({ titel, rijen, i }: { titel: string; rijen: Rij[]; i: numb
 
 async function Google({ p }: { p: Periode }) {
   const g = await haalGoogle(p);
-  if (!g.gekoppeld) return <p className="paneel text-sm text-[var(--stil)]">Wordt gekoppeld na de livegang op specified.be.</p>;
+  if (!g.gekoppeld) return <p className="paneel text-sm text-[var(--stil)]">Nog niet gekoppeld met Google Search Console.</p>;
   if (g.fout !== undefined) return <p className="paneel text-sm text-[var(--stil)]">{g.fout}</p>;
   const tegels = [
     { label: "Klikken uit Google", waarde: nl(g.totaal.klikken) },

@@ -28,22 +28,16 @@ export default function Kerncijfer({
       <p className="cijfer-groot text-[clamp(2.75rem,5vw,3.5rem)] mt-2">
         <RolCijfer waarde={waarde} na={120 + i * 40} />
       </p>
-      <p className="mt-2 flex flex-wrap items-center gap-1.5 text-[12.5px] text-[var(--stil)]">
-        {waarde === 0 && vorig === 0 ? (
-          <span>Ook 0 in {vorigeNaam}</span>
-        ) : (
-          <>
-            <span
-              className="label"
-              data-toon={v.richting === "op" ? "goed" : undefined}
-            >
-              {pijl && <span aria-hidden="true">{pijl} </span>}
-              {v.tekst}
-            </span>
-            <span>tegenover {vorigeNaam}</span>
-          </>
-        )}
-      </p>
+      {/* Zonder cijfers in de vorige periode valt er niets te vergelijken: dan geen regel. */}
+      {vorig > 0 && (
+        <p className="mt-2 flex flex-wrap items-center gap-1.5 text-[12.5px] text-[var(--stil)]">
+          <span className="label" data-toon={v.richting === "op" ? "goed" : undefined}>
+            {pijl && <span aria-hidden="true">{pijl} </span>}
+            {v.tekst}
+          </span>
+          <span>tegenover {vorigeNaam}</span>
+        </p>
+      )}
       {hint && <p className="mt-1.5 text-[12px] text-[var(--zwak)]">{hint}</p>}
     </div>
   );
