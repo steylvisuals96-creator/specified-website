@@ -16,7 +16,7 @@ De ingevulde invullijst van de klant (2026-11-12) staat uitgewerkt in `BRIEFING.
 |---|---|---|---|
 | Repo | `steylvisuals96-creator/specified-website` | zelfde repo, map `cms/` (oude repo `specified-cms` wordt gearchiveerd) | zelfde repo, map `beheer/` |
 | Map lokaal | `~/specified-website` | `~/specified-website/cms` | `~/specified-website/beheer` |
-| Live | `specified-website.vercel.app` | `specified-cms.vercel.app`, gepauzeerd sinds 2026-11-22 | `specified-beheer.vercel.app` (sinds 2026-11-15; lokaal poort 3004) |
+| Live | `specified.be` (sinds 2026-12-10) | `specified-cms.vercel.app`, gepauzeerd sinds 2026-11-22 | `specified-beheer.vercel.app` (sinds 2026-11-15; lokaal poort 3004) |
 | Stack | Next.js 16.4.6 (sinds 2026-11-22), React 19, Tailwind 4, GSAP, Lenis, Framer Motion | Next.js 16.3.6, Payload 3.90.2, Tailwind 4, shadcn, Tiptap | Next.js 16.4.6, React 19, Tailwind 4, supabase-js en @supabase/ssr, Tiptap, aws4fetch |
 | Data | uit Supabase (`NEXT_PUBLIC_DATABRON=supabase`, sinds 2026-11-15); meteen bij opslaan via `/api/ververs`, anders na 60 s | Supabase Postgres, schema `payload` | Supabase Postgres, schema `public` met RLS; login en tweestapslogin via Supabase Auth |
 | Media | Dienstenbeelden via het beheer; terugvalbeelden in `public/` | eigen mediaopslag op de CMS-server (zie deel 5) | Cloudflare R2, bucket `specified-media` (privé, beelden via `/m/<id>` met een ondertekende link) |
@@ -373,7 +373,7 @@ Website: `NEXT_PUBLIC_CMS_URL` (optioneel), later `NEXT_PUBLIC_SITE_URL`; voor d
 | Contactgegevens naar de Homepage-editor, Instellingen alleen voor de creator | Klant past alle zichtbare tekst op één plek aan (2026-10-27) |
 | Geen eigen back-up; Supabase betaald plan na eerste betaling | Ingebouwde dagelijkse back-ups, geen extra beheer (2026-10-28). Tot dan geen back-up |
 | Foutmeldingen via Resend in plaats van Sentry | Eén dienst, met eigen limiet (1x per uur per fout, 10 per uur per server) |
-| Livegang op 2026-12-14 | Gewijzigd op vraag van Sam op 2026-12-09. Het omschakeluur stemt Sam met Arxus af. |
+| Livegang op 2026-12-10 | De site staat sinds 2026-12-10 op `specified.be` (vroeger dan de geplande 2026-12-14). |
 | Geen klantlogo's of projectnamen op de site | Klant mag ze niet tonen (invullijst); cases alleen anoniem |
 | Geen salaris bij vacatures, ingevulde vacatures blijven zichtbaar als ingevuld | Invullijst, 2026-11-12 |
 | Sollicitaties en aanvragen per mail naar Simon, niet in een overzicht in het beheer | Invullijst: "alleen in mijn mail". **Herzien op 2026-12-07** (zie Leads en contacten): de mail blijft, met daarnaast een overzicht in het beheer |
@@ -443,6 +443,10 @@ De FAQ was alleen gelinkt vanuit de footer. Nu staat er een korte verwijzing ("N
 Rechtstreeks in `public.blog` gezet als **concept** (adres `engineering-consultant-worden-in-belgie`, 889 woorden), dus niet online. Nagekeken: de publieke API geeft het niet terug, en het adres geeft 404. Het artikel behandelt wat een engineering consultant doet, het verschil met een vaste job, de opleiding, de attesten (VCA VOL, BA4, BA5), de sectoren en de stappen naar een eerste opdracht. Het sluit af met Specified, met links naar vacatures, Voor engineers, open sollicitatie en `/faq#engineers`. SEO-titel en -beschrijving zijn ingevuld. Specified-feiten komen alleen uit `lib/inhoud.ts`. Het is geschreven als bron voor AI-assistenten (GEO): elke sectie beantwoordt één vraag en begint met het antwoord.
 
 ## 8. Open punten
+
+**Google en vindbaarheid (2026-12-10, na de livegang)**
+- Nagekeken op 2026-12-10: alle 40 sitemap-adressen geven 200 met een canonical op `specified.be` zonder `noindex`; de oude adressen sturen door; `vercel.app` heeft `noindex`. `NEXT_PUBLIC_SITE_URL=https://specified.be` staat in Production.
+- Search Console: URL-voorvoegsel-property `https://specified.be/` in het account van SteylVisuals, geverifieerd via `public/google81f29abed7303258.html`. Dat bestand moet blijven staan. Een domeinproperty (TXT-record bij Cronos) kan later; dat is niet nodig om te indexeren.
 
 - [ ] **Statistieken op productie:** zet `METING_GEHEIM` in beide Vercel-projecten. Verifieer een UTM-bezoek en de herkomst van een testaanvraag in het ingelogde beheer. Meet de mobiele PageSpeed-score op home en blog. Zet bij de domeinverhuis de uptimecontrole op `https://specified.be/api/health` en koppel Search Console voor de productiesite.
 
@@ -624,7 +628,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-10 21:26_
+_Bijgewerkt: 2026-12-10 23:07_
 
 ### Nog niet op main
 
@@ -634,44 +638,8 @@ _Bijgewerkt: 2026-12-10 21:26_
 
 ### Op main
 
-**2026-12-10**
-
-- website: Stem website-mails af op het verzenddomein (`ee8e71a`)
-- website: Houd het Vercel-buildfilter binnen de schemalimiet (`0aff319`)
-- website: Toon de website-mails in het Specified-beheer (`ac4366a`)
-- website: Verfijn de Specified-formuliermails voor mobiel en Outlook (`d777378`)
-
-**2026-12-09**
-
-- website: Maak formuliermails persoonlijk per aanvraag (`2ea92d7`)
-- website: Gebruik publieke mailafbeeldingen en leesbare terugval (`63e5d6e`)
-- website: Volg aflevering van formuliermail per contact op (`047ca91`)
-- website: Voeg YTD en eigen periode toe aan Statistieken (`7928d83`)
-- website: Scheid afzenders voor website- en bezoekersmails (`f2ffe06`)
-- website: Rond Statistieken af met deellinks en privacyteksten (`992b30c`)
-
-**2026-12-08**
-
-- website: Statistieken: tabbladen Google en Snelheid en uptime (`d777e39`)
-- website: Statistieken: tabbladen Vacatures en Leads (`a28c38c`)
-- website: Statistieken: pagina met kerncijfers, grafiek en tabblad Bezoekers (`7a4b855`)
-- website: Statistieken: geplande taken en uptimecontrole (`d6dc92a`)
-- website: Statistieken: herkomst per lead (`31bb2a9`)
-- website: Statistieken: meting op de website zonder cookies (`1678d4e`)
-- website: Statistieken: ontvangst van meldingen in het beheer (`060118a`)
-- website: Statistieken: schema, rechten en leadgebeurtenissen (`fcb4d3d`)
-- website: Statistieken: kanalen, toestel, periodes en UTM-links (`4ea02a4`)
-- website: Bouwplan statistieken in het beheer (`d69caba`)
-- website: Ontwerp statistieken in het beheer (goedgekeurd door Sam) (`fdae180`)
-- website: Breid contactfiches uit met bijlagen, Outlook en WhatsApp (`80b4280`)
-- website: Verwijs /admin door naar het Specified-beheer (`2f73b4a`)
-- website: Maak LinkedIn-postconcepten bij vacatures (`28d7220`)
-
 **2026-12-07**
 
-- website: Vervolledig het leadbord met opvolging en lijstweergave (`570218e`)
-- website: Bouw het SEO-dashboard uit met koppelingscontrole en handmatige rondes (`1a29cdb`)
-- website: Geef leadfasen zachte kleuren in het beheer (`7f45309`)
 - website: SEO-bot via Vercel AI Gateway: Parallel Search, tekst en cover zonder Apify en OpenAI (`d263b25`)
 - website: Formulier: bevestigingsmail tijdelijk omleiden met FORMULIER_TEST_NAAR (`223003b`)
 - website: Formulieren: keuzelijst in de huisstijl en keuze Anders bij Ik ben een (`345476f`)
