@@ -447,6 +447,11 @@ Rechtstreeks in `public.blog` gezet als **concept** (adres `engineering-consulta
 **Google en vindbaarheid (2026-12-10, na de livegang)**
 - Nagekeken op 2026-12-10: alle 40 sitemap-adressen geven 200 met een canonical op `specified.be` zonder `noindex`; de oude adressen sturen door; `vercel.app` heeft `noindex`. `NEXT_PUBLIC_SITE_URL=https://specified.be` staat in Production.
 - Search Console: URL-voorvoegsel-property `https://specified.be/` in het account van SteylVisuals, geverifieerd via `public/google81f29abed7303258.html`. Dat bestand moet blijven staan. Een domeinproperty (TXT-record bij Cronos) kan later; dat is niet nodig om te indexeren.
+- Sitemap `https://specified.be/sitemap.xml` ingediend op 2026-12-10 (40 pagina's ontdekt). De oude `sitemap_index.xml` uit 2024 staat nog in de lijst en geeft nu 404; die mag weg.
+- Indexering aangevraagd op 2026-12-10 voor `/`, `/en`, `/vacatures`, `/voor-bedrijven` en `/voor-engineers`.
+- `www.specified.be` verwijst sinds 2026-12-10 met een 308 naar `specified.be` (Vercel, domeininstellingen).
+- [ ] Over een week in Search Console nakijken of de pagina's geïndexeerd zijn; daarna Bing Webmaster Tools koppelen door te importeren uit Search Console (Bing voedt ook ChatGPT-zoeken en Copilot).
+- [ ] Google Bedrijfsprofiel verifiëren met Simon (taak in de Studio).
 
 - [ ] **Statistieken op productie:** zet `METING_GEHEIM` in beide Vercel-projecten. Verifieer een UTM-bezoek en de herkomst van een testaanvraag in het ingelogde beheer. Meet de mobiele PageSpeed-score op home en blog. Zet bij de domeinverhuis de uptimecontrole op `https://specified.be/api/health` en koppel Search Console voor de productiesite.
 
@@ -628,7 +633,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-10 23:08_
+_Bijgewerkt: 2026-12-10 23:18_
 
 ### Nog niet op main
 
@@ -640,6 +645,7 @@ _Bijgewerkt: 2026-12-10 23:08_
 
 **2026-12-10**
 
+- website: Herstel het wijzigingslog in het draaiboek (`1c05522`)
 - website: Verifieer Search Console voor specified.be en leg de livegang vast (`8f0dc61`)
 - website: Documenteer de actieve Resend-afleverstatus (`5cc02fb`)
 - website: Stem website-mails af op het verzenddomein (`ee8e71a`)
