@@ -452,6 +452,7 @@ Rechtstreeks in `public.blog` gezet als **concept** (adres `engineering-consulta
 - `www.specified.be` verwijst sinds 2026-12-10 met een 308 naar `specified.be` (Vercel, domeininstellingen).
 - [ ] Over een week in Search Console nakijken of de pagina's geïndexeerd zijn; daarna Bing Webmaster Tools koppelen door te importeren uit Search Console (Bing voedt ook ChatGPT-zoeken en Copilot).
 - [ ] Google Bedrijfsprofiel verifiëren met Simon (taak in de Studio).
+- Blogartikel over gespecialiseerde recruitment herschreven op 2026-12-10 (wens Sam, meteen gepubliceerd): nu "Waarom bedrijven kiezen voor engineering consultancy", Nederlands en Engels, in lijn met de rest van de site. Het adres bleef gelijk. Oude tekst lokaal in `output/blog-backup-2026-12-10/`. Simon mag het nog nalezen.
 
 - [ ] **Statistieken op productie:** zet `METING_GEHEIM` in beide Vercel-projecten. Verifieer een UTM-bezoek en de herkomst van een testaanvraag in het ingelogde beheer. Meet de mobiele PageSpeed-score op home en blog. Zet bij de domeinverhuis de uptimecontrole op `https://specified.be/api/health` en koppel Search Console voor de productiesite.
 
@@ -633,7 +634,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-10 23:18_
+_Bijgewerkt: 2026-12-10 23:25_
 
 ### Nog niet op main
 
@@ -645,6 +646,7 @@ _Bijgewerkt: 2026-12-10 23:18_
 
 **2026-12-10**
 
+- website: Draaiboek: sitemap, indexering en doorverwijzing van www (`8f5d05c`)
 - website: Herstel het wijzigingslog in het draaiboek (`1c05522`)
 - website: Verifieer Search Console voor specified.be en leg de livegang vast (`8f0dc61`)
 - website: Documenteer de actieve Resend-afleverstatus (`5cc02fb`)
