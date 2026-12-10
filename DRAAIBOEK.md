@@ -452,6 +452,7 @@ Rechtstreeks in `public.blog` gezet als **concept** (adres `engineering-consulta
 - `www.specified.be` verwijst sinds 2026-12-10 met een 308 naar `specified.be` (Vercel, domeininstellingen).
 - [ ] Over een week in Search Console nakijken of de pagina's geïndexeerd zijn; daarna Bing Webmaster Tools koppelen door te importeren uit Search Console (Bing voedt ook ChatGPT-zoeken en Copilot).
 - [ ] Google Bedrijfsprofiel verifiëren met Simon (taak in de Studio).
+- Bezoekersmeting: `METING_GEHEIM` ontbrak sinds de livegang, waardoor er niets geteld werd. Op 2026-12-10 gezet in `specified-website` en `specified-beheer` (Production). GA4 bewust niet toegevoegd (eigen meting zonder cookies; pas bij Google Ads herbekijken).
 - [ ] Twee blogconcepten van 2026-12-10 laten nalezen door Simon en dan publiceren: "Detachering in engineering: hoe werkt het?" en "Starten als engineering consultant: wat mag je verwachten?". Nog zonder Engels en coverfoto; het Engels volgt bij opslaan in het beheer.
 - SEO/GEO 2026-12-10: organisatiegegevens (JSON-LD op home) kregen telefoonnummer en vakgebieden (`knowsAbout`). IndexNow (Bing, en zo ChatGPT-zoeken en Copilot): sleutelbestand `public/ce6ee7f8a9495c888112c17f5ad65817.txt` moet blijven staan; alle sitemap-adressen eenmalig aangemeld. Niet automatisch bij nieuwe inhoud.
 - Blogartikel over gespecialiseerde recruitment herschreven op 2026-12-10 (wens Sam, meteen gepubliceerd): nu "Waarom bedrijven kiezen voor engineering consultancy", Nederlands en Engels, in lijn met de rest van de site. Het adres bleef gelijk. Oude tekst lokaal in `output/blog-backup-2026-12-10/`. Simon mag het nog nalezen.
@@ -636,7 +637,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-10 23:34_
+_Bijgewerkt: 2026-12-10 23:47_
 
 ### Nog niet op main
 
@@ -648,6 +649,7 @@ _Bijgewerkt: 2026-12-10 23:34_
 
 **2026-12-10**
 
+- website: Draaiboek: twee blogconcepten voor SEO/GEO (`0a4592a`)
 - website: SEO/GEO: vakgebieden en telefoon in organisatiegegevens, IndexNow-sleutel (`465bb4d`)
 - website: Draaiboek: blogartikel over consultancy herschreven (`d545049`)
 - website: Draaiboek: sitemap, indexering en doorverwijzing van www (`8f5d05c`)
