@@ -622,7 +622,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-10 20:46_
+_Bijgewerkt: 2026-12-10 20:48_
 
 ### Nog niet op main
 
@@ -634,6 +634,7 @@ _Bijgewerkt: 2026-12-10 20:46_
 
 **2026-12-10**
 
+- website: Toon de website-mails in het Specified-beheer (`ac4366a`)
 - website: Verfijn de Specified-formuliermails voor mobiel en Outlook (`d777378`)
 
 **2026-12-09**
