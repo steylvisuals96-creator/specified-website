@@ -1,3 +1,4 @@
+import { CONTACT } from "@/lib/inhoud";
 import { paginaMetadata } from "@/lib/seo-metadata";
 import { SITE_URL } from "@/lib/site";
 import Nav from "@/components/Nav";
@@ -56,7 +57,7 @@ export default async function Home() {
     url: taal === "en" ? `${SITE_URL}/en` : SITE_URL,
     logo: `${SITE_URL}/images/team/logo_specified.svg`,
     email: settings.contact_email || "info@specified.be",
-    ...(settings.telefoon ? { telephone: settings.telefoon } : {}),
+    telephone: settings.telefoon || CONTACT.telefoon,
     legalName: "Specified NV",
     vatID: "BE0727537711",
     foundingDate: "2025-01",
@@ -68,6 +69,9 @@ export default async function Home() {
       addressCountry: "BE",
     },
     areaServed: { "@type": "AdministrativeArea", name: taal === "en" ? "Flanders" : "Vlaanderen" },
+    knowsAbout: taal === "en"
+      ? ["Electromechanics", "Industrial engineering", "Automation", "Electrical engineering", "Mechanical engineering", "Civil engineering"]
+      : ["Elektromechanica", "Industriële engineering", "Automatisering", "Elektrotechniek", "Werktuigkunde", "Bouwkunde"],
     ...(settings.linkedin ? { sameAs: [settings.linkedin] } : {}),
   };
 
