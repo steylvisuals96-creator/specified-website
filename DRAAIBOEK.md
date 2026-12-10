@@ -81,9 +81,7 @@ Verder beeldwerk:
 
 Vier formulieren uit één beschrijving (`lib/formulieren.ts`): sollicitatie bij een vacature, open sollicitatie, contact en aanvraag consultant. `components/Formulier.tsx` tekent ze, `app/api/formulier/route.ts` controleert opnieuw en mailt via Resend: een melding naar Specified (cv als bijlage, antwoorden gaat naar de bezoeker) en een bevestiging naar de bezoeker. Er wordt niets opgeslagen. Beveiliging: alleen eigen origin (de Origin-header is verplicht, sinds 2026-11-24), verborgen valkuilveld, minimale invultijd, 5 per 10 minuten per IP (per server), cv alleen pdf of Word tot 4 MB en sinds 2026-11-24 ook gecontroleerd op de eerste bytes van het bestand. **Sinds 2026-12-07 gaat er na de mail ook een kopie naar het beheer** (`lib/leads-doorsturen.ts` naar `beheer/app/api/leads`), dat er een lead van maakt in de pipeline; zie deel 4, Leads en contacten. Daarvoor werd niets opgeslagen. Lukt het doorsturen niet, dan krijgt de bezoeker toch "verstuurd" (de mail is al weg) en gaat er een foutmelding naar SteylVisuals. **Sinds 2026-12-07 ook omgekeerd:** vertrekt de mail niet (Resend weigert of is niet ingesteld), dan bewaart het beheer de lead meteen en krijgt de bezoeker toch "verstuurd"; alleen als ook dat mislukt, ziet hij de foutmelding met het e-mailadres. Getest lokaal met een ongeldige Resend-sleutel. De bevestiging aan de bezoeker bevat sinds 2026-11-24 alleen vaste tekst ("Hallo," en de bedanktekst), niet meer de ingevulde naam of de vacature.
 
-**Mails in de huisstijl (2026-12-07, wens Sam):** melding en bevestiging zijn HTML-mails (`lib/mail-sjabloon.ts`), met de tekstversie ernaast. Olijfzwart canvas, kaart `#1D1E16`, bot-witte tekst, logo bovenaan (`public/mail/specified-logo.png`, uit `logo_specified.svg`). De kop is een afbeelding in Bebas Neue (`public/mail/kop-*.png`), omdat Gmail geen webfonts laadt; bij geblokkeerde beelden toont de alt-tekst de kop. Opnieuw maken na een tekstwijziging: `node scripts/mail-koppen.mjs` (lettertype en OFL-licentie in `scripts/fonts/`). Alleen vaste koppen, geen beelden met tekst van bezoekers. Melding aan Specified: kop in bot-wit, vacature eronder, velden als tabel, limoen knop "Open bij Leads in het beheer". Bevestiging: kop "Goed ontvangen." of "Well received." in limoen, zoals "Verstuurd." op de site. Lopende tekst in IBM Plex Sans, met Helvetica of Arial als terugval waar het mailprogramma geen webfonts laadt.
-
-**Mailweergave (2026-12-09):** de logo- en kopbeelden komen altijd van `https://specified-website.vercel.app/mail`, ook als het formulier op een afgeschermde Vercel-build is ingevuld. Gmail kan dat publieke adres zonder sessie lezen. Voor de zichtbare links gebruikt de mail het vaste websiteadres (`SITE_URL`). In Gmail is Arial de terugval voor lopende tekst, terwijl de kop zijn Bebas Neue behoudt als PNG.
+**Mailweergave (2026-12-10):** melding en bevestiging delen een HTML-sjabloon met een olijfzwart canvas, bot-witte tekst en limoenaccent (`lib/mail-sjabloon.ts`). Alle koppen zijn tekst en blijven leesbaar met afbeeldingen geblokkeerd. Het logo laadt vanaf het publieke `https://specified.be/mail/specified-logo.png`. De kaart heeft een vloeiende breedte met een aparte breedte voor klassieke Outlook op Windows. In de interne melding staan veldlabels boven de antwoorden zodat ook lange berichten en links passen op mobiel. De bevestiging benoemt het type formulier meteen in de kop en beschrijft de opvolging. Iedere mail heeft een versie in platte tekst.
 
 **Formuliermails (2026-12-09):** contact, consultantaanvraag, sollicitatie en open sollicitatie krijgen elk een eigen onderwerp en bezoekersbevestiging in het Nederlands en Engels. De tekst benoemt de verwachte opvolging, met `Het team van Specified` als ondertekening. De URL in de mail is `specified.be`. De Nederlandstalige interne melding noemt het type aanvraag, de afzender en eventuele bijlage. HTML en platte tekst komen uit hetzelfde sjabloon. Bevestigingen gebruiken vaste teksten, zonder onbetrouwbare invoer te herhalen. Lukt de interne mail niet maar is de aanvraag wel in het beheer bewaard, dan doet de route alsnog een poging om de bezoeker te bevestigen.
 
@@ -511,7 +509,8 @@ Rapport lokaal bij Sam, niet in git. De snelle codepunten zijn op 2026-11-24 doo
 - [x] R2 ingesteld: bucket `specified-media` en API-token aangemaakt, waarden lokaal in `beheer/.env.local`, upload lokaal getest tot op de website (2026-11-15). Dezelfde vier `R2_*`-waarden staan in Vercel. De live upload en het laden van het testbeeld zijn ook getest.
 - [x] In Supabase nieuwe registraties uitgezet (Authentication > Sign In / Providers, 2026-11-22; publiek nagekeken: `disable_signup` true). Uitnodigen via Gebruikers en `npm run gebruiker:maken` werken nog, ze gebruiken de beheerderssleutel. Tegelijk de minimale wachtwoordlengte in Supabase op 12 gezet, gelijk aan wat het beheer eist. Accounts komen alleen via het beheer of het script; een account zonder profiel kan niets, maar dicht is beter.
 - [x] Vercel-project `specified-beheer` aangemaakt met alle variabelen (2026-11-15). De website kreeg `NEXT_PUBLIC_BEHEER_URL` en `VERVERS_GEHEIM` (voorbeeld en meteen verversen); `NEXT_PUBLIC_DATABRON` nog niet, dus de live site leest nog uit de oude CMS. Later `beheer.specified.be`.
-- [ ] **Beheerdomein (2026-12-08):** `beheer.specified.be` is gekoppeld aan het Vercel-project `specified-beheer`. Bij Cronos een CNAME voor `beheer` naar `898fc3c2d50b08a0.vercel-dns-017.com.` toevoegen. Op de nieuwe website verwijst `/admin` op `specified.be` en `www.specified.be` met 307 door naar het beheerdomein. Na DNS en HTTPS de login en de revisievoorbeelden testen. Bij de overstap de website- en beheer-URL’s in de Vercel-projecten nakijken.
+- [x] **Beheerdomein bereikbaar (2026-12-10):** Cronos publiceert de CNAME voor `beheer` naar `898fc3c2d50b08a0.vercel-dns-017.com.` en Vercel verifieert de koppeling met `specified-beheer`. Bij de livegang verbrak HTTPS de verbinding omdat het certificaat ontbrak. Via `vercel certs issue beheer.specified.be` uitgegeven. De inlogpagina opent via het beheerdomein en de doorverwijzing van `/admin`.
+- [ ] Na aanmelden de revisievoorbeelden op het beheerdomein controleren en de website- en beheer-URL’s in beide Vercel-projecten nakijken.
 - [x] **Overstap gedaan (2026-11-15)**: vooraf vergeleken, de oude CMS was sinds 2026-10-27 niet meer gewijzigd en de inhoud in het beheer was identiek (vacatures, blog, homepage), dus het overstapscript had niets te doen. Daarna `NEXT_PUBLIC_DATABRON=supabase`, `NEXT_PUBLIC_SUPABASE_URL` en `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in het websiteproject gezet (beheer-adres en ververs-geheim stonden er al) en de website opnieuw gebouwd. Terug: `NEXT_PUBLIC_DATABRON` weghalen en opnieuw bouwen.
 - [ ] Juridische pagina's bewerkbaar maken (privacy, cookies, disclaimer, toegankelijkheid, algemene voorwaarden), met de tekstverwerker van de blog. Sam: later.
 - [ ] In Supabase "Prevent use of leaked passwords" aanzetten (Authentication > Sign In / Providers > Email). Kan alleen op het Pro-plan (nagekeken 2026-11-22), dus samen met de overstap naar het betaalde plan.
@@ -621,16 +620,19 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-09 21:53_
+_Bijgewerkt: 2026-12-10 20:33_
 
 ### Nog niet op main
 
-Niets: alles staat op main.
+- branch `preview/audit-fixes-2`: 4 commit(s) voor op main
+- branch `preview/hero-beweging`: 1 commit(s) voor op main
+- branch `preview/streepjes-nav`: 1 commit(s) voor op main
 
 ### Op main
 
 **2026-12-09**
 
+- website: Maak formuliermails persoonlijk per aanvraag (`2ea92d7`)
 - website: Gebruik publieke mailafbeeldingen en leesbare terugval (`63e5d6e`)
 - website: Volg aflevering van formuliermail per contact op (`047ca91`)
 - website: Voeg YTD en eigen periode toe aan Statistieken (`7928d83`)
