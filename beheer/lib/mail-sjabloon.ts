@@ -17,6 +17,7 @@ const K = {
   limoen: "#DFFD7B",
 };
 const MAIL_WEBSITE = "https://specified.be";
+const MAIL_LEADS = `${MAIL_WEBSITE}/admin/leads`;
 const KOP = "'Bebas Neue','Arial Narrow','Roboto Condensed',Arial,Helvetica,sans-serif";
 const TEKST = "Arial,Helvetica,sans-serif";
 
@@ -98,7 +99,7 @@ export function formulierMelding(o: {
   pagina: string;
   engels: boolean;
   tijdstip: string;
-  beheer: string;
+  toonBeheerlink: boolean;
 }) {
   const onderwerp = MELDING[o.soort];
   const introductie = `${onderwerp} van`;
@@ -109,19 +110,13 @@ export function formulierMelding(o: {
     `Ontvangen op ${o.tijdstip}`,
   ].filter((regel): regel is string => regel !== null);
   const antwoord = "Met Beantwoorden stuur je je reactie rechtstreeks naar de bezoeker.";
-  const beheerUrl = o.beheer ? `${o.beheer.replace(/\/$/, "")}/leads` : null;
-  const rijen = o.waarden.map(([label, waarde]) => {
-    const url = /^https?:\/\/\S+$/i.test(waarde) ? waarde : null;
-    const email = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/.test(waarde) ? waarde : null;
-    const href = url || (email ? `mailto:${encodeURIComponent(email).replace("%40", "@")}` : null);
-    const inhoud = href ? `<a href="${escape(href)}" style="color:${K.tekst};">${escape(waarde)}</a>` : alinea(waarde);
-    return `<tr><td style="padding:10px 0;border-top:1px solid ${K.lijn};font-family:${TEKST};color:${K.tekst};overflow-wrap:anywhere;word-break:break-word;">
+  // Ingevulde e-mailadressen en URL's blijven tekst. Beantwoorden gebruikt het Reply-To-adres.
+  const rijen = o.waarden.map(([label, waarde]) => `<tr><td style="padding:10px 0;border-top:1px solid ${K.lijn};font-family:${TEKST};color:${K.tekst};overflow-wrap:anywhere;word-break:break-word;">
   <p style="margin:0 0 3px;font-size:13px;line-height:1.4;color:${K.stil};">${escape(label)}</p>
-  <p style="margin:0;font-size:15px;line-height:1.5;">${inhoud}</p>
-</td></tr>`;
-  }).join("");
-  const knop = beheerUrl
-    ? p(`<a href="${escape(beheerUrl)}" style="color:${K.limoen};font-weight:700;text-decoration:underline;">Bekijk leads in het beheer</a>`, "margin:16px 0 0;")
+  <p style="margin:0;font-size:15px;line-height:1.5;">${alinea(waarde)}</p>
+</td></tr>`).join("");
+  const knop = o.toonBeheerlink
+    ? p(`<a href="${MAIL_LEADS}" style="color:${K.limoen};font-weight:700;text-decoration:underline;">Bekijk leads in het beheer</a>`, "margin:16px 0 0;")
     : "";
   return {
     subject: [onderwerp, o.vacature, o.naam].filter(Boolean).join(" · ").replace(/[\r\n]+/g, " ").slice(0, 180),
@@ -130,7 +125,7 @@ export function formulierMelding(o: {
       ...(o.vacature ? [`Vacature: ${o.vacature}`] : []),
       ...o.waarden.map(([label, waarde]) => `${label}:${waarde.includes("\n") ? "\n" : " "}${waarde}`),
       "", ...details, "", antwoord,
-      ...(beheerUrl ? ["", `Bekijk leads in het beheer: ${beheerUrl}`] : []),
+      ...(o.toonBeheerlink ? ["", `Bekijk leads in het beheer: ${MAIL_LEADS}`] : []),
       "", "Verstuurd via specified.be",
     ].join("\n"),
     html: opbouw({

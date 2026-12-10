@@ -285,7 +285,7 @@ export async function POST(req: Request) {
 
   const cvNaam = cv ? cv.name.replace(/[^\w.\- ]+/g, "_").slice(-120) : null;
   const mail = formulierMelding({
-    soort, vacature, naam, cvNaam, pagina, engels: taal === "en", beheer: BEHEER_URL,
+    soort, vacature, naam, cvNaam, pagina, engels: taal === "en", toonBeheerlink: Boolean(BEHEER_URL),
     tijdstip: new Date().toLocaleString("nl-BE", { timeZone: "Europe/Brussels" }),
     waarden: toestemming ? [...waarden, ["Nieuws en vacatures", "Ja, toestemming gegeven"]] : waarden,
   });

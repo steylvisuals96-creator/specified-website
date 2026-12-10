@@ -83,6 +83,8 @@ Vier formulieren uit één beschrijving (`beheer/lib/formulieren.ts`, door de we
 
 **Mailweergave (2026-12-10):** melding en bevestiging delen een HTML-sjabloon met een olijfzwart canvas, bot-witte tekst en limoenaccent (`beheer/lib/mail-sjabloon.ts`, door de website hergebruikt via `lib/mail-sjabloon.ts`). Alle koppen zijn tekst en blijven leesbaar met afbeeldingen geblokkeerd. Het logo laadt vanaf het publieke `https://specified.be/mail/specified-logo.png`. De kaart heeft een vloeiende breedte met een aparte breedte voor klassieke Outlook op Windows. In de interne melding staan veldlabels boven de antwoorden zodat ook lange berichten en links passen op mobiel. De bevestiging benoemt het type formulier meteen in de kop en beschrijft de opvolging. Iedere mail heeft een versie in platte tekst.
 
+**Resend-linkcontrole (2026-12-10):** eigen links en het logo gebruiken `specified.be`. De leadlink begint op `https://specified.be/admin/leads` en stuurt door naar de beveiligde leadlijst op het beheerdomein. E-mailadressen en overige URL’s uit inzendingen blijven zichtbaar als tekst. Via Beantwoorden reageert het team rechtstreeks op de inzender. De oude Vercel-beeldlinks in al verzonden mails blijven bereikbaar.
+
 **Website-mails in het beheer (2026-12-10):** onder **Contacten > Website-mails** kunnen alle ingelogde teamleden de vier Nederlandstalige en vier Engelstalige bevestigingen, de vier interne meldingen en voorbeelden van technische foutmails bekijken. De mailvoorbeelden gebruiken dezelfde sjablonen als de website en tonen fictieve gegevens. De voorbeelden kunnen geen mails versturen.
 
 **Formuliermails (2026-12-09):** contact, consultantaanvraag, sollicitatie en open sollicitatie krijgen elk een eigen onderwerp en bezoekersbevestiging in het Nederlands en Engels. De tekst benoemt de verwachte opvolging, met `Het team van Specified` als ondertekening. De URL in de mail is `specified.be`. De Nederlandstalige interne melding noemt het type aanvraag, de afzender en eventuele bijlage. HTML en platte tekst komen uit hetzelfde sjabloon. Bevestigingen gebruiken vaste teksten, zonder onbetrouwbare invoer te herhalen. Lukt de interne mail niet maar is de aanvraag wel in het beheer bewaard, dan doet de route alsnog een poging om de bezoeker te bevestigen.
@@ -622,7 +624,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-10 20:48_
+_Bijgewerkt: 2026-12-10 21:04_
 
 ### Nog niet op main
 
@@ -634,6 +636,7 @@ _Bijgewerkt: 2026-12-10 20:48_
 
 **2026-12-10**
 
+- website: Houd het Vercel-buildfilter binnen de schemalimiet (`0aff319`)
 - website: Toon de website-mails in het Specified-beheer (`ac4366a`)
 - website: Verfijn de Specified-formuliermails voor mobiel en Outlook (`d777378`)
 

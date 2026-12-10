@@ -128,6 +128,12 @@ const nextConfig: NextConfig = {
         destination: "https://beheer.specified.be/",
         permanent: false,
       },
+      {
+        source: "/admin/leads",
+        has: [{ type: "host", value: "(?:www\\.)?specified\\.be" }],
+        destination: "https://beheer.specified.be/leads",
+        permanent: false,
+      },
       ...oud.map(([source, destination]) => ({ source, destination, permanent: true })),
     ];
   },

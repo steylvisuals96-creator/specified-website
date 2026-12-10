@@ -57,7 +57,7 @@ export default async function WebsiteMails() {
             pagina: voorbeeld.pagina,
             engels: false,
             tijdstip: "10/12/2026, 14:30:00",
-            beheer: "https://beheer.specified.be",
+            toonBeheerlink: true,
           });
           return (
             <section key={soort} className="paneel min-w-0">
