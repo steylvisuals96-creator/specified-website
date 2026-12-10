@@ -10,6 +10,7 @@ export type Icoon =
   | "media"
   | "revisies"
   | "leads"
+  | "mails"
   | "statistieken"
   | "gebruikers"
   | "logboek"
@@ -38,7 +39,10 @@ export const GROEPEN: Groep[] = [
   {
     naam: "Contacten",
     icoon: "leads",
-    links: [{ href: "/leads", label: "Leads", icoon: "leads", alleenBeheerder: true }],
+    links: [
+      { href: "/leads", label: "Leads", icoon: "leads", alleenBeheerder: true },
+      { href: "/mails", label: "Website-mails", icoon: "mails" },
+    ],
   },
   {
     naam: "Inhoud",

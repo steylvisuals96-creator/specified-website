@@ -54,6 +54,12 @@ const PADEN: Record<Icoon | "meer" | "zoek" | "uit" | "plus", React.ReactNode> =
       <path d="M3.5 5.5h17l-6.5 7.5v5.5l-4 2v-7.5z" />
     </>
   ),
+  mails: (
+    <>
+      <rect x="3.5" y="5.5" width="17" height="13" rx="2" />
+      <path d="m4.5 7 7.5 5.5L19.5 7" />
+    </>
+  ),
   statistieken: <path d="M4 4.5v15h16M7.5 15l3.5-4 3 2.5 5-6" />,
   gebruikers: (
     <>
