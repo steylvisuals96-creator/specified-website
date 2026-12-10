@@ -628,7 +628,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-10 23:07_
+_Bijgewerkt: 2026-12-10 23:08_
 
 ### Nog niet op main
 
@@ -638,8 +638,46 @@ _Bijgewerkt: 2026-12-10 23:07_
 
 ### Op main
 
+**2026-12-10**
+
+- website: Verifieer Search Console voor specified.be en leg de livegang vast (`8f0dc61`)
+- website: Documenteer de actieve Resend-afleverstatus (`5cc02fb`)
+- website: Stem website-mails af op het verzenddomein (`ee8e71a`)
+- website: Houd het Vercel-buildfilter binnen de schemalimiet (`0aff319`)
+- website: Toon de website-mails in het Specified-beheer (`ac4366a`)
+- website: Verfijn de Specified-formuliermails voor mobiel en Outlook (`d777378`)
+
+**2026-12-09**
+
+- website: Maak formuliermails persoonlijk per aanvraag (`2ea92d7`)
+- website: Gebruik publieke mailafbeeldingen en leesbare terugval (`63e5d6e`)
+- website: Volg aflevering van formuliermail per contact op (`047ca91`)
+- website: Voeg YTD en eigen periode toe aan Statistieken (`7928d83`)
+- website: Scheid afzenders voor website- en bezoekersmails (`f2ffe06`)
+- website: Rond Statistieken af met deellinks en privacyteksten (`992b30c`)
+
+**2026-12-08**
+
+- website: Statistieken: tabbladen Google en Snelheid en uptime (`d777e39`)
+- website: Statistieken: tabbladen Vacatures en Leads (`a28c38c`)
+- website: Statistieken: pagina met kerncijfers, grafiek en tabblad Bezoekers (`7a4b855`)
+- website: Statistieken: geplande taken en uptimecontrole (`d6dc92a`)
+- website: Statistieken: herkomst per lead (`31bb2a9`)
+- website: Statistieken: meting op de website zonder cookies (`1678d4e`)
+- website: Statistieken: ontvangst van meldingen in het beheer (`060118a`)
+- website: Statistieken: schema, rechten en leadgebeurtenissen (`fcb4d3d`)
+- website: Statistieken: kanalen, toestel, periodes en UTM-links (`4ea02a4`)
+- website: Bouwplan statistieken in het beheer (`d69caba`)
+- website: Ontwerp statistieken in het beheer (goedgekeurd door Sam) (`fdae180`)
+- website: Breid contactfiches uit met bijlagen, Outlook en WhatsApp (`80b4280`)
+- website: Verwijs /admin door naar het Specified-beheer (`2f73b4a`)
+- website: Maak LinkedIn-postconcepten bij vacatures (`28d7220`)
+
 **2026-12-07**
 
+- website: Vervolledig het leadbord met opvolging en lijstweergave (`570218e`)
+- website: Bouw het SEO-dashboard uit met koppelingscontrole en handmatige rondes (`1a29cdb`)
+- website: Geef leadfasen zachte kleuren in het beheer (`7f45309`)
 - website: SEO-bot via Vercel AI Gateway: Parallel Search, tekst en cover zonder Apify en OpenAI (`d263b25`)
 - website: Formulier: bevestigingsmail tijdelijk omleiden met FORMULIER_TEST_NAAR (`223003b`)
 - website: Formulieren: keuzelijst in de huisstijl en keuze Anders bij Ik ben een (`345476f`)
