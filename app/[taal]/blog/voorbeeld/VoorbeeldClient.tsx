@@ -6,15 +6,13 @@ import Nav from "@/components/Nav";
 import { useVoorbeeld } from "@/lib/useVoorbeeld";
 import type { CmsArtikel } from "@/lib/cms-vormen";
 
-const RELATIES = { auteur: "team", cover: "media" };
-
 /**
  * Het live voorbeeld van een blogartikel. Het CMS toont deze pagina in een
  * iframe en stuurt bij elke toetsaanslag de inhoud van het formulier door.
  * Dezelfde artikelweergave als de echte pagina (components/ArtikelWeergave.tsx).
  */
 export default function VoorbeeldClient() {
-  const { data, wacht } = useVoorbeeld<CmsArtikel>(RELATIES);
+  const { data, wacht } = useVoorbeeld<CmsArtikel>();
 
   if (!data?.titel && !data?.inhoud) {
     return (

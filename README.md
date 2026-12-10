@@ -3,10 +3,9 @@
 Publieke site van Specified, een recruitmentkantoor voor engineeringprofielen.
 Next.js 16 met Tailwind v4 en framer-motion.
 
-Alle inhoud (vacatures, blog, team, instellingen) komt uit de CMS in `cms/`
-via de REST API. De CMS is een aparte Next.js-app met Payload; zie `cms/README.md`.
-Website en CMS staan sinds 2026-11-15 in deze ene repo en hebben elk een eigen
-Vercel-project.
+Alle inhoud (vacatures, blog, team, homepage- en paginateksten) komt uit
+Supabase en wordt beheerd in `beheer/` (zie `beheer/README.md`). Website en
+beheer staan in deze ene repo en hebben elk een eigen Vercel-project.
 
 ## Lokaal draaien
 
@@ -14,9 +13,8 @@ Vercel-project.
 npm install && npm run dev
 ```
 
-Draait op http://localhost:3000 en praat standaard tegen de productie-CMS. Wil
-je een andere CMS gebruiken, kopieer dan `.env.example` naar `.env.local` en zet
-`NEXT_PUBLIC_CMS_URL`.
+Draait op http://localhost:3000. Kopieer `.env.example` naar `.env.local` om de
+inhoud uit Supabase te lezen.
 
 ## Hoe de content binnenkomt
 
@@ -26,11 +24,10 @@ je een andere CMS gebruiken, kopieer dan `.env.example` naar `.env.local` en zet
 | Blog | `lib/blog.ts` |
 | Team, instellingen, stats | `lib/settings.ts` |
 
-Pagina's draaien op `revalidate = 60`: een wijziging in de CMS staat binnen een
+Pagina's draaien op `revalidate = 60`: een wijziging in het beheer staat binnen een
 minuut op de site, zonder redeploy.
 
-De CMS geeft alleen actieve en zichtbaar-gemarkeerde vacatures terug. De filters
-in de fetch-URL's zijn dus een tweede net, geen enige beveiliging.
+De database geeft anoniem alleen terug wat op de website mag staan (RLS).
 
 ## Cookies en analytics
 

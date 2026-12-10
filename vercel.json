@@ -1,4 +1,4 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "ignoreCommand": "b=\"$VERCEL_GIT_PREVIOUS_SHA\"; [ -n \"$b\" ] && git cat-file -e \"$b\" 2>/dev/null && git diff --quiet \"$b\" HEAD -- . ':(exclude)cms' ':(exclude)beheer' && git diff --quiet \"$b\" HEAD -- beheer/lib/formulieren.ts beheer/lib/mail-sjabloon.ts"
+  "ignoreCommand": "b=\"$VERCEL_GIT_PREVIOUS_SHA\"; [ -n \"$b\" ] && git cat-file -e \"$b\" 2>/dev/null && git diff --quiet \"$b\" HEAD -- . ':(exclude)beheer' && git diff --quiet \"$b\" HEAD -- beheer/lib/formulieren.ts beheer/lib/mail-sjabloon.ts"
 }

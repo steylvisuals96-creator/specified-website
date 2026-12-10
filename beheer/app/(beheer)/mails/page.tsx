@@ -75,7 +75,7 @@ export default async function WebsiteMails() {
         <section className="paneel min-w-0">
           <h2 className="mb-2 text-[26px]">Technische foutmails</h2>
           <p className="stil mb-3 text-sm">Bij serverfouten sturen de website en de oude CMS een mail naar het ingestelde monitoringadres zodra foutmeldingen voor dat project zijn geconfigureerd.</p>
-          {["specified-website", "specified-cms"].map((project) => (
+          {["specified-website"].map((project) => (
             <details key={project} className="border-t border-[var(--lijn)] py-2">
               <summary className="cursor-pointer py-2 text-sm font-medium">[{project}] Error: Tijdelijke serverfout</summary>
               <pre className={TEKSTVAK}>{`Project:   ${project}\nOmgeving:  production\nTijd:      2026-12-10T13:30:00.000Z\nBron:      route\n\nError: Tijdelijke serverfout\n\nDezelfde fout wordt hooguit één keer per uur gemaild. Volledige logs: Vercel > Logs.`}</pre>

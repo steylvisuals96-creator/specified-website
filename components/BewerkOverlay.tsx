@@ -1,16 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { CMS_URL } from "@/lib/settings";
 import { BEHEER_ORIGINS } from "@/lib/useVoorbeeld";
-
-const CMS_ORIGIN = (() => {
-  try {
-    return new URL(CMS_URL).origin;
-  } catch {
-    return "";
-  }
-})();
 
 /**
  * Bewerkstand van het live voorbeeld naast het beheer. Elke tekst met een
@@ -21,10 +12,8 @@ const CMS_ORIGIN = (() => {
  * Een element met data-beheer (bv. een teamlid) heeft een eigen editor: een klik
  * vraagt het beheer die te openen (bericht navigeer, zoals een link).
  *
- * Twee ontvangers:
- * - Het beheer (beheer/components/Voorbeeld.tsx): altijd aan als de pagina in
+ * Ontvanger is het beheer (beheer/components/Voorbeeld.tsx): altijd aan als de pagina in
  *   een frame van het beheer staat. Bericht { type: "specified-voorbeeld", kies: [velden] }.
- * - De oude CMS (Payload), alleen met ?bewerken: { type: "specified-bewerken", actie: "kies", velden }.
  *
  * De website zelf bewaart niets en kent geen login. Buiten een frame doet dit niets.
  */
@@ -42,9 +31,7 @@ export default function BewerkOverlay() {
         return "";
       }
     })();
-    const naarBeheer = BEHEER_ORIGINS.includes(ouder);
-    const naarCms = !naarBeheer && new URLSearchParams(window.location.search).has("bewerken");
-    if (!naarBeheer && !naarCms) return;
+    if (!BEHEER_ORIGINS.includes(ouder)) return;
 
     const stijl = document.createElement("style");
     stijl.textContent =
@@ -126,7 +113,7 @@ export default function BewerkOverlay() {
         e.stopImmediatePropagation();
         const item = doel.getAttribute("data-beheer");
         if (item) {
-          if (naarBeheer && item.startsWith("/")) window.parent.postMessage({ type: "specified-voorbeeld", navigeer: item }, ouder);
+          if (item.startsWith("/")) window.parent.postMessage({ type: "specified-voorbeeld", navigeer: item }, ouder);
           return;
         }
         const velden = (doel.getAttribute("data-bewerk") ?? "").split(",").filter(Boolean);
@@ -135,13 +122,8 @@ export default function BewerkOverlay() {
         const link = doel.closest<HTMLAnchorElement>("a[href]");
         const anker = link?.getAttribute("href") ?? "";
         const pad = link && !anker.startsWith("#") && link.origin === location.origin ? link.pathname + link.hash : undefined;
-        if (naarBeheer) window.parent.postMessage({ type: "specified-voorbeeld", kies: velden, pad }, ouder);
-        else window.parent.postMessage({ type: "specified-bewerken", actie: "kies", velden }, CMS_ORIGIN);
-        return;
+        window.parent.postMessage({ type: "specified-voorbeeld", kies: velden, pad }, ouder);
       }
-      // Oude CMS: anders zou een klik de voorbeeldpagina verlaten en het dashboard de draad kwijtraken.
-      const link = el?.closest("a");
-      if (naarCms && link && !(link.getAttribute("href") ?? "").startsWith("#")) e.preventDefault();
     };
     addEventListener("click", onClick, true);
     return () => {

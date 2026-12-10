@@ -1,9 +1,9 @@
 /**
- * Het nieuwe beheer (map beheer/, Supabase en R2 zonder Payload).
+ * Het beheer (map beheer/, Supabase en R2).
  *
- * De website leest rechtstreeks uit Supabase zodra NEXT_PUBLIC_DATABRON op
- * "supabase" staat. Zonder die variabele blijft alles uit de oude CMS komen:
- * zo schakelen we in één keer over en kunnen we in één keer terug.
+ * De website leest rechtstreeks uit Supabase als NEXT_PUBLIC_DATABRON op
+ * "supabase" staat. Zonder die variabele (of zonder sleutels) tonen de pagina's
+ * de standaardteksten uit de code en lege lijsten.
  *
  * Lezen gebeurt met de publishable key; RLS in de database bepaalt wat
  * publiek is (actieve vacatures, gepubliceerde artikels, actieve teamleden,

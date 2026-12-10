@@ -20,7 +20,7 @@ Look: de opbouw van de SteylVisuals-studio (matglas, trage gloed, glans onder de
 | Logboek | beheerder | wie wijzigde wat, bijgehouden door een trigger in de database |
 | Account | iedereen | naam, wachtwoord, tweestapslogin (authenticator-app) |
 
-Niet meegenomen (bewust): het recruitment-CRM uit de oude CMS (kandidaten, bedrijven, sollicitaties, pipeline, agenda, inkomende mail). Die tabellen blijven onaangeroerd in het schema `payload`.
+Niet meegenomen (bewust): het recruitment-CRM uit de oude CMS (kandidaten, bedrijven, sollicitaties, pipeline, agenda, inkomende mail). De oude CMS en haar schema `payload` zijn op 2026-12-11 verwijderd.
 
 ## Beveiliging in lagen
 
@@ -62,8 +62,8 @@ Voor het live voorbeeld draait de website ernaast (`NEXT_PUBLIC_WEBSITE_URL`), m
 1. ~~Vercel-project `specified-beheer`~~: aangemaakt op 2026-11-15 (root directory `beheer`, functies in `fra1`, variabelen gezet). Live op `https://specified-beheer.vercel.app`.
 2. In Supabase: Authentication > Sign In / Providers > nieuwe registraties uitzetten (accounts komen alleen via het beheer of het script).
 3. ~~Accounts aanmaken~~: Sam (creator, script) en Simon (beheerder, 2026-11-22). Collega van Simon volgt via Gebruikers.
-4. Website (Vercel): `NEXT_PUBLIC_DATABRON=supabase`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_BEHEER_URL`, `VERVERS_GEHEIM`. Terug naar de oude CMS: `NEXT_PUBLIC_DATABRON` weghalen.
-5. Na een paar weken zonder problemen: `cms/` en het schema `payload` opruimen.
+4. Website (Vercel): `NEXT_PUBLIC_DATABRON=supabase`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_BEHEER_URL`, `VERVERS_GEHEIM`.
+5. ~~`cms/` en het schema `payload` opruimen~~: gedaan op 2026-12-11.
 
 
 ## SEO-bot in gebruik nemen

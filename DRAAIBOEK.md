@@ -1,10 +1,10 @@
 # Draaiboek Specified-website
 
-Dit is de ene plek waar staat wat de website van Specified is, hoe die in elkaar zit en wat er nog open staat. Het gaat over de website (hoofdmap) en haar back-end, sinds 2026-11-15 in één repository. **Sinds 2026-11-15 (overstap) leest de website uit het nieuwe beheer** op Supabase en R2 zonder Payload (map `beheer/`, `specified-beheer.vercel.app`). De oude CMS op Payload (map `cms/`) is **sinds 2026-11-22 gepauzeerd** in Vercel (geeft 503); de gegevens staan nog in het schema `payload`. Terug naar de oude CMS kan alleen nog door het project `specified-cms` eerst weer te activeren en dan `NEXT_PUBLIC_DATABRON` weg te halen in het websiteproject.
+Dit is de ene plek waar staat wat de website van Specified is, hoe die in elkaar zit en wat er nog open staat. Het gaat over de website (hoofdmap) en haar back-end, sinds 2026-11-15 in één repository. **Sinds 2026-11-15 (overstap) leest de website uit het nieuwe beheer** op Supabase en R2 zonder Payload (map `beheer/`, `specified-beheer.vercel.app`). De oude CMS op Payload is op **2026-12-11 verwijderd** (map `cms/`, Vercel-project `specified-cms` en databaseschema `payload`).
 
 **Bijhouden:** de delen 1 tot en met 8 schrijft Claude bij zodra iets verandert (regel staat in `CLAUDE.md`). Deel 9 (wijzigingslog) wordt automatisch uit git gebouwd bij elke commit, via `scripts/draaiboek-bijwerken.sh`. Buiten de markeringen in deel 9 niets met de hand wijzigen in dat deel.
 
-Laatst handmatig nagekeken: 2026-12-07 (leads en contacten met pipeline in het beheer; formulieren bewaren een kopie als lead; hero-intro en scrollinstructie verfijnd; UI/UX-standaard van twintig punten toegepast op website en beheer; automatisch vertalen gebouwd, wacht op de sleutel; seizoensthema uit het beheer; beheer in de UI van een dashboardkit met zoekpalet, licht en donker; revisietabblad met opslaanbalk, revisies aanduiden op de website; 2026-11-26 revisietool toegevoegd, offerte getekend, opkuis, animaties, Engelse versie getest).
+Laatst handmatig nagekeken: 2026-12-11 (oude CMS verwijderd; leads en contacten met pipeline in het beheer; formulieren bewaren een kopie als lead; hero-intro en scrollinstructie verfijnd; UI/UX-standaard van twintig punten toegepast op website en beheer; automatisch vertalen gebouwd, wacht op de sleutel; seizoensthema uit het beheer; beheer in de UI van een dashboardkit met zoekpalet, licht en donker; revisietabblad met opslaanbalk, revisies aanduiden op de website; 2026-11-26 revisietool toegevoegd, offerte getekend, opkuis, animaties, Engelse versie getest).
 
 De ingevulde invullijst van de klant (2026-11-12) staat uitgewerkt in `BRIEFING.md`: wensen per pagina en functie, tegenstrijdigheden en gevolgen voor wat er nu staat.
 
@@ -12,15 +12,15 @@ De ingevulde invullijst van de klant (2026-11-12) staat uitgewerkt in `BRIEFING.
 
 ## 1. Overzicht
 
-| | Website | Oude CMS (niet meer gelezen) | Beheer (in gebruik sinds 2026-11-15) |
-|---|---|---|---|
-| Repo | `steylvisuals96-creator/specified-website` | zelfde repo, map `cms/` (oude repo `specified-cms` wordt gearchiveerd) | zelfde repo, map `beheer/` |
-| Map lokaal | `~/specified-website` | `~/specified-website/cms` | `~/specified-website/beheer` |
-| Live | `specified.be` (sinds 2026-12-10) | `specified-cms.vercel.app`, gepauzeerd sinds 2026-11-22 | `specified-beheer.vercel.app` (sinds 2026-11-15; lokaal poort 3004) |
-| Stack | Next.js 16.4.6 (sinds 2026-11-22), React 19, Tailwind 4, GSAP, Lenis, Framer Motion | Next.js 16.3.6, Payload 3.90.2, Tailwind 4, shadcn, Tiptap | Next.js 16.4.6, React 19, Tailwind 4, supabase-js en @supabase/ssr, Tiptap, aws4fetch |
-| Data | uit Supabase (`NEXT_PUBLIC_DATABRON=supabase`, sinds 2026-11-15); meteen bij opslaan via `/api/ververs`, anders na 60 s | Supabase Postgres, schema `payload` | Supabase Postgres, schema `public` met RLS; login en tweestapslogin via Supabase Auth |
-| Media | Dienstenbeelden via het beheer; terugvalbeelden in `public/` | eigen mediaopslag op de CMS-server (zie deel 5) | Cloudflare R2, bucket `specified-media` (privé, beelden via `/m/<id>` met een ondertekende link) |
-| Hosting | Vercel, deploy bij push naar `main` | Vercel, deploy bij push naar `main` | Vercel, deploy bij push naar `main`, root directory `beheer`, functies in Frankfurt (`fra1`) |
+| | Website | Beheer |
+|---|---|---|
+| Repo | `steylvisuals96-creator/specified-website` | zelfde repo, map `beheer/` |
+| Map lokaal | `~/specified-website` | `~/specified-website/beheer` |
+| Live | `specified.be` (sinds 2026-12-10) | `specified-beheer.vercel.app` (sinds 2026-11-15; lokaal poort 3004) |
+| Stack | Next.js 16.4.6 (sinds 2026-11-22), React 19, Tailwind 4, GSAP, Lenis, Framer Motion | Next.js 16.4.6, React 19, Tailwind 4, supabase-js en @supabase/ssr, Tiptap, aws4fetch |
+| Data | uit Supabase (`NEXT_PUBLIC_DATABRON=supabase`, sinds 2026-11-15); meteen bij opslaan via `/api/ververs`, anders na 60 s | Supabase Postgres, schema `public` met RLS; login en tweestapslogin via Supabase Auth |
+| Media | Dienstenbeelden via het beheer; terugvalbeelden in `public/` | Cloudflare R2, bucket `specified-media` (privé, beelden via `/m/<id>` met een ondertekende link) |
+| Hosting | Vercel, deploy bij push naar `main` | Vercel, deploy bij push naar `main`, root directory `beheer`, functies in Frankfurt (`fra1`) |
 
 Klant: **Specified NV** (BE 0727.537.711), Veldkant 31a, 2550 Kontich. Engineering consultancy met eigen consultants, opgericht januari 2025, 13 mensen op de payroll en 32 in totaal. Oprichters Tom Wijdooghe en Simon Claeys; aanspreekpunt voor het project, facturen en storingen is Simon Claeys (Managing Partner). Algemeen adres op de site: `info@specified.be`. Gebouwd en gehost door SteylVisuals (Sam). De bestaande site op `specified.be` (gebouwd door Rocketship) draait nog; de nieuwe staat op de Vercel-adressen tot de livegang, gepland op **2026-12-14**. Teksten van de klant zijn klaar op 2026-12-21.
 
@@ -134,12 +134,11 @@ Wens Sam: het beheer meer als een duur dashboard laten aanvoelen. Ontwerp door O
 
 | Wat | Bron |
 |---|---|
-| Hero-tekening, callouts, titelblok, diensten | `lib/inhoud.ts`, en per veld te overschrijven vanuit de CMS (live editor, deel 4) |
-| Vacatures | CMS via REST, één plek: `lib/vacatures.ts` (labels, lijst, één vacature op slug). Is de CMS onbereikbaar, dan blijft de laatst gebouwde pagina staan. Met `NEXT_PUBLIC_DATABRON=supabase` uit het nieuwe beheer (zelfde vorm, zie `lib/beheer.ts`) |
+| Hero-tekening, callouts, titelblok, diensten | `lib/inhoud.ts`, en per veld te overschrijven vanuit het beheer (live voorbeeld) |
+| Vacatures | Beheer, via Supabase: `lib/vacatures.ts` (labels, lijst, één vacature op slug). Is de database onbereikbaar, dan blijft de laatst gebouwde pagina staan |
 | Teksten van de doorklikpagina's (Voor bedrijven, Voor engineers, Vacatures, Contact, FAQ, Open sollicitatie, bloglijst) en de gedeelde lijsten (profielen, sectoren, attesten, cijfers) | Beheer > Pagina's (sinds 2026-11-15). Beschrijving en standaardteksten in `lib/paginas.ts`, opgeslagen in `pagina_inhoud` (één rij per pagina). Juridische pagina's nog in de code |
-| Blog, team, instellingen | CMS via REST (`lib/settings.ts`, `lib/blog.ts`) |
-| Contact-e-mail, telefoon, LinkedIn, footertekst | Homepage-editor (global `website`, groep `contact`); leeg valt terug op `Instellingen` (`getSettings()`, sinds 2026-10-27). LinkedIn alleen als `https`-link |
-| Cijfers (statistieken) | CMS `statistieken`, nu leeg, daarom verborgen |
+| Blog en team | Beheer, via Supabase (`lib/blog.ts`, `lib/settings.ts`) |
+| Contact-e-mail, telefoon, LinkedIn, footertekst | Homepage-teksten in het beheer, groep `contact` (`getSettings()`). LinkedIn alleen als `https`-link |
 
 ### Beveiliging van de site
 
@@ -272,47 +271,15 @@ De website leest de instelling publiek uit `public.seizoensthema`; alleen beheer
 
 Bij een actieve, zichtbare vacature staat op het Nederlandstalige beheerscherm automatisch een LinkedIn-postconcept. De standaardtekst gebruikt de functietitel en locatie. Een bewerkt concept wordt opgeslagen in `vacatures_intern.linkedin_concept`, onder dezelfde toegangsregels als de andere interne vacaturegegevens. **Kopieer bericht en link** voegt het actuele websiteadres toe. De redacteur plaatst of plant het bericht op de bedrijfspagina. Na het sluiten van een vacature blijft een opgeslagen concept bewerkbaar. Migratie `20261208_01_vacatures_linkedin_concept.sql` op productie toegepast op 2026-12-08.
 
-### Oude CMS op Payload (gepauzeerd sinds 2026-11-22)
+### Oude CMS op Payload (verwijderd op 2026-12-11)
 
-In de week na de overstap kwam er geen enkel verzoek meer binnen (Vercel-logboek, 7 dagen), ook niet op de koppelingen voor inkomende mail en Make. De website roept de oude CMS alleen aan zonder `NEXT_PUBLIC_DATABRON=supabase`. Daarom is het project gepauzeerd: het ging om afhankelijkheden die niet meer bijgewerkt worden. Opnieuw activeren kan in Vercel (Settings > General). De beschrijving hieronder blijft als naslag.
-
-Eén codebase met twee ingangen:
-
-| Pad | Wat | Wie |
-|---|---|---|
-| `/dashboard` | Eigen interface in de huisstijl | Elke ingelogde gebruiker |
-| `/admin` | Standaard Payload-admin ("Geavanceerd beheer"), ingeklapt onder "Ruwe gegevens" | Alleen de creator |
-
-### Vacatures beheren (2026-11-12)
-
-Eén formulier voor nieuw en bewerken (`components/VacatureVelden.tsx`, `lib/vacatureVorm.ts`): kenmerken, jobomschrijving, profiel, nice to have, aanbod, status, plaatsingsdatum en zichtbaarheid. Daarvoor kon de klant de jobtekst alleen in `/admin` invullen, waar hij niet bij kan. Nieuwe velden: `uren`, `opleidingsniveau`, `talen`, en `slug` (vast adres op de website, automatisch uit de titel). Vakgebied kreeg de optie Automatisering. Salaris blijft een intern veld. De API geeft anoniem nu ook ingevulde vacatures terug (de website toont ze als ingevuld). Migratie `20261112_120830_vacature_velden`, op Supabase toegepast op 2026-11-12 (`scripts/sql/20261112_vacature_velden.sql`).
-
-Het overzicht (`/dashboard`) toont de klant zijn vacatures en blogartikels; alleen de creator ziet nog pipeline en kandidaten. Menu voor de klant: Overzicht, Vacatures, Homepage, Blog, Team, Media, Gebruikers. Pipeline, Kandidaten, Sollicitaties, Bedrijven, Agenda en Activiteiten ziet alleen de creator nog (de pagina's zelf bestaan nog en zijn per URL bereikbaar voor wie ingelogd is).
-
-### Rollen
-
-`creator` (Sam, onzichtbaar voor de klant) boven `beheerder` boven `consultant`. Instellingen wijzigen mag alleen beheerder en creator; het menu-item Instellingen ziet alleen de creator nog (2026-10-27), de klant past alles aan via Homepage. Rol zit in de JWT. Alle toegangscontrole loopt via `lib/access.ts`; niets is publiek tenzij de website het nodig heeft (vacatures actief en zichtbaar, blog gepubliceerd, team actief, media).
-
-### Collecties en globals
-
-`Vacatures`, `Kandidaten`, `Bedrijven`, `Sollicitaties`, `Activiteiten`, `Documenten`, `Blog`, `Team`, `Media`, `Gebruikers`; globals `Instellingen` en `Website` (homepage-teksten).
-
-### Dashboardonderdelen
-
-Overzicht, kandidaten (filters, voortgangslijn, status wijzigen, snelle notitie), bedrijven, vacatures, sollicitaties, pipeline (kanban), agenda, activiteiten, blog, team, media, gebruikers, instellingen (alleen creator) en **homepage**, met sinds 2026-10-27 een blok Contact en footer.
-
-### Live editor (nieuw, 2026-10)
-
-In `/dashboard` zijn Homepage, Blog en Team te bewerken met de website ernaast (`components/LiveEditor.tsx`). "Op de pagina bewerken": klik een tekst in het voorbeeld, pas aan in een pop-up (`PaginaEditor.tsx`), opslaan. De klik-detectie zoekt de tekst onder de muis, niet het aangeklikte element (`BewerkOverlay`). Bewerkbaar zijn: hero-teksten, callouts (acrostichon-omschrijvingen) en het titelblok van de tekening, met validatie per veld (patroon en hint). Teksten staan in de globals `Website`.
+Op vraag van Sam verwijderd: de map `cms/` met de terugvalcode in de website, het Vercel-project `specified-cms` en het schema `payload` (migratie `20261211_01_payload_schema_weg.sql`). De kandidaten daarin waren verzonnen testgegevens. Vooraf is de data geëxporteerd (zonder wachtwoordhashes) naar `~/Archief/specified/payload-2026-12-11/` op de Mac van Sam, buiten de repo. De code staat nog in de git-geschiedenis. Terug naar de oude CMS kan niet meer.
 
 ### Koppelingen naar buiten
 
 | Route | Doel | Beveiliging |
 |---|---|---|
-| `/api/inbound-email` | Inkomende e-mail (Postmark/Make) | geheim `EMAIL_WEBHOOK_SECRET`, weigert zonder |
-| `/api/make-callback` | Make.com, allowlist van collecties | geheim `MAKE_SECRET`, weigert zonder |
-| `/api/health`, `/api/health-check` | Uptime en databasecheck | geven alleen ok of fout |
-| `/api/upload-media` | Uploads naar R2 | ingelogd, alleen rasterbeelden |
+| `/api/health` | Uptime en databasecheck | geeft alleen ok of fout |
 | `beheer/api/leads` (nieuw beheer) | Formulieren van de website als lead bewaren | geheim `LEADS_GEHEIM` (Bearer), alles opnieuw gecontroleerd |
 | `beheer/api/cron/leads` (nieuw beheer) | Bewaartermijn kandidaten | `CRON_SECRET` van Vercel Cron |
 
@@ -320,21 +287,19 @@ In `/dashboard` zijn Homepage, Blog en Team te bewerken met de website ernaast (
 
 ## 5. Infrastructuur
 
-- **Vercel**: drie projecten op dezelfde repo, deploy bij push naar `main`. `specified-website` bouwt de hoofdmap (zonder `cms/` en `beheer/`), `specified-cms` bouwt met root directory `cms` (gepauzeerd sinds 2026-11-22), `specified-beheer` met root directory `beheer` (aangemaakt 2026-11-15, functies in Frankfurt naast Supabase). Elk project slaat de build over als zijn deel niet veranderde (Ignored Build Step). Wijzigingen aan de gedeelde formulierdefinities en mailsjablonen in `beheer/lib` bouwen ook de website opnieuw via `vercel.json` in de hoofdmap. Geheime variabelen van het beheer staan als "Sensitive" (achteraf niet leesbaar). `VERVERS_GEHEIM` (website) en `WEBSITE_VERVERS_GEHEIM` (beheer) zijn dezelfde willekeurige waarde, alleen in productie.
-- **Supabase**: project `specified-cms` (ref `htkcrkafetzbnpznektz`, Frankfurt, gratis plan). Schema `payload` (oude CMS), niet via de Data API bereikbaar, anon en authenticated hebben geen rechten (nagekeken 2026-11-15: de Supabase-melding "RLS uit" op die tabellen is daardoor geen lek). Migratie uit MongoDB op 2026-09-26. Sinds 2026-11-15 ook schema `public` voor het nieuwe beheer (tabellen `profielen`, `vacatures`, `vacatures_intern`, `blog`, `team`, `media`, `pagina_inhoud`, `seizoensthema`, `wijzigingen`, alle met RLS) en schema `privaat` voor de rolfuncties. Migraties in `beheer/supabase/migrations/`.
-- **Cloudflare R2**: bucket `specified-media` (aangemaakt 2026-11-15, West-Europa, privé, geen r2.dev-adres), in het Cloudflare-account van SteylVisuals. API-token `specified-media` met alleen Object Read & Write op die bucket. Gebruikt door het nieuwe beheer; beelden naar buiten via `/m/<id>` met een ondertekende link. **De oude CMS heeft R2 nooit gebruikt**: in geen enkele Vercel-omgeving van `specified-cms` staan R2-variabelen, dus uploads daar zouden op de tijdelijke schijf van Vercel belanden (de mediatabel was leeg, er is niets verloren). De scroll-frames van de hero (6,6 MB) staan nog op Vercel; verhuizen naar `media.specified.be` samen met de domeinverhuis.
-- **Resend** (CMS en website sinds 2026-10-27; `FOUTMELDING_AAN` = steylvisuals96@gmail.com in beide Vercel-projecten, `RESEND_API_KEY` nog alleen in de CMS): serverfouten gaan via `instrumentation.ts` en `lib/foutmelding.ts` naar de beheerder, met een limiet op het aantal mails. Opgevangen fouten melden met `meldFout()` in het catch-blok.
+- **Vercel**: twee projecten op dezelfde repo, deploy bij push naar `main`. `specified-website` bouwt de hoofdmap (zonder `beheer/`), `specified-beheer` met root directory `beheer` (aangemaakt 2026-11-15, functies in Frankfurt naast Supabase). Elk project slaat de build over als zijn deel niet veranderde (Ignored Build Step). Wijzigingen aan de gedeelde formulierdefinities en mailsjablonen in `beheer/lib` bouwen ook de website opnieuw via `vercel.json` in de hoofdmap. Geheime variabelen van het beheer staan als "Sensitive" (achteraf niet leesbaar). `VERVERS_GEHEIM` (website) en `WEBSITE_VERVERS_GEHEIM` (beheer) zijn dezelfde willekeurige waarde, alleen in productie.
+- **Supabase**: project `specified-cms` (ref `htkcrkafetzbnpznektz`, Frankfurt, gratis plan). De naam komt van de oude CMS; dit project draagt nu het beheer en mag niet verwijderd worden. Schema `public` voor het beheer (tabellen `profielen`, `vacatures`, `vacatures_intern`, `blog`, `team`, `media`, `pagina_inhoud`, `seizoensthema`, `wijzigingen`, alle met RLS) en schema `privaat` voor de rolfuncties. Migraties in `beheer/supabase/migrations/`.
+- **Cloudflare R2**: bucket `specified-media` (aangemaakt 2026-11-15, West-Europa, privé, geen r2.dev-adres), in het Cloudflare-account van SteylVisuals. API-token `specified-media` met alleen Object Read & Write op die bucket. Gebruikt door het nieuwe beheer; beelden naar buiten via `/m/<id>` met een ondertekende link. De scroll-frames van de hero (6,6 MB) staan nog op Vercel; verhuizen naar `media.specified.be` samen met de domeinverhuis.
+- **Resend** (`FOUTMELDING_AAN` = steylvisuals96@gmail.com): serverfouten gaan via `instrumentation.ts` en `lib/foutmelding.ts` naar de beheerder, met een limiet op het aantal mails. Opgevangen fouten melden met `meldFout()` in het catch-blok.
 
 ### Monitoring en back-ups
 
-Volledige handleiding: `cms/docs/MONITORING.md`.
-
-- Uptime: Better Stack of UptimeRobot op `/api/health` van beide sites. Elke check raakt de database, zodat het gratis project niet na 7 dagen pauzeert.
-- Back-up: **voorlopig geen**. De eigen nachtelijke back-up (GitHub Action, `pg_dump` naar R2) is op 2026-10-28 geschrapt, met workflow, scripts en secrets. Na de eerste betaling van Specified gaat Supabase naar het betaalde plan, dat zelf dagelijks een back-up maakt (7 dagen). Code terugvinden: CMS-commit `258f609`.
+- Uptime: Better Stack of UptimeRobot op `/api/health`. Elke check raakt de database, zodat het gratis project niet na 7 dagen pauzeert.
+- Back-up: **voorlopig geen**. De eigen nachtelijke back-up (GitHub Action, `pg_dump` naar R2) is op 2026-10-28 geschrapt, met workflow, scripts en secrets. Na de eerste betaling van Specified gaat Supabase naar het betaalde plan, dat zelf dagelijks een back-up maakt (7 dagen).
 
 ### Omgevingsvariabelen
 
-Website: `NEXT_PUBLIC_CMS_URL` (optioneel), later `NEXT_PUBLIC_SITE_URL`; voor de formulieren `RESEND_API_KEY`, `FORMULIER_AAN`, `FORMULIER_VAN` en optioneel `FORMULIER_ANTWOORD`; voor de leads `LEADS_GEHEIM` (gelijk aan dat in `specified-beheer`) naast `NEXT_PUBLIC_BEHEER_URL`. Beheer: `LEADS_GEHEIM` (sinds 2026-12-07). Voor het nieuwe beheer: `NEXT_PUBLIC_DATABRON=supabase`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_BEHEER_URL` (zonder deze vertrouwt de site geen beheer als frame of beeldhost) en `VERVERS_GEHEIM`. CMS: `DATABASE_URI`, `PAYLOAD_SECRET`, `R2_*`, `EMAIL_WEBHOOK_SECRET`, `MAKE_SECRET`, Resend-sleutel. Beheer: zie `beheer/.env.example` (`SUPABASE_SECRET_KEY`, dezelfde `R2_*`, `WEBSITE_VERVERS_GEHEIM`, `MFA_VERPLICHT`). Waarden staan nooit in git of in dit document.
+Website: `NEXT_PUBLIC_SITE_URL`; voor de formulieren `RESEND_API_KEY`, `FORMULIER_AAN`, `FORMULIER_VAN` en optioneel `FORMULIER_ANTWOORD`; voor de leads `LEADS_GEHEIM` (gelijk aan dat in `specified-beheer`) naast `NEXT_PUBLIC_BEHEER_URL`. Beheer: `LEADS_GEHEIM` (sinds 2026-12-07). Voor het nieuwe beheer: `NEXT_PUBLIC_DATABRON=supabase`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_BEHEER_URL` (zonder deze vertrouwt de site geen beheer als frame of beeldhost) en `VERVERS_GEHEIM`. Beheer: zie `beheer/.env.example` (`SUPABASE_SECRET_KEY`, dezelfde `R2_*`, `WEBSITE_VERVERS_GEHEIM`, `MFA_VERPLICHT`). Waarden staan nooit in git of in dit document.
 
 - **SEO-bot**: Vercel Cron op `specified-beheer` (maandag om 07.00 UTC), een geheime Bearer-token en een unieke week in Supabase. Verbruik inschakelen en controleren zoals beschreven in `beheer/README.md`. Nieuwe tabellen en toegangsregels staan in migratie `20261115_06_seo_bot.sql`.
 
@@ -342,13 +307,8 @@ Website: `NEXT_PUBLIC_CMS_URL` (optioneel), later `NEXT_PUBLIC_SITE_URL`; voor d
 
 ## 6. Beveiliging, stand van zaken
 
-- Website op Next.js 16.4.6 en sharp 0.35.5 (2026-11-22), net als het beheer: `npm audit` website en beheer 0. De oude CMS (Next.js 16.3.6, Payload 3.90.2) wordt niet meer bijgewerkt en gaat offline.
+- Website op Next.js 16.4.6 en sharp 0.35.5 (2026-11-22), net als het beheer: `npm audit` website en beheer 0. De oude CMS is verwijderd (2026-12-11).
 - Semgrep (OWASP, Next, React, TS, secrets): 0 bevindingen. Security review na back-end redesign: geen high of critical.
-- Server actions in de CMS schrijven als de ingelogde gebruiker (`lib/serverPayload.ts`); eerder konden 11 acties zonder login schrijven, dat is dicht.
-- Login-lockout 5 keer per 15 minuten, sessie 8 uur, geen interne foutmeldingen naar de client.
-- Rolscenario's getest, 14 van 14.
-- `teksten`-tabel: RLS aan zonder regels (Supabase-advies, niveau info). De leesregel en de rol van de back-up zijn verwijderd (2026-10-28).
-- Bekend gat: het publieke e-mailendpoint heeft nog geen rate limiting.
 - **Website in een frame van het beheer (2026-11-28)**: voor revisies op de website mag elke pagina in een frame staan, maar alleen van het beheer (`frame-ancestors` met de origin uit `NEXT_PUBLIC_BEHEER_URL`, lokaal ook `localhost:3004`). Daarom valt `X-Frame-Options: DENY` weg zodra het beheer ingesteld is (die header kent geen lijst met toegelaten sites); zonder beheer-URL blijft het `'none'` plus `DENY`. De revisiestand start alleen na een bericht van een beheer-origin en toont opmerkingen enkel als tekst.
 - **Nieuw beheer** (2026-11-15): drie lagen (proxy, controle per pagina en actie, RLS in de database). Redactie-acties lopen als de ingelogde gebruiker. Gebruikersbeheer en de SEO-bot gebruiken de geheime Supabase-sleutel na controle van de rol of het cron-geheim. Salaris in een aparte tabel zonder publieke regel. Uploads alleen van het eigen domein, ingelogd, 4 MB, type uit de eerste bytes, geen SVG. Rich text opnieuw opgebouwd uit een vaste lijst. Tweestapslogin (TOTP) ingebouwd en sinds 2026-11-26 verplicht voor iedereen: `MFA_VERPLICHT=1` op Vercel, en in RLS telt een rol alleen nog met een token na de code (aal2), ook voor wie nog geen factor heeft (sinds 2026-11-23 gold dat alleen voor wie al een factor had). Loginrem 5 pogingen per kwartier per IP (per server) bovenop die van Supabase. Sinds 2026-11-24 vraagt wachtwoord wijzigen eerst de code uit de app aan wie tweestapslogin heeft, ook na een herstellink (eerst `/login/code`, daarna terug naar het wachtwoordscherm). RLS getest in SQL voor anoniem, zonder profiel, redacteur, beheerder en creator. Supabase-adviseur: geen waarschuwingen meer op de nieuwe tabellen.
 
@@ -538,8 +498,7 @@ Rapport lokaal bij Sam, niet in git. De snelle codepunten zijn op 2026-11-24 doo
 - [ ] Account voor de collega van Simon (beheerder) zodra naam en e-mail bekend zijn.
 - [x] Voorbeeld in het beheer werd in een browser met een oude kopie van `/voorbeeld/home` geweigerd ("verbinding geweigerd"): de voorbeeldpagina's krijgen nu `Cache-Control: no-store`, het beheer laadt het frame na het laden van de pagina met een unieke parameter en toont na 12 s een melding met "Voorbeeld opnieuw laden" in plaats van eindeloos te laden (2026-11-15). Ook: de hero bouwt niet meer in een frame zonder maat (gaf NaN-fouten).
 - [x] `MFA_VERPLICHT=1` gezet op 2026-11-26, nog voor Simon en Tom voor het eerst inloggen: zij stellen tweestapslogin bij de eerste login in.
-- [ ] Wijzigingen in de oude CMS tussen 2026-11-15 en de overstap staan niet in Supabase: vlak voor de overstap `beheer/supabase/overstap-opnieuw-kopieren.sql` draaien in de SQL Editor. Nieuwe rijen komen erbij, bestaande alleen als de oude CMS nieuwer is, niets wordt verwijderd (het laatste resultaat toont wat alleen in het beheer staat). Proef gedraaid en teruggedraaid op 2026-11-15: 0 nieuw, 0 bijgewerkt, zoals verwacht.
-- [ ] Een paar weken na de overstap: `cms/`, het Vercel-project `specified-cms` en het schema `payload` opruimen. Pas dan vervallen de punten over Payload hieronder. Stand 2026-11-22: project gepauzeerd, oude repo gearchiveerd. Het schema `payload` (met de oude kandidaatgegevens) pas wissen na akkoord van Specified, met vooraf een export als archief buiten de repo. Daarna de map `cms/` en de terugvalcode naar de oude CMS op de website weghalen (`CMS_URL` in `lib/` en `next.config.ts`).
+- [x] Oude CMS opgeruimd (2026-12-11, wens Sam): `cms/`, Vercel-project `specified-cms`, schema `payload` en de terugvalcode. Zie deel 4.
 
 **Afstemmen met Simon (tegenstrijdigheden uit de invullijst, zie `BRIEFING.md`)**
 - [x] Pagina per vacature en één filter op vakgebied: gebouwd (2026-11-12), nog te bevestigen door Simon.
@@ -590,12 +549,8 @@ Rapport lokaal bij Sam, niet in git. De snelle codepunten zijn op 2026-11-24 doo
 - [ ] Supabase naar het betaalde plan zodra Specified de eerste factuur betaald heeft (dagelijkse back-ups). Tot dan is er geen back-up.
 - [x] Rol `backup_lezer` verwijderd in Supabase (2026-10-28).
 - [ ] Better Stack- of UptimeRobot-monitors aanmaken op beide `/api/health`.
-- [ ] `RESEND_API_KEY` ook in het Vercel-project van de website zetten, en een echte proefmail sturen (`scripts/test-foutmelding.ts` in de CMS).
 - [ ] Tweestapslogin voor alle gebruikers van het beheer, ook de klant: gevraagd in de invullijst. Ingebouwd in het nieuwe beheer (Account > Tweestapslogin, verplicht met `MFA_VERPLICHT=1`); actief na de overstap.
-- [ ] Rate limiting en spambeveiliging op het publieke e-mailendpoint.
-- [ ] MongoDB/Atlas en `MONGODB_URI` opruimen (30 dagen na de overstap, dus nu aan de beurt).
 - [x] Audit-log (wie wijzigde wat): in het nieuwe beheer, via een trigger in de database (2026-11-15).
-- [ ] Overblijfselen uit vastgoed in `dashboard/team/create` en `team/[id]/edit`.
 - [x] LCP op home en blog onder 2,5 s (2026-11-23, PageSpeed Insights mobiel op productie): home 100 met LCP 0,9 s, blog van 94 met 2,8 s naar 100 met 1,2 s na het weghalen van GSAP uit het kritieke pad (zie Prestaties). Desktop beide 100.
 - [x] Opkuis (2026-11-26): geen lintfouten meer in `lib/`, teamfoto's via `next/image`, indexen op `seizoensthema.gewijzigd_door` en `seo_voorstellen.besloten_door` (migratie `20261126_01_fk_indexen.sql`, op productie toegepast).
 - [ ] Nog 5 lintfouten buiten `lib/` (`Nav`, `ThemaKnop`, `HeroTekening`, `HomeVoorbeeld`): React-regels over state, refs en globals. De site werkt; aanpassen vraagt apart testen van thema, taalknop en hero.
@@ -609,27 +564,9 @@ Rapport lokaal bij Sam, niet in git. De snelle codepunten zijn op 2026-11-24 doo
 **Niet samengevoegd werk**
 - [x] Toegankelijkheidsfixes van `preview/audit-fixes-2` per onderdeel opnieuw toegepast op main (2026-11-22): Tab naar de knoppen in de hero springt naar het eindbeeld van de tekening (nu via Lenis, dat er sinds oktober bij kwam), cookiebanner meteen na de skip-link in de tabvolgorde en houdt onderaan ruimte vrij zodat focus er niet achter verdwijnt, klikdoelen van minstens 44px (logo's, footerlinks, LinkedIn-links), vizier uit bij forced-colors en prefers-contrast. Lokaal getest met echte Tab-toetsen. Niet overgenomen: inline styles naar klassen in vacatures en blog (die pagina's zijn sindsdien herschreven), streepjes en nav-achtergrond (aparte keuze). De branch kan daarna weg.
 
-**CMS-doorlichting (2026-11-15)**
-
-Wat goed zit: toegangsregels op één plek (`cms/lib/access.ts`), server actions draaien als de ingelogde gebruiker (`payloadAlsGebruiker`), R2 is privé met ondertekende links voor cv's, `PAYLOAD_SECRET` is verplicht, schema `payload` buiten de Data API, migraties zonder auto-push, loginblokkering na 5 pogingen, sessie 8 uur.
-
-Wat beter kan, belangrijkste eerst:
-- [ ] **Recruitment-CRM opruimen of bewust houden.** Het nieuwe beheer neemt het niet over (2026-11-15); het verdwijnt dus met de oude CMS, tenzij Specified het alsnog wil. Kandidaten, Bedrijven, Sollicitaties, Activiteiten, pipeline, agenda, inkomende mail (Postmark) en de Make-callback worden door de klant niet meer gebruikt (dashboard is teruggebracht tot vacatures, blog, team, media, homepage), maar bestaan nog als tabellen en endpoints. Dat zijn persoonsgegevens zonder bewaartermijn en extra aanvalsoppervlak. Voorstel: schrappen met een migratie, tenzij Specified er alsnog mee wil werken.
-- [ ] **MongoDB weg**: `payload.config.ts` valt zonder `DATABASE_URI` stil terug op MongoDB met een lege URL in plaats van te stoppen. Fallback en `@payloadcms/db-mongodb` verwijderen.
-- [x] **Wijzigingen meteen live**: opgelost in het nieuwe beheer via `/api/ververs` op de website (gedeeld geheim, 2026-11-15). De oude CMS blijft op 60 s.
-- [ ] **Next 16**: `cms/middleware.ts` heet nu `proxy.ts` (de build waarschuwt).
-- [ ] **Types delen**: de CMS heeft 164 keer `as any`, de website had 23 lintfouten op `any` in `lib/` (weg sinds 2026-11-26, vormen in `lib/cms-vormen.ts`). Nu beide in één repo staan, kan de website de types uit `cms/payload-types.ts` gebruiken.
-- [ ] **Afhankelijkheden**: `@dnd-kit/*` wordt niet gebruikt (alleen `@hello-pangea/dnd`), `shadcn` is een CLI en hoort niet bij de runtime-afhankelijkheden, Tiptap in het dashboard naast Lexical van Payload vraagt een conversie (`cms/lib/lexical.ts`); op termijn één editor.
-- [ ] **Kleine verstevigingen**: geheimen in `inbound-email` en `make-callback` vergelijken met `timingSafeEqual`; de Make-callback valideert de binnenkomende velden niet.
-- [ ] **Overblijfselen uit vastgoed**: `cms/components/SomLogo.tsx` en verwijzingen in `dashboard/gebruikers/create`.
-- [x] Oude repo `specified-cms` gearchiveerd op GitHub (2026-11-22, privé, alleen nog lezen). De branch `blog-automatisering` (wekelijks AI-blogconcept) hoefde niet mee: de SEO-bot in het nieuwe beheer doet dat. Eerder stond hier: eerst bekijken of dat werk mee moet.
-
-**Documentatie die achterloopt**
-- `cms/README.md` en `.env.example` noemen nog MongoDB en `MONGODB_URI`; de database is Supabase (`DATABASE_URI`). Ook de rollenlijst en de toegang tot `/admin` in de README zijn verouderd.
-- De standaardwaarden in `cms/globals/Instellingen.ts` noemen nog "Specified BV" en "Engineering recruitment" (metatitel in de database ook). Niet aangepast: een andere standaardwaarde vraagt een migratie, en de website gebruikt de metatitel uit `lib/inhoud.ts`.
+**Documentatie**
+- Oude projectteksten (`PLAYBOOK-STATUS.md`) beschrijven nog de oude CMS; ze zijn geschiedenis.
 - Projectregels staan sinds 2026-11-15 ook uitgeschreven in `AGENTS.md`, zodat andere agents (Codex) ze lezen.
-- Website en CMS staan sinds 2026-11-15 in één repo (`cms/`, met volledige geschiedenis via `git subtree`).
-- `CLAUDE.md` bevat de regel "CMS direct op Supabase, zonder Payload". Die stap is op 2026-11-15 gezet met het nieuwe beheer in `beheer/`; de oude CMS op Payload draait nog tot de overstap.
 
 ---
 
@@ -638,7 +575,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-11 00:26_
+_Bijgewerkt: 2026-12-11 00:50_
 
 ### Nog niet op main
 
@@ -647,6 +584,10 @@ _Bijgewerkt: 2026-12-11 00:26_
 - branch `preview/streepjes-nav`: 1 commit(s) voor op main
 
 ### Op main
+
+**2026-12-11**
+
+- website: Statistieken: leesbare paginanamen en duidelijkere cijfers (`6d1deb9`)
 
 **2026-12-10**
 

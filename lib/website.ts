@@ -1,4 +1,3 @@
-import { CMS_URL } from "./settings";
 import { LEEST_UIT_SUPABASE, supabaseLees } from "./beheer";
 import type { DIENSTEN, HERO, JOBS, TEKENING } from "./inhoud";
 import { inhoud } from "./inhoud-taal";
@@ -151,28 +150,18 @@ export function metGedeeldContact(eigen: unknown, nl: unknown): Rij {
 }
 
 export async function getWebsite(taal: Taal = "nl"): Promise<WebsiteInhoud> {
-  if (LEEST_UIT_SUPABASE) {
-    // Zelfde vorm als de oude global "website", dus dezelfde samenvoeging.
-    try {
-      if (taal === "nl") {
-        const [rij] = await supabaseLees<{ waarde: unknown }>("pagina_inhoud?select=waarde&sleutel=eq.homepage");
-        return samenvoegen(rij?.waarde ?? {});
-      }
-      const rijen = await supabaseLees<{ sleutel: string; waarde: unknown }>(
-        `pagina_inhoud?select=sleutel,waarde&sleutel=in.(${encodeURIComponent(`"homepage","${inhoudSleutel("homepage", taal)}"`)})`,
-      );
-      const vind = (s: string) => rijen.find((r) => r.sleutel === s)?.waarde ?? {};
-      return samenvoegen(metGedeeldContact(vind(inhoudSleutel("homepage", taal)), vind("homepage")), taal);
-    } catch {
-      return STANDAARD_TAAL[taal];
-    }
-  }
-  if (taal !== "nl") return STANDAARD_TAAL[taal];
+  if (!LEEST_UIT_SUPABASE) return STANDAARD_TAAL[taal];
   try {
-    const res = await fetch(`${CMS_URL}/api/globals/website`, { next: { revalidate: 60 } });
-    if (!res.ok) return STANDAARD;
-    return samenvoegen(await res.json());
+    if (taal === "nl") {
+      const [rij] = await supabaseLees<{ waarde: unknown }>("pagina_inhoud?select=waarde&sleutel=eq.homepage");
+      return samenvoegen(rij?.waarde ?? {});
+    }
+    const rijen = await supabaseLees<{ sleutel: string; waarde: unknown }>(
+      `pagina_inhoud?select=sleutel,waarde&sleutel=in.(${encodeURIComponent(`"homepage","${inhoudSleutel("homepage", taal)}"`)})`,
+    );
+    const vind = (s: string) => rijen.find((r) => r.sleutel === s)?.waarde ?? {};
+    return samenvoegen(metGedeeldContact(vind(inhoudSleutel("homepage", taal)), vind("homepage")), taal);
   } catch {
-    return STANDAARD;
+    return STANDAARD_TAAL[taal];
   }
 }

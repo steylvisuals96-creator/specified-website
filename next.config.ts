@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 
-const CMS_URL = process.env.NEXT_PUBLIC_CMS_URL ?? "https://specified-cms.vercel.app";
-// Het nieuwe beheer (map beheer/) en de database waar het voorbeeld uit leest.
+// Het beheer (map beheer/) en de database waar het voorbeeld uit leest.
 const BEHEER_URL = process.env.NEXT_PUBLIC_BEHEER_URL ?? "";
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const dev = process.env.NODE_ENV !== "production";
@@ -48,19 +47,19 @@ function maakCsp(frameAncestors: string) {
     // Lokaal draait het beheer op http (poort 3004); in productie is alles https.
     `img-src 'self' data: blob: https:${dev ? " http://localhost:3004" : ""}`,
     "font-src 'self' data:",
-    `connect-src 'self' ${CMS_URL} ${origin(SUPABASE_URL)} https://va.vercel-scripts.com https://vitals.vercel-insights.com`.replace(/\s+/g, " "),
+    `connect-src 'self' ${origin(SUPABASE_URL)} https://va.vercel-scripts.com https://vitals.vercel-insights.com`.replace(/\s+/g, " "),
     "upgrade-insecure-requests",
   ].join("; ");
 }
 
-/** Alleen de voorbeeldpagina mag in een frame, en alleen van de oude CMS en het nieuwe beheer. */
+/** Alleen de voorbeeldpagina mag in een frame, en alleen van het beheer. */
 const VOORBEELD_PADEN = ["/blog/voorbeeld", "/voorbeeld/:pad*", "/en/blog/voorbeeld", "/en/voorbeeld/:pad*"];
 // Het beheer toont elke pagina in een frame om er opmerkingen op te plaatsen
 // (beheer/revisies/website). Alleen het beheer mag dat; zonder BEHEER_URL niemand.
 const beheerFrame = [...new Set([origin(BEHEER_URL), ...(dev ? ["http://localhost:3004"] : [])])].filter(Boolean).join(" ");
 const csp = maakCsp(beheerFrame || "'none'");
 const voorbeeldCsp = maakCsp(
-  [origin(CMS_URL), origin(BEHEER_URL), ...(dev ? ["http://localhost:3003", "http://localhost:3004"] : [])].filter(Boolean).join(" ") || "'none'",
+  [origin(BEHEER_URL), ...(dev ? ["http://localhost:3003", "http://localhost:3004"] : [])].filter(Boolean).join(" ") || "'none'",
 );
 
 const securityHeaders = [
@@ -78,7 +77,6 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
 ];
 
-const cmsHost = host(CMS_URL, "specified-cms.vercel.app");
 const beheerHost = host(BEHEER_URL, "");
 
 const nextConfig: NextConfig = {
@@ -90,8 +88,7 @@ const nextConfig: NextConfig = {
     qualities: [60, 70, 75],
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
-      { protocol: "https", hostname: cmsHost, pathname: "/api/media/**" },
-      // Beelden uit het nieuwe beheer: /m/<id> stuurt door naar een ondertekende R2-link.
+      // Beelden uit het beheer: /m/<id> stuurt door naar een ondertekende R2-link.
       ...(beheerHost ? [{ protocol: "https" as const, hostname: beheerHost, pathname: "/m/**" }] : []),
     ],
   },

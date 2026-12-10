@@ -2,19 +2,17 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Team from "@/components/Team";
-import { getTeam, CMS_URL, type TeamMember } from "@/lib/settings";
+import { getTeam, type TeamMember } from "@/lib/settings";
 import { useVoorbeeld } from "@/lib/useVoorbeeld";
 import type { CmsTeamlid } from "@/lib/cms-vormen";
-
-const RELATIES = { foto: "media" };
 
 /**
  * Live voorbeeld van de teamsectie: de bestaande leden, met het teamlid dat je
  * bewerkt vervangen door wat er nu in het formulier staat (of erbij als het
- * nieuw is). Het CMS geeft het id mee in de URL (?id=).
+ * nieuw is). Het beheer geeft het id mee in de URL (?id=).
  */
 export default function TeamVoorbeeld() {
-  const { data } = useVoorbeeld<CmsTeamlid>(RELATIES);
+  const { data } = useVoorbeeld<CmsTeamlid>();
   const [leden, setLeden] = useState<TeamMember[] | null>(null);
   const id = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("id");
 
@@ -33,7 +31,7 @@ export default function TeamVoorbeeld() {
       rol: data.rol,
       bio: data.bio,
       linkedin: data.linkedin,
-      fotoUrl: url ? (url.startsWith("http") ? url : `${CMS_URL}${url}`) : undefined,
+      fotoUrl: url,
     };
     const bestaand = lijst.some((m) => String(m.id) === String(id));
     return bestaand ? lijst.map((m) => (String(m.id) === String(id) ? bewerkt : m)) : [...lijst, bewerkt];
