@@ -104,10 +104,10 @@ Automatische weergave zoekt live naar recente inkomende en uitgaande mails waari
 
 ## Afleverstatus van formuliermails
 
-Bij **Leads > contactfiche > Contactverkeer** staat per ontvanger de laatste status van de interne melding en de bezoekersbevestiging. Beschikbaar voor beheerders met tweestapsverificatie. Resend meldt aflevering aan de ontvangende mailserver. De registratie begint bij nieuwe formulierinzendingen na de koppeling.
+Bij **Leads > contactfiche > Contactverkeer** staat per ontvanger de laatste status van de interne melding en de bezoekersbevestiging. Beschikbaar voor beheerders met tweestapsverificatie. Resend meldt aflevering aan de ontvangende mailserver. De registratie begint bij nieuwe formulierinzendingen na de koppeling. In productie sinds 10 december 2026, met een live controle voor Simon en Tom.
 
 1. Pas `20261209203036_lead_resend_status.sql` toe in Supabase.
-2. Registreer een Resend-webhook naar `https://specified-beheer.vercel.app/api/resend/webhook`. Selecteer `email.sent`, `email.delivery_delayed`, `email.delivered`, `email.bounced`, `email.failed`, `email.suppressed` en `email.complained`.
+2. Registreer een Resend-webhook naar `https://beheer.specified.be/api/resend/webhook`. Selecteer `email.sent`, `email.delivery_delayed`, `email.delivered`, `email.bounced`, `email.failed`, `email.suppressed` en `email.complained`.
 3. Bewaar het Resend-signatuurgeheim in Vercel bij `specified-beheer` onder `RESEND_WEBHOOK_GEHEIM` (Production) en rol het beheer opnieuw uit.
 
 Alleen ondertekende gebeurtenissen met de tags van het Specified-websiteformulier kunnen een status bijwerken. Berichten, onderwerpen en bijlagen worden hier niet gekopieerd. Bij verwijdering van de lead verdwijnen de bijbehorende statussen.

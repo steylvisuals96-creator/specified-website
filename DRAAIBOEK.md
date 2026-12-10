@@ -453,7 +453,7 @@ Rechtstreeks in `public.blog` gezet als **concept** (adres `engineering-consulta
 - [x] **Aangezet in productie (2026-12-07, op vraag van Sam):** `LEADS_GEHEIM` staat in `specified-website` en `specified-beheer`, alleen Production, als geheime variabele. Beide opnieuw gedeployed vanaf een schone kopie van main met `vercel deploy --prod`, want een gewone herdeploy wordt overgeslagen door de Ignored Build Step (geen codewijziging).
 - [x] **Testomleiding bevestigingsmail verwijderd (2026-12-09):** `FORMULIER_TEST_NAAR` staat niet meer in Production op Vercel. De bevestiging gaat rechtstreeks naar het ingevulde bezoekersadres.
 - [ ] **Formuliermails bij de livegang controleren:** op 9 december zijn op een aparte Vercel-build via het contactformulier de melding aan twee testadressen en de automatische bezoekersbevestiging in Gmail ontvangen. De uitgaande Resend-sleutel is niet vervangen. Controleer bij livegang ontvangst bij Simon en Tom en verifieer de bevestiging met de aparte bezoekersafzender.
-- [ ] **Resend-status bij het contactdossier (2026-12-09):** bewaart alleen de laatste afleverstatus per bericht en ontvanger. In **Contactverkeer > Formuliermails** zien beheerders met tweestapsverificatie de status van de interne melding en de bezoekersbevestiging. De database is voorbereid en lokaal getest met twee ontvangers, herhalingen, gebeurtenissen uit volgorde en beperkte rechten. Koppeling en productiecontrole volgen via de Resend-webhook (zie `beheer/README.md`).
+- [x] **Resend-status bij het contactdossier (live 2026-12-10):** de ondertekende webhook op `https://beheer.specified.be/api/resend/webhook` bewaart de laatste afleverstatus per bericht en ontvanger. In **Contactverkeer > Formuliermails** zien beheerders met tweestapsverificatie de status van de interne melding en de bezoekersbevestiging. De live testinzending om 21.25 uur toonde voor Tom en Simon afzonderlijk **Afgeleverd bij mailserver**, en ook voor de testbevestiging. De koppeling registreert nieuwe mailgebeurtenissen vanaf activatie. Zie `beheer/README.md`.
 - [ ] **Outlook activeren:** de appregistratie in de Microsoft Entra-tenant van Specified instellen en daarna Simon en Tom hun mailboxen laten verbinden. Vercel-variabelen en aanmeldroute staan in `beheer/README.md`. WhatsApp opent alleen het gekozen gesprek. Automatisch WhatsApp-verkeer bewaren is een latere keuze met Specified.
 - [ ] **Bullhorn-koppeling** (later): de REST API is betalend; eerst vragen naar de public/career-portal API. Velden `extern_bron`/`extern_id` liggen klaar.
 - [ ] **Opvolgsysteem** (later): herinneringen of een dagelijkse mail met wat vandaag opgevolgd moet worden, taken per lead. Basis (`opvolgen_op`, volgende stap, historiek) staat er.
@@ -624,7 +624,7 @@ Wat beter kan, belangrijkste eerst:
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-10 21:04_
+_Bijgewerkt: 2026-12-10 21:26_
 
 ### Nog niet op main
 
@@ -636,6 +636,7 @@ _Bijgewerkt: 2026-12-10 21:04_
 
 **2026-12-10**
 
+- website: Stem website-mails af op het verzenddomein (`ee8e71a`)
 - website: Houd het Vercel-buildfilter binnen de schemalimiet (`0aff319`)
 - website: Toon de website-mails in het Specified-beheer (`ac4366a`)
 - website: Verfijn de Specified-formuliermails voor mobiel en Outlook (`d777378`)
