@@ -25,7 +25,7 @@ const FALLBACK: TeamMember[] = [
     achternaam: "Wijdooghe",
     rol: "managing_partner",
     bio: "Founder & partner at Specified. Tom is a seasoned professional within engineering consultancy. Eager to make a change in the consultancy world with over 10 years' experience in the industry. Always ready to go the extra mile.",
-    linkedin: "https://www.linkedin.com/in/tom-wijdooghe/",
+    linkedin: "https://www.linkedin.com/in/tom-wijdooghe-6a35a342/",
     fotoUrl: "/images/team/IMG_5734-768x1024.jpg",
   },
   {

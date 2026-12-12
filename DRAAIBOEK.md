@@ -187,6 +187,7 @@ Gebouwd naast de oude CMS, in `beheer/` (uitleg en overstapstappen in `beheer/RE
 - **Startinhoud media (2026-11-15)**: de vier bestaande websitebeelden uit `public/images/team/` en `public/images/beeld/` staan in `specified-media` en de Supabase-mediabibliotheek. De portretten heten in het beheer `tom-wijdooghe.jpg` en `simon-claeys.jpg`. De twee oorspronkelijke sfeerbeelden behouden hun bestandsnaam. Alle vier hebben een omschrijving voor schermlezers en zijn via de live beheerlinks gecontroleerd op identieke bestandsinhoud.
 - **Aanvullende beeldreeks (2026-11-26)**: `specified-productieomgeving.webp`, `specified-engineer-op-locatie.webp`, `specified-schakelkast-detail.webp`, `specified-pomp-detail.webp`, `specified-blog-industriele-automatisering.webp` en `specified-blog-preventief-onderhoud.webp`. Als WebP toegevoegd aan R2 onder `media/2026/11/*-20261126.webp` en geregistreerd in de mediabibliotheek met alttekst, werkelijke afmetingen (1672 × 941 px), bestandsgrootte. Bestandsinhoud na upload per beeld gecontroleerd met SHA-256; ook de openbare beheerlinks zijn gecontroleerd. Bron-PNG's, definitieve prompts en uploadregistratie staan lokaal in `specified-website/output/imagegen/specified-2026-11-26/`. De twee blogcovers zijn reservebeelden voor passende artikels.
 - **Dienstenbeelden homepage**: `specified-voor-bedrijven-v2.webp` en `specified-voor-engineers-v2.webp` staan in dezelfde bibliotheek, met een beschrijving en hun originele afmetingen. Beide live beheerlinks leveren exact de geüploade bestanden.
+- **LinkedIn van Tom (2026-12-12)**: de link op zijn kaart (`/in/tom-wijdooghe/`) bestond niet en gaf een LinkedIn-foutpagina (gemeld door Tom op 2026-12-11). Aangepast naar `https://www.linkedin.com/in/tom-wijdooghe-6a35a342/`, in de tabel `team` en in de terugval in `components/Team.tsx`.
 - **Founderportretten (2026-11-16)**: de goedgekeurde herwerkingen `tom-wijdooghe-portret-v4.webp` en `simon-claeys-portret-v4.webp` staan in R2 en zijn gekoppeld via **Website > Team**. Bij deze versie dienden de originele gezichten opnieuw als referentie voor de bewerking. De Team-profielen zijn gestart met de namen, rollen, bio's, volgorde en links uit de homepage. De vorige versies en de originele portretten blijven beschikbaar in de mediabibliotheek. De originele bestanden staan ook lokaal als terugval.
 - **Simon zittend (2026-11-26)**: Sam wilde Simon ook zittend zoals Tom en bevestigde daarna de oorspronkelijke foto van `specified.be/wp-content/uploads/2025/03/Simon.jpeg` als bron voor zijn exacte gezicht. Zijn teamfoto is `simon-claeys-portret-v7-origineel-gezicht.webp`, aan dezelfde werktafel met technische tekening. Het hoofd is rechtstreeks uit de bronfoto overgenomen, met een zachte overgang langs de buitenrand. De centrale gezichtspixels zijn op gelijkheid gecontroleerd in het PNG-masterbestand. Het WebP staat in R2 en de mediabibliotheek, gekoppeld via **Website > Team**.
 - **Founderportretten wisselen naar engineer (2026-11-26)**: op vraag van Sam krijgen Tom en Simon elk een eigen bewerking met witte veiligheidshelm en werkkleding in dezelfde zithouding. Beide beelden staan in de mediabibliotheek (`tom-wijdooghe-engineer-hover-v2.webp` en `simon-claeys-engineer-hover-v2.webp`). Op desktop verschijnt die versie bij hover en verdwijnt ze bij het verlaten van de foto. Tikken, Enter of spatie wisselen de foto ook. De overgang gebruikt alleen opacity (200 ms, 100 ms bij verminderde beweging). De wissel is pas actief nadat het tweede beeld geladen is. De koppeling staat in `components/Team.tsx` en geldt alleen voor de bijbehorende bronfoto; `components/PortretWissel.tsx` bedient het effect in beide talen. De v2-beelden herstellen de kraag: de overgebleven beige trui van Tom en blazer-/hemdrand van Simon zijn plaatselijk weggewerkt. De bestaande portretten zijn behouden; alleen de herstelde kraag- en halszones zijn overgenomen. Nieuwe media-ID’s vermijden de cache van v1. De gewone portretten en het hovergedrag zijn ongewijzigd.
@@ -404,6 +405,11 @@ Rechtstreeks in `public.blog` gezet als **concept** (adres `engineering-consulta
 
 ## 8. Open punten
 
+**Feedback Tom (2026-12-11)**
+- [ ] "Als ik met mijn muis over Specified ga in het beginscherm, beweegt er niets meer zoals in het voorbeeld." Screenshot gevraagd aan Tom (2026-12-11). Vermoedelijk de demo van juli (`PageShapes`: logovormen die in 3D met de muis mee bewogen, plus `CursorGlow`), verwijderd bij de redesign van 2026-09-25. Niets aangepast tot duidelijk is welk effect hij bedoelt.
+- [x] LinkedIn-link van Tom hersteld (2026-12-12).
+- [ ] Foto's: Tom en Simon een seintje geven zodra die in orde zijn.
+
 **Google en vindbaarheid (2026-12-10, na de livegang)**
 - Nagekeken op 2026-12-10: alle 40 sitemap-adressen geven 200 met een canonical op `specified.be` zonder `noindex`; de oude adressen sturen door; `vercel.app` heeft `noindex`. `NEXT_PUBLIC_SITE_URL=https://specified.be` staat in Production.
 - Search Console: URL-voorvoegsel-property `https://specified.be/` in het account van SteylVisuals, geverifieerd via `public/google81f29abed7303258.html`. Dat bestand moet blijven staan. Een domeinproperty (TXT-record bij Cronos) kan later; dat is niet nodig om te indexeren.
@@ -575,7 +581,7 @@ Rapport lokaal bij Sam, niet in git. De snelle codepunten zijn op 2026-11-24 doo
 Wordt automatisch gevuld uit git (beide repo's, `main`) door `scripts/draaiboek-bijwerken.sh`. Niet met de hand wijzigen.
 
 <!-- LOG-START -->
-_Bijgewerkt: 2026-12-11 00:50_
+_Bijgewerkt: 2026-12-12 20:17_
 
 ### Nog niet op main
 
@@ -587,7 +593,9 @@ _Bijgewerkt: 2026-12-11 00:50_
 
 **2026-12-11**
 
+- website: Oude CMS op Payload verwijderd: cms/, terugvalcode en schema payload (`525dcad`)
 - website: Statistieken: leesbare paginanamen en duidelijkere cijfers (`6d1deb9`)
+- cms: Oude CMS op Payload verwijderd: cms/, terugvalcode en schema payload (`525dcad`)
 
 **2026-12-10**
 
